@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "radar2",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "news": {
+      "2.5.0": {
+        "en": "BT-LE devices can be received through the ble-gateway adapter, which shares one Bluetooth stick with other adapters\nAdapter requires node.js >= 22.19.0 now\nAdapter requires node.js >= 22 now\nAdapter requires admin >= 7.7.22 now",
+        "de": "BT-LE-Geräte können über den ble-gateway-Adapter empfangen werden, der einen Bluetooth-Stick mit anderen Adaptern teilt\nAdapter benötigt jetzt node.js >= 22.19.0\nAdapter benötigt jetzt node.js >= 22\nAdapter benötigt jetzt admin >= 7.7.22",
+        "ru": "Устройства BT-LE можно принимать через адаптер ble-gateway, который делит один Bluetooth-адаптер с другими адаптерами\nТеперь для адаптера требуется node.js >= 22.19.0\nТеперь для адаптера требуется node.js >= 22\nТеперь для адаптера требуется admin >= 7.7.22",
+        "pt": "Os dispositivos BT-LE podem ser recebidos pelo adaptador ble-gateway, que compartilha um adaptador Bluetooth com outros adaptadores\nO adaptador exige node.js >= 22.19.0 agora\nO adaptador exige node.js >= 22 agora\nO adaptador exige admin >= 7.7.22 agora",
+        "nl": "BT-LE-apparaten kunnen worden ontvangen via de ble-gateway-adapter, die één Bluetooth-stick deelt met andere adapters\nVoor de adapter is nu node.js >= 22.19.0 nodig\nVoor de adapter is nu node.js >= 22 nodig\nAdapter vereist nu admin >= 7.7.22",
+        "fr": "Les appareils BT-LE peuvent être reçus via l'adaptateur ble-gateway, qui partage une clé Bluetooth avec d'autres adaptateurs\nAdapter nécessite node.js >= 22.19.0\nAdapter nécessite node.js >= 22\nAdapter nécessite admin >= 7.7.22",
+        "it": "I dispositivi BT-LE possono essere ricevuti tramite l'adattatore ble-gateway, che condivide una chiavetta Bluetooth con altri adattatori\nL'adattatore richiede ora node.js >= 22.19.0\nL'adattatore richiede ora node.js >= 22\nL'adattatore richiede ora admin >= 7.7.22",
+        "es": "Los dispositivos BT-LE se reciben a través del adaptador ble-gateway, que comparte un dispositivo Bluetooth con otros adaptadores\nEl adaptador ahora necesita node.js >= 22.19.0\nEl adaptador necesita node.js >= 22 ahora\nEl adaptador necesita admin >= 7.7.22 ahora",
+        "pl": "Urządzenia BT-LE mogą być odbierane przez adapter ble-gateway, który współdzieli jeden adapter Bluetooth z innymi adapterami\nAdapter wymaga teraz node.js >= 22.19.0\nAdapter wymaga teraz node.js >= 22\nAdapter wymaga teraz admin >= 7.7.22",
+        "uk": "Пристрої BT-LE можна приймати через адаптер ble-gateway, який ділить один Bluetooth-адаптер з іншими адаптерами\nАдаптер тепер вимагає node.js >= 22.19.0\nАдаптер тепер вимагає node.js >= 22\nАдаптер тепер вимагає admin >= 7.7.22",
+        "zh-cn": "BT-LE 设备可以通过 ble-gateway 适配器接收，该适配器与其他适配器共享一根蓝牙棒\n适配器现在需要 node.js >= 22.19.0\n适配器现在需要 node.js >= 22\n适配器现在需要管理员 >= 7.7.22"
+      },
       "2.4.0": {
         "en": "Only execute arpscan if there are IPs configured\nAdapter requires admin >= 7.6.17 now\n'debug:' logs are recorded with level 'debug' now [#391].\nSeveral issues reported by adapter checker have been fixed.\nDependencies have been updated",
         "de": "Nur arpscan ausführen, wenn IPs konfiguriert sind\nAdapter benötigt admin >= 7.6.17 jetzt\n'debug:' protokolle werden jetzt mit level 'debug' aufgenommen [#391].\nMehrere Probleme, die von Adapter Checker gemeldet wurden, wurden behoben.\nAbhängigkeiten wurden aktualisiert",
