@@ -559,7 +559,8 @@ async function main(adapter) {
         btid: btid,
         scanTime: Math.floor(scanDelay * 0.85),
         doHci: A.C.hcionly || isTesting,
-        doL2p: A.C.l2ponly
+        doL2p: A.C.l2ponly,
+        gateway: isTesting ? '' : String(A.C.blegateway || '').trim()
     });
     //    bluetooth.on('stateChange', (what) => A.D(`Noble state changed: ${what}`));
     await network.init(!isTesting);
@@ -794,7 +795,7 @@ async function main(adapter) {
         }
 
         A.I(`radar2 found ${Object.keys(scanList).length} devices in config (${Object.keys(scanList)}) and ${Object.entries(scanList).filter(i => !!i[1].enabled).length} enabled.`);
-        A.I(`radar2 set use of noble(${!!bluetooth.hasNoble}), doArp(${doArp}), btid(${btid}) and doUwz(${doUwz},${delayuwz},${numuwz},${lang},${longuwz}).`);
+        A.I(`radar2 set use of noble(${!!bluetooth.hasNoble}), ble-gateway(${bluetooth.gateway || 'no'}), doArp(${doArp}), btid(${btid}) and doUwz(${doUwz},${delayuwz},${numuwz},${lang},${longuwz}).`);
         const ms = await A.Ptime(scanAll());
         A.I(`first scan took ${ms/1000} seconds`);
         if (scanDelay <= ms) {

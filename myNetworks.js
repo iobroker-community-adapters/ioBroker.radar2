@@ -18,6 +18,11 @@ const assert = require('node:assert'),
 
 //const macdb = require('./lib/vendors.json');
 const macdb1 = require('./lib/vendors.json');
+const { BleGatewayClient } = require('./lib/ble-gateway-client');
+
+// With the ble-gateway, every device would be reported with each advertisement
+// (several per second). Presence needs far less: one report per device and 5 s.
+const GATEWAY_MIN_INTERVAL_MS = 5000;
 
 class ReadLineStream extends stream.Transform {
     constructor(options) {
@@ -289,10 +294,17 @@ class Bluetooth extends EventEmitter {
         this._scan = null;
         this._doHci = null;
         this._doL2p = null;
+        this._gateway = '';
+        this._client = null;
     }
 
     get hasNoble() {
         return this._noble;
+    }
+
+    /** Instance of the ble-gateway the BLE advertisements come from, or '' */
+    get gateway() {
+        return this._client ? this._gateway : '';
     }
 
     get device() {
@@ -387,7 +399,8 @@ class Bluetooth extends EventEmitter {
             // A.D("startScan prepare doHci");
             await this.resetHci();
             scans.push(scanhci(this));
-        } else if (!this._noble) A.D('Neither noble nor hcitool for BLE available!');
+        } else if (!this._noble && !this._client) A.D('Neither noble nor hcitool for BLE available!');
+        // With the ble-gateway, BLE devices are reported continuously; nothing to start here.
 
         if (this._dol2ping && macs && macs.length) {
             // A.D("startScan prepare noble");
@@ -430,10 +443,11 @@ class Bluetooth extends EventEmitter {
             btid: -1,
             scanTime: 25000,
             doHci: false,
-            doL2p: false
+            doL2p: false,
+            gateway: ''
         }, options || {});
         this._doL2p = options.doL2p;
-        this._doHci = options.doHci;
+        this._doHci = options.gateway ? false : options.doHci;
         this._btid = isNaN(parseInt(options.btid)) ? -1 : parseInt(options.btid);
         this.len = options.scanTime;
         try {
@@ -459,7 +473,11 @@ class Bluetooth extends EventEmitter {
         this._device = null;
         // A.I('node-bluetooth not found!');
         // }
-        if (this._doHci && await A.isLinuxApp('hcitool')) {
+        if (options.gateway) {
+            // BLE comes from the ble-gateway adapter, which owns the Bluetooth
+            // controller and shares it with other adapters: no noble, no hcitool.
+            this.initGateway(options.gateway);
+        } else if (this._doHci && await A.isLinuxApp('hcitool')) {
 
             const res = await ScanCmd.runCmd('hcitool dev', [/^\s*(\S+)\s+((?:[\dA-F]{2}:){5}[\dA-F]{2})\s*$/im, 'dev', 'name', 'address']);
             this._doHci = this._btid < 0 && res.length ?
@@ -516,6 +534,29 @@ class Bluetooth extends EventEmitter {
         }
     }
 
+    /**
+     * Receive BLE devices from a ble-gateway instance instead of scanning with noble or hcitool.
+     *
+     * @param {string} gateway instance of the ble-gateway adapter, e.g. 'ble-gateway.0'
+     */
+    initGateway(gateway) {
+        const adapter = A.adapter;
+        this._gateway = gateway;
+        this._client = new BleGatewayClient(adapter, gateway, connected =>
+            A.I(connected ? `Receiving BLE devices through ${gateway}` : `${gateway} is not delivering BLE devices`));
+        // The client needs every message (packets arrive as 'blePacket') and the gateway's alive state.
+        adapter.on('message', obj => this._client && this._client.handleMessage(obj));
+        adapter.on('stateChange', (id, state) => this._client && this._client.handleStateChange(id, state));
+        this._client.subscribe('radar2', {}, packet => this.emit('found', {
+            address: packet.address,
+            btName: packet.localName || 'N/A',
+            rssi: packet.rssi,
+            btVendor: Network.getMacV(packet.address),
+            by: 'gateway'
+        }), GATEWAY_MIN_INTERVAL_MS).catch(e => A.W(`Subscribing at ${gateway} failed: ${A.O(e)}`));
+        A.I(`Will use ${gateway} for BLE scans.`);
+    }
+
     stopNoble() {
         this._nobleRunning = null;
         //        A.I('Stop Noble'); // REM
@@ -552,6 +593,12 @@ class Bluetooth extends EventEmitter {
     async stop() {
         this.stopNoble();
         this._noble = null;
+        if (this._client) {
+            const client = this._client;
+            this._client = null;
+            // Unsubscribe; the gateway also drops us by itself once our alive state is false.
+            await Promise.race([client.destroy().catch(() => undefined), A.wait(1000)]);
+        }
         A.resolve(ScanCmd.stopAll());
     }
 

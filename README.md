@@ -70,6 +70,8 @@ Usually Noble is a bit better than hcitool lescan identifying devices but it gen
 Likewise l2ping is better finding normal BT devices but is not available on other platforms than linux.
 Therefore you can configure the usage separately in adapter config.
 
+Alternatively BT-LE devices can be received through the [ble-gateway](https://github.com/ioBroker/ioBroker.ble-gateway) adapter: it owns the Bluetooth stick and shares it with other adapters (e.g. ble, wattcycle), so radar2 does not need a stick of its own. Enter its instance (e.g. `ble-gateway.0`) as *BLE gateway instance*; Noble and hcitool are not used then. Normal BT devices are still found with l2ping.
+
 If you use multiple BT devices you can specify the device number in config, the defailt is '-1' which uses the first available. A list of all available devices can be seen on linux with `lescan dev`.
 In de same adapter you can use only one device, if you want to scan multiple devices you need to use differennt adapter(s or instances).
 
@@ -152,6 +154,7 @@ Also new is that intervals for HP-Printer, ECB-, UWZ- and normal scans can be de
 -->
 
 ### **WORK IN PROGRESS**
+- (GermanBluefox) BT-LE devices can be received through the ble-gateway adapter, which shares one Bluetooth stick with other adapters
 - (copilot) Adapter requires node.js >= 22.19.0 now
 - (copilot) Adapter requires node.js >= 22 now
 - (copilot) Adapter requires admin >= 7.7.22 now

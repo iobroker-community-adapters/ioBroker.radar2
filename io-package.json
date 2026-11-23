@@ -127,6 +127,7 @@
     "compact": false,
     "connectionType": "local",
     "dataSource": "push",
+    "messagebox": true,
     "adminUI": {
       "config": "materialize"
     },
@@ -222,6 +223,7 @@
     "delayuwz": "120",
     "numuwz": "0",
     "hcionly": true,
+    "blegateway": "",
     "l2ponly": false,
     "longuwz": "false",
     "suBT": false,

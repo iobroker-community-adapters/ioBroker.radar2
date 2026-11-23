@@ -18,6 +18,7 @@ export default [
             'admin/admin.d.ts',
             'admin/blockly.js',
             '**/adapter-config.d.ts',
+            'lib/ble-gateway-client.js', // compiled copy from ioBroker.ble-gateway
         ],
     },
     {
