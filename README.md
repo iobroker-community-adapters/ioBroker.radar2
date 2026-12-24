@@ -178,7 +178,7 @@ The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run bui
 - (Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy: former parent states are now channels, with their values moved to child states. References to the former parent states in scripts, aliases, VIS, scenes and history configurations must be updated; see the migration table above. Existing leaf IDs remain unchanged.
 - (Voodoo2man) Migrated the adapter backend to TypeScript and gave the data points meaningful localized names while preserving personalized names.
 - (Voodoo2man) Preserved existing child values, settings and legacy migration information; obsolete objects are no longer deleted automatically during startup.
-- (Voodoo2man) Made ARP discovery tolerate missing platform utilities and wait for every interface scan to finish.
+- (Voodoo2man) Made network discovery more robust with bounded requests and non-overlapping scans, and updated vulnerable dependencies.
 
 ### 2.5.0 (2026-11-23)
 - (GermanBluefox) BT-LE devices can be received through the ble-gateway adapter, which shares one Bluetooth stick with other adapters
@@ -204,6 +204,8 @@ The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run bui
 ### 2.2.0 (2024-04-13)
 * (mcm1957) Adapter requires node.js 18 and js-controller >= 5 now
 * (mcm1957) Dependencies have been updated
+
+Older release notes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
 ## License
 

@@ -259,7 +259,16 @@
         "role": "indicator.connected",
         "name": {
           "en": "Adapter connected",
-          "de": "Adapter verbunden"
+          "de": "Adapter verbunden",
+          "ru": "Адаптер подключён",
+          "pt": "Adaptador ligado",
+          "nl": "Adapter verbonden",
+          "fr": "Adaptateur connecté",
+          "it": "Adattatore connesso",
+          "es": "Adaptador conectado",
+          "pl": "Adapter połączony",
+          "uk": "Адаптер підключено",
+          "zh-cn": "适配器已连接"
         },
         "type": "boolean",
         "read": true,

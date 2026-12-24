@@ -46,7 +46,7 @@ You are working on an ioBroker adapter. ioBroker is an integration platform for 
 - **Primary Function**: Radar2 to find status of IP, Bluetooth, UWZ, ECB and HP-Printers-devices
 - **Repository**: iobroker-community-adapters/ioBroker.radar2
 - **Key Features**: Network device scanning via ARP/ping, Bluetooth device discovery, Weather warnings (UWZ), European Central Bank currency rates, HP printer status monitoring
-- **Main Dependencies**: @iobroker/adapter-core, axios, node-ble, ping, xml2js
+- **Main Dependencies**: @iobroker/adapter-core, axios, ping, xml2js
 - **Architecture**: Strict TypeScript backend in `src/`, with `src/fjadapter-core.ts` built on top of @iobroker/adapter-core; compile with `npm run build` to `build/`
 - **Scanning Methods**: ARP scan for IP devices, Bluetooth scanning for BT devices, HTTP APIs for external services
 - **Configuration**: Complex device list with IP addresses, MAC addresses, Bluetooth addresses per device entry

@@ -31,6 +31,14 @@ function fixture() {
         log: { warn: (str) => warnings.push(str) },
         getAdapterObjectsAsync: async () =>
             Object.fromEntries([...objects].map(([id, object]) => [full(id), clone(object)])),
+        getObjectListAsync: async ({ startkey, endkey, limit }) => ({
+            rows: [...objects.keys()]
+                .map(full)
+                .filter((id) => id >= startkey && id <= endkey)
+                .sort()
+                .slice(0, limit)
+                .map((id) => ({ id })),
+        }),
         getObjectAsync: async (id) => clone(objects.get(id)),
         getStateAsync: async (id) => clone(states.get(id)),
         setObjectAsync: async (id, object) => {
@@ -175,6 +183,208 @@ describe('Radar2 object hierarchy migration', () => {
         assert.deepEqual(deletions, []);
     });
 
+    it('refuses incompatible replacement states before any parent conversion or rename', async () => {
+        const cases = [
+            [
+                'wrong type',
+                (object) => {
+                    object.common.type = 'number';
+                },
+            ],
+            [
+                'alias',
+                (object) => {
+                    object.common.alias = { id: 'foreign.0.state' };
+                },
+            ],
+            [
+                'nonEdit',
+                (object) => {
+                    object.nonEdit = { passHash: 'protected' };
+                },
+            ],
+            [
+                'dontDelete',
+                (object) => {
+                    object.common.dontDelete = true;
+                },
+            ],
+            [
+                'writable',
+                (object) => {
+                    object.common.write = true;
+                },
+            ],
+            [
+                'unreadable',
+                (object) => {
+                    object.common.read = false;
+                },
+            ],
+            [
+                'incompatible role',
+                (object) => {
+                    object.common.role = 'switch';
+                },
+            ],
+            [
+                'wrong stored value',
+                (_object, f) => {
+                    f.states.get('Phone._here').val = 'wrong';
+                },
+            ],
+            [
+                'existing descendants',
+                (_object, f) => {
+                    f.state('Phone._here.龘', 9);
+                },
+            ],
+        ];
+        for (const [description, configure] of cases) {
+            for (const alreadyMigrated of [false, true]) {
+                const f = fixture();
+                f.state('Phone', true, {}, { radar2: { type: 'BT' } });
+                f.state('Phone._here', false);
+                if (alreadyMigrated) {
+                    const parent = f.objects.get('Phone');
+                    parent.type = 'channel';
+                    parent.common = { name: 'Phone' };
+                    f.states.delete('Phone');
+                }
+                configure(f.objects.get('Phone._here'), f);
+                const before = structuredClone([f.objects, f.states]);
+                const plan = deviceParents('Phone', 'BT', 'Phone')[0];
+                await assert.rejects(f.hierarchy.ensureParent(plan), /Cannot use Phone\._here/, description);
+                assert.deepEqual([f.objects, f.states], before, description);
+                assert.deepEqual(f.deletions, [], description);
+                // Even the background repair must not rename a replacement that was rejected.
+                await f.hierarchy.repairExisting();
+                assert.deepEqual([f.objects, f.states], before, description);
+                assert.deepEqual(f.deletions, [], description);
+            }
+        }
+    });
+
+    it('requires a new replacement target to have compatible role as well as type', async () => {
+        const f = fixture();
+        f.state('_ExternalNetwork', '198.51.100.1');
+        f.state('_ExternalNetwork.ip', '203.0.113.1');
+        const before = structuredClone([f.objects, f.states]);
+        await assert.rejects(f.hierarchy.ensureParent(FIXED_PARENTS[0]), /incompatible state metadata/);
+        assert.deepEqual([f.objects, f.states], before);
+        f.objects.get('_ExternalNetwork.ip').common.role = 'text';
+        await f.hierarchy.ensureParent(FIXED_PARENTS[0]);
+        assert.equal(f.states.get('_ExternalNetwork.ip').val, '203.0.113.1');
+        assert.equal(f.objects.get('_ExternalNetwork').type, 'channel');
+    });
+
+    it('refuses a legacy value that cannot be represented by the replacement state type', async () => {
+        const f = fixture();
+        f.state('_ExternalNetwork', 12345);
+        const before = structuredClone([f.objects, f.states]);
+        await assert.rejects(f.hierarchy.ensureParent(FIXED_PARENTS[0]), /former value does not match/);
+        assert.deepEqual([f.objects, f.states], before);
+        assert.deepEqual(f.deletions, []);
+    });
+
+    it('stops issuing mutations after abort and can resume the saved migration on restart', async () => {
+        const f = fixture();
+        f.state('_ExternalNetwork', '203.0.113.1');
+        const controller = new AbortController();
+        const write = f.adapter.setObjectAsync;
+        f.adapter.setObjectAsync = async (id, object) => {
+            await write(id, object);
+            if (id === '_ExternalNetwork') controller.abort();
+        };
+        await assert.rejects(new ObjectHierarchy(f.adapter, controller.signal).ensureParent(FIXED_PARENTS[0]), {
+            name: 'AbortError',
+        });
+        assert.equal(f.objects.get('_ExternalNetwork').native.radar2HierarchyMigration.complete, false);
+        assert.equal(f.states.get('_ExternalNetwork').val, '203.0.113.1');
+        assert.equal(f.objects.has('_ExternalNetwork.ip'), false);
+        assert.deepEqual(f.deletions, []);
+        f.adapter.setObjectAsync = write;
+        await new ObjectHierarchy(f.adapter).ensureParent(FIXED_PARENTS[0]);
+        assert.equal(f.states.get('_ExternalNetwork.ip').val, '203.0.113.1');
+        assert.equal(f.objects.get('_ExternalNetwork').native.radar2HierarchyMigration.complete, true);
+    });
+
+    it('rejects a missing target ID that already has child objects', async () => {
+        const f = fixture();
+        f.state('_ExternalNetwork', '203.0.113.1');
+        f.state('_ExternalNetwork.ip.existing', 42);
+        const before = structuredClone([f.objects, f.states]);
+        await assert.rejects(f.hierarchy.ensureParent(FIXED_PARENTS[0]), /child objects/);
+        assert.deepEqual([f.objects, f.states], before);
+        assert.deepEqual(f.deletions, []);
+    });
+
+    it('does not copy private data into a target created concurrently instead of setObjectNotExists', async () => {
+        for (const kind of ['broader ACL', 'alias', 'child']) {
+            const f = fixture();
+            const parent = '_ExternalNetwork';
+            const target = parent + '.ip';
+            const acl = {
+                owner: 'system.user.admin',
+                ownerGroup: 'system.group.administrator',
+                object: 0x600,
+                state: 0x600,
+            };
+            f.state(parent, '203.0.113.1', { 'history.0': { enabled: true } });
+            f.objects.get(parent).acl = acl;
+            const create = f.adapter.setObjectNotExistsAsync;
+            f.adapter.setObjectNotExistsAsync = async (id, object) => {
+                if (id !== target) return create(id, object);
+                // Simulate another writer winning the database create race.
+                f.state(target, null);
+                const concurrent = f.objects.get(target);
+                concurrent.common.type = 'string';
+                concurrent.common.role = 'text';
+                concurrent.acl = kind === 'broader ACL' ? { ...acl, object: 0x644, state: 0x644 } : acl;
+                if (kind === 'alias') concurrent.common.alias = { id: 'foreign.0.state' };
+                if (kind === 'child') f.state(target + '.existing', 42);
+                await create(id, object); // no-op because the target now exists
+            };
+            await assert.rejects(
+                f.hierarchy.ensureParent(FIXED_PARENTS[0]),
+                /unsafe or changed ACL|protected or alias|child objects/,
+            );
+            assert.equal(f.states.get(parent).val, '203.0.113.1');
+            assert.equal(f.states.get(target).val, null);
+            assert.deepEqual(f.objects.get(target).common.custom, {});
+            assert.equal(f.objects.get(parent).native.radar2HierarchyMigration.complete, false);
+            assert.deepEqual(f.deletions, []);
+        }
+    });
+
+    it('rechecks ACL before restoring a value even if the previous custom write succeeded', async () => {
+        const f = fixture();
+        const acl = {
+            owner: 'system.user.admin',
+            ownerGroup: 'system.group.administrator',
+            object: 0x600,
+            state: 0x600,
+        };
+        f.state('Private', true, { 'history.0': { enabled: true } });
+        f.state('Private._here', null);
+        f.objects.get('Private._here').common.type = 'boolean';
+        f.objects.get('Private').acl = acl;
+        f.objects.get('Private._here').acl = acl;
+        const extend = f.adapter.extendObjectAsync;
+        f.adapter.extendObjectAsync = async (id, patch) => {
+            await extend(id, patch);
+            if (id === 'Private._here') f.objects.get(id).acl = { ...acl, object: 0x644, state: 0x644 };
+        };
+        await assert.rejects(
+            f.hierarchy.ensureParent(deviceParents('Private', 'BT', 'Private')[0]),
+            /unsafe or changed ACL/,
+        );
+        assert.equal(f.states.get('Private._here').val, null);
+        assert.equal(f.states.get('Private').val, true);
+        assert.equal(f.objects.get('Private').native.radar2HierarchyMigration.complete, false);
+        assert.deepEqual(f.deletions, []);
+    });
+
     it('protects the migration backup and new child using the previous object and state ACLs', async () => {
         const { hierarchy, objects, states, state } = fixture();
         state('_ExternalNetwork', '203.0.113.1', { 'history.0': { enabled: true } });
@@ -243,12 +453,18 @@ describe('Radar2 object hierarchy migration', () => {
         assert.equal(objects.get('Retired').type, 'channel');
         assert.equal(objects.get('Protected').type, 'state');
         assert.ok(warnings.some((warning) => warning.includes('Protected') && warning.includes('requires attention')));
-        assert.deepEqual(objects.get('Retired._here').common.name, { en: 'Present', de: 'Anwesend' });
+        assert.deepEqual(objects.get('Retired._here').common.name, stateDefinition('Retired._here').name);
         assert.equal(objects.get('_nHere').common.name, 'My count');
-        assert.deepEqual(objects.get('info.connection').common.name, {
-            en: 'Adapter connected',
-            de: 'Adapter verbunden',
-        });
+        assert.deepEqual(objects.get('info.connection').common.name, stateDefinition('info.connection').name);
+    });
+
+    it('expands former generated EN/DE labels but preserves user translations', async () => {
+        const f = fixture();
+        f.state('_nHere', 3, {}, {}, { en: 'Number of present devices', de: 'Anzahl anwesender Geräte' });
+        f.state('_notHere', 'foo', {}, {}, { en: 'My personal list', de: 'Abwesende Geräte' });
+        await f.hierarchy.repairExisting();
+        assert.deepEqual(f.objects.get('_nHere').common.name, stateDefinition('_nHere').name);
+        assert.deepEqual(f.objects.get('_notHere').common.name, { en: 'My personal list', de: 'Abwesende Geräte' });
     });
 
     it('gives all actual leaf families meaningful names without changing historic IDs or formats', () => {
@@ -278,10 +494,29 @@ describe('Radar2 object hierarchy migration', () => {
         ]) {
             const def = stateDefinition(id);
             assert.ok(def, id);
-            assert.ok(def.name.en && def.name.de, id);
+            assert.deepEqual(Object.keys(def.name).sort(), [
+                'de',
+                'en',
+                'es',
+                'fr',
+                'it',
+                'nl',
+                'pl',
+                'pt',
+                'ru',
+                'uk',
+                'zh-cn',
+            ]);
+            assert.ok(
+                Object.values(def.name).every((value) => typeof value === 'string' && value.trim()),
+                id,
+            );
             assert.notEqual(def.name.en, id);
             assert.equal(def.read, true);
             assert.equal(def.write, false);
+        }
+        for (const plan of [...FIXED_PARENTS, ...deviceParents('HP-Test', 'printer', 'Printer').slice(1)]) {
+            assert.equal(Object.keys(plan.name).length, 11);
         }
         assert.equal(stateDefinition('_ExternalNetwork.lastChanged').type, 'mixed');
         assert.equal(stateDefinition('Phone._here').type, 'boolean');

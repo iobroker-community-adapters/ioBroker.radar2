@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 const node_child_process_1 = require("node:child_process");
 const node_util_1 = require("node:util");
 const node_os_1 = require("node:os");
+const promises_1 = require("node:timers/promises");
 const axios_1 = __importDefault(require("axios"));
 const objectHierarchy_1 = require("./objectHierarchy");
 class CacheP {
@@ -106,11 +107,14 @@ const states = {};
 const createdStates = {};
 const stateNames = {};
 const ambiguousNames = {};
+const blockedTargets = new Map();
 const queue = new Sequence();
 let adapter;
 let callbacks;
 let adapterName = '';
 let stopping = false;
+let lifecycle = new AbortController();
+let cleanup;
 let debug = false;
 let debugLevel = 1;
 let messages = (message) => Promise.resolve(MyAdapter.W(`Message ${MyAdapter.O(message)} received and no handler defined!`));
@@ -147,6 +151,9 @@ function createAdapter(options, main) {
     const { Adapter: Constructor } = require('@iobroker/adapter-core');
     callbacks = options;
     stopping = false;
+    lifecycle = new AbortController();
+    cleanup = undefined;
+    blockedTargets.clear();
     adapter = new Constructor({
         ...options,
         name: options.name || adapterName,
@@ -159,13 +166,23 @@ function createAdapter(options, main) {
             }
         }
         catch (error) {
+            if (stopping) {
+                return;
+            }
             adapter.log.error(`Radar2 initialization failed: ${error instanceof Error ? error.message : String(error)}`);
             await MyAdapter.stop(1);
         }
     });
     adapter.on('objectChange', (id, object) => {
+        if (stopping) {
+            return;
+        }
         if (callbacks.objChange) {
-            setTimeout(() => callbacks.objChange(id, object), 0);
+            setImmediate(() => {
+                if (!stopping) {
+                    callbacks.objChange(id, object);
+                }
+            });
         }
         if (object) {
             objects[id] = object;
@@ -181,8 +198,15 @@ function createAdapter(options, main) {
         }
     });
     adapter.on('stateChange', (id, state) => {
+        if (stopping) {
+            return;
+        }
         if (callbacks.stateChange && (!state || state.from !== `system.adapter.${adapter.namespace}`)) {
-            setImmediate(() => Promise.resolve(callbacks.stateChange(id, state)).catch((err) => MyAdapter.W(`Error in StateChange for ${id}: ${MyAdapter.O(err)}`)));
+            setImmediate(() => {
+                if (!stopping) {
+                    Promise.resolve(callbacks.stateChange(id, state)).catch((err) => MyAdapter.W(`Error in StateChange for ${id}: ${MyAdapter.O(err)}`));
+                }
+            });
         }
         if (state) {
             states[id] = state;
@@ -193,7 +217,7 @@ function createAdapter(options, main) {
         }
     });
     adapter.on('message', (message) => {
-        if (message?.message && message.command === 'send') {
+        if (!stopping && message?.message && message.command === 'send') {
             adapter.log.info('send command');
             if (message.callback) {
                 adapter.sendTo(message.from, message.command, 'Message received', message.callback);
@@ -201,13 +225,7 @@ function createAdapter(options, main) {
         }
     });
     adapter.on('unload', async (callback) => {
-        try {
-            await callbacks.onUnload?.(null);
-            await MyAdapter.stop(null, callback);
-        }
-        catch {
-            callback();
-        }
+        await MyAdapter.stop(null, callback);
     });
     return adapter;
 }
@@ -216,6 +234,9 @@ class MyAdapter {
     static CacheP = CacheP;
     static HrTime = HrTime;
     static timer = [];
+    static get signal() {
+        return lifecycle.signal;
+    }
     static get AI() {
         return adapter;
     }
@@ -333,12 +354,16 @@ class MyAdapter {
                 }
             }
             this.D(`${adapter.name} received ${rows.length} objects and ${this.ownKeys(states).length} states, with config ${this.ownKeys(this.C).join(', ')}`);
+            this.signal.throwIfAborted();
             await adapter.subscribeStatesAsync('*');
+            this.signal.throwIfAborted();
             await adapter.subscribeObjectsAsync('*');
             this.I(`${adapterName} initialization started...`);
         }
         catch (error) {
-            await this.stop(this.E(`${adapterName} Initialization Error:${this.F(error)}`));
+            if (!stopping) {
+                await this.stop(this.E(`${adapterName} Initialization Error:${this.F(error)}`));
+            }
         }
     }
     static fullName(id) {
@@ -527,39 +552,80 @@ class MyAdapter {
             return a > b ? 1 : a < b ? -1 : 0;
         });
     }
-    static async stop(dostop, callback) {
-        if (stopping) {
-            callback?.();
+    /**
+     * Wait for each polling cycle to settle before starting another. Keep the configured
+     * start-to-start interval when possible, and skip missed ticks rather than queueing work.
+     */
+    static async poll(task, interval, signal = this.signal) {
+        if (!Number.isFinite(interval) || interval <= 0 || interval > 2_147_483_647) {
+            this.W(`Ignoring invalid polling interval: ${interval} ms`);
             return;
         }
-        try {
-            await callbacks?.onStop?.(dostop);
+        let wait = interval;
+        while (!signal.aborted) {
+            try {
+                await (0, promises_1.setTimeout)(wait, undefined, { signal });
+            }
+            catch (error) {
+                if (!signal.aborted) {
+                    this.W(`Polling timer failed: ${this.O(error)}`);
+                }
+                return;
+            }
+            if (signal.aborted) {
+                return;
+            }
+            const started = performance.now();
+            try {
+                await task();
+            }
+            catch (error) {
+                if (!signal.aborted) {
+                    this.W(`Polling cycle failed: ${this.O(error)}`);
+                }
+            }
+            // On overrun wait for the next full interval; no back-to-back catch-up cycles.
+            const remaining = interval - (performance.now() - started);
+            wait = remaining > 0 ? remaining : interval;
         }
-        finally {
+    }
+    static async stop(dostop, callback) {
+        const first = !stopping;
+        if (first) {
+            // No new requests, scans or writes can begin once unloading starts.
             stopping = true;
+            lifecycle.abort();
             this.timer.forEach((timer) => clearInterval(timer));
             this.timer = [];
+            cleanup = (async () => {
+                try {
+                    await callbacks?.onUnload?.(dostop);
+                }
+                finally {
+                    await callbacks?.onStop?.(dostop);
+                }
+            })().catch((error) => {
+                this.W(`Adapter cleanup failed: ${this.O(error)}`);
+            });
         }
-        this.I(`Adapter disconnected and stopped with dostop(${(0, node_util_1.inspect)(dostop)}) and callback(${!!callback})`);
+        await cleanup;
         if (callback) {
             callback();
         }
-        else {
+        else if (first) {
+            this.I(`Adapter disconnected and stopped with dostop(${(0, node_util_1.inspect)(dostop)})`);
             const code = typeof dostop === 'number' ? Math.max(dostop, 0) : dostop ? 1 : 0;
-            if (adapter?.terminate) {
-                adapter.terminate(code);
-            }
-            else {
-                process.exit(code);
-            }
+            adapter.terminate(code);
         }
     }
     static c2p = node_util_1.promisify;
     static async exec(command) {
         const test = command.startsWith('!');
-        return new Promise((resolve, reject) => (0, node_child_process_1.exec)(test ? command.slice(1) : command, (error, stdout, stderr) => {
-            if (test && error) {
-                return reject(Object.assign(error, { stderr }));
+        const signal = this.signal;
+        signal.throwIfAborted();
+        return new Promise((resolve, reject) => (0, node_child_process_1.exec)(test ? command.slice(1) : command, { timeout: 60_000, signal }, (error, stdout, stderr) => {
+            if (signal.aborted || (error && (test || error.killed))) {
+                return reject(Object.assign(error ?? new Error('Command aborted'), { stderr }));
             }
             resolve(stdout);
         }));
@@ -567,12 +633,21 @@ class MyAdapter {
     static async get(url, retry) {
         const options = typeof retry === 'object' ? retry : {};
         let tries = this.toInteger(typeof retry === 'object' ? retry.retry || 1 : retry);
+        const requestedTimeout = Number(options.timeout);
+        const timeout = Number.isFinite(requestedTimeout) && requestedTimeout > 0 ? Math.min(15_000, requestedTimeout) : 15_000;
+        const lifecycleSignal = this.signal;
         while (tries >= 0) {
+            lifecycleSignal.throwIfAborted();
+            // The absolute request deadline also covers DNS/connect and a response that
+            // keeps sending small chunks, where Axios's socket timeout alone is insufficient.
+            const signal = options.signal instanceof AbortSignal
+                ? AbortSignal.any([lifecycleSignal, options.signal, AbortSignal.timeout(timeout)])
+                : AbortSignal.any([lifecycleSignal, AbortSignal.timeout(timeout)]);
             try {
-                return (await (0, axios_1.default)(url, options)).data;
+                return (await (0, axios_1.default)(url, { ...options, timeout, signal })).data;
             }
             catch (error) {
-                if (tries <= 0) {
+                if (lifecycleSignal.aborted || options.signal?.aborted || tries <= 0) {
                     throw error;
                 }
             }
@@ -592,7 +667,45 @@ class MyAdapter {
         }
         return ta === 'string' && ['array', 'function', 'object'].includes(tb) && a === this.O(b);
     }
+    /** Re-check replacement states at runtime: a user may have changed them since startup. */
+    static async checkMigrationTarget(localId, existing, allowMissing) {
+        if (!(0, objectHierarchy_1.isMigrationTarget)(localId)) {
+            return true;
+        }
+        try {
+            if (existing) {
+                (0, objectHierarchy_1.validateTargetState)(localId, existing);
+            }
+            else if (!allowMissing) {
+                throw new Error('Replacement state has disappeared');
+            }
+            const prefix = `${this.ain}${localId}.`;
+            const children = await adapter.getObjectListAsync({
+                startkey: prefix,
+                endkey: `${prefix.slice(0, -1)}/`,
+                include_docs: false,
+            });
+            if (children.rows.some((row) => row.id.startsWith(prefix))) {
+                throw new Error('Replacement state has child objects');
+            }
+            blockedTargets.delete(localId);
+            return !stopping;
+        }
+        catch (error) {
+            if (!stopping) {
+                const message = error instanceof Error ? error.message : String(error);
+                if (blockedTargets.get(localId) !== message) {
+                    blockedTargets.set(localId, message);
+                    this.W(`Skipping conflicting replacement state ${this.ain}${localId}: ${message}`);
+                }
+            }
+            return false;
+        }
+    }
     static async changeState(id, value, options) {
+        if (stopping) {
+            return null;
+        }
         const { always, ts, ack } = options;
         if (value === undefined) {
             this.Wf("You tried to set state '%s' to 'undefined' with %j!", id, options);
@@ -605,6 +718,18 @@ class MyAdapter {
         const previous = states[fullId] ?? (await adapter.getStateAsync(localId));
         if (previous && !always && Object.is(previous.val, value) && previous.ack === confirmed) {
             return previous;
+        }
+        if (stopping) {
+            return null;
+        }
+        if ((0, objectHierarchy_1.isMigrationTarget)(localId)) {
+            const existing = await adapter.getObjectAsync(localId);
+            if (!(await this.checkMigrationTarget(localId, existing, false))) {
+                return null;
+            }
+        }
+        if (stopping) {
+            return null;
         }
         await adapter.setStateAsync(localId, state);
         states[fullId] = await adapter.getStateAsync(localId);
@@ -624,6 +749,9 @@ class MyAdapter {
         return state;
     }
     static async makeState(ido, value, ack, always, define) {
+        if (stopping) {
+            return null;
+        }
         const options = typeof ack === 'object' ? { ...ack } : { ack };
         if (always) {
             options.always = always;
@@ -641,6 +769,9 @@ class MyAdapter {
             throw new Error(`Missing value for ${fullId}`);
         }
         const existing = await adapter.getObjectAsync(localId);
+        if (!(await this.checkMigrationTarget(localId, existing, true))) {
+            return null;
+        }
         if (existing && existing.type !== 'state') {
             throw new Error(`Refusing to overwrite ${fullId} (${existing.type}) as a state`);
         }
@@ -678,6 +809,9 @@ class MyAdapter {
         }
         if (object.common.write) {
             object.common.role = object.common.role.replace(/^value/, 'level');
+        }
+        if (stopping) {
+            return null;
         }
         if (existing) {
             await adapter.extendObjectAsync(localId, { type: 'state', common: object.common, native: object.native });

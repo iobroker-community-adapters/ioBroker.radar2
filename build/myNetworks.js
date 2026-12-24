@@ -13,11 +13,12 @@ const net = require("node:net");
 const cp = require("node:child_process");
 const stream = require("node:stream");
 const node_events_1 = require("node:events");
+const promises_1 = require("node:timers/promises");
 const ble_gateway_client_1 = require("./lib/ble-gateway-client");
 const ping = require('ping');
 const macdb1 = require('../lib/vendors.json');
 const runCommand = (program, args) => new Promise((resolve, reject) => {
-    cp.execFile(program, args, { encoding: 'utf8', timeout: 5000, maxBuffer: 64 * 1024, windowsHide: true }, (error, stdout) => {
+    cp.execFile(program, args, { encoding: 'utf8', timeout: 5000, maxBuffer: 64 * 1024, windowsHide: true, signal: A.signal }, (error, stdout) => {
         if (error) {
             reject(new Error('Neighbor command failed', { cause: error }));
         }
@@ -61,13 +62,16 @@ async function lookupArpMac(ip, platform = process.platform, run = runCommand) {
         return null;
     }
     const windows = platform === 'win32';
+    A.signal.throwIfAborted();
     await run('ping', [windows ? '-n' : '-c', '1', ip]).catch(() => '');
+    A.signal.throwIfAborted();
     const output = await run('arp', [windows ? '-a' : '-n', ip]).catch(() => '');
     const mac = parseArpMac(ip, output);
     if (mac || platform !== 'linux') {
         return mac;
     }
     // On modern Linux installations without net-tools, iproute2 exposes the same neighbor table.
+    A.signal.throwIfAborted();
     return parseArpMac(ip, await run('ip', ['neigh', 'show', ip]).catch(() => ''));
 }
 // With the ble-gateway, every device would be reported with each advertisement
@@ -135,7 +139,7 @@ class ScanCmd extends node_events_1.EventEmitter {
         options = options || {};
         this._options = Object.assign({
             killSignal: 'SIGINT',
-            timeout: 0,
+            timeout: 15_000,
             spawnOptions: {
                 // detachment and ignored stdin are the key here:
                 detached: true,
@@ -159,6 +163,9 @@ class ScanCmd extends node_events_1.EventEmitter {
         async function checkInit(that) {
             const x = await checkPath.cacheItem(that._args[0]);
             that._args[0] = x.trim() || that._args[0];
+            if (that._stop) {
+                throw new Error('Scan command cancelled before startup');
+            }
             that.init();
             return null;
         }
@@ -169,7 +176,7 @@ class ScanCmd extends node_events_1.EventEmitter {
             const proc = new ScanCmd(cmd, opt, pid);
             async function finish(how, arg) {
                 if (resolved) {
-                    return res(ret);
+                    return;
                 }
                 delete ScanCmd._all[pid];
                 resolved = true;
@@ -178,7 +185,7 @@ class ScanCmd extends node_events_1.EventEmitter {
                 return how(arg);
                 //                proc.removeAllListeners();
             }
-            void checkInit(proc).catch(rej);
+            void checkInit(proc).catch((error) => finish(rej, error));
             ScanCmd._all[pid] = proc;
             A.Df('started #%s %s', pid, cmd);
             proc.on('line', (line) => {
@@ -252,7 +259,11 @@ class ScanCmd extends node_events_1.EventEmitter {
         //        }
         if (this._cmd) {
             if (this._options.timeout > 0) {
-                this._timeout = setTimeout(this.kill.bind(this), this._options.timeout);
+                this._timeout = setTimeout(() => {
+                    this.kill();
+                    // A scan process that ignores SIGINT must not keep the poll open indefinitely.
+                    this._timeout = setTimeout(() => this._cmd?.kill('SIGKILL'), 1000);
+                }, this._options.timeout);
             }
             else {
                 this._timeout = null;
@@ -282,7 +293,7 @@ class ScanCmd extends node_events_1.EventEmitter {
                 // .on('close', () => self.cleanUp())
                 .on('disconnect', () => A.If('cmd_disconnect %O', self._args))
                 .on('error', (err) => error(err))
-                .on('exit', (code) => {
+                .on('close', (code) => {
                 // A.D(`${self._args} exit code: ${code}`);
                 self.cleanUp();
                 self.emit('exit', code);
@@ -299,8 +310,12 @@ class ScanCmd extends node_events_1.EventEmitter {
         return this._cmd;
     }
     stop() {
-        this.kill();
+        this._cmd?.kill('SIGKILL');
         this._stop = true;
+        if (this._timeout) {
+            clearTimeout(this._timeout);
+            this._timeout = null;
+        }
     }
     cleanUp() {
         this._stop = true;
@@ -351,6 +366,7 @@ class Bluetooth extends node_events_1.EventEmitter {
     _gateway;
     _client;
     _dol2ping;
+    _resetting;
     constructor() {
         super();
         this._nobleRunning = false;
@@ -388,7 +404,13 @@ class Bluetooth extends node_events_1.EventEmitter {
     async startScan(macs) {
         async function scanmacs(that) {
             for (const mac of macs) {
+                if (A.signal.aborted) {
+                    return;
+                }
                 await A.wait(1);
+                if (A.signal.aborted) {
+                    return;
+                }
                 try {
                     const res = await ScanCmd.runCmd(that._dol2ping + mac, {
                         match: [/^.*\s+((?:[\dA-F]{2}:){5}[\dA-F]{2})\s+from\s+.*$/im, 'l2ping', 'address'],
@@ -412,6 +434,9 @@ class Bluetooth extends node_events_1.EventEmitter {
             }
         }
         async function scanhci(that) {
+            if (A.signal.aborted) {
+                return;
+            }
             const res = await ScanCmd.runCmd(`hcitool -i ${that._doHci} lescan --duplicates`, {
                 match: [/^\s*((?:[\dA-F]{2}:){5}[\dA-F]{2})\s+(.*?)\s*$/im, 'lescan', 'address', 'btName'],
                 timeout: that._len,
@@ -419,6 +444,9 @@ class Bluetooth extends node_events_1.EventEmitter {
             //                    A.Df("lescan returned: %O", res);
             if (res) {
                 for (const item of res) {
+                    if (A.signal.aborted) {
+                        return;
+                    }
                     await A.wait(0);
                     item.btVendor = item.vendor;
                     if (!item.address) {
@@ -439,6 +467,9 @@ class Bluetooth extends node_events_1.EventEmitter {
             //                    A.Df("lescan returned: %O", res);
             if (res)
                 for (const item of res) {
+                    if (A.signal.aborted) {
+                        return;
+                    }
                     await A.wait(0);
                     item.btVendor = item.vendor;
                     if (!item.address) continue;
@@ -456,50 +487,68 @@ class Bluetooth extends node_events_1.EventEmitter {
         //         //empty
         //     }
         // }
-        if (this._device && this._scan) {
-            return A.W(`BT already scanning!`);
+        if (A.signal.aborted || this._scan) {
+            return;
         }
         const scans = [];
         this._scan = true;
-        //        A.I(`start scanning BT!`); // REM
-        if (this._noble) {
-            // A.D("startScan prepare noble");
-            scans.push(Promise.resolve(this.startNoble()));
+        try {
+            //        A.I(`start scanning BT!`); // REM
+            if (this._noble) {
+                // A.D("startScan prepare noble");
+                scans.push(Promise.resolve(this.startNoble()));
+            }
+            if (this._doHci) {
+                // A.D("startScan prepare doHci");
+                await this.resetHci();
+                if (!A.signal.aborted) {
+                    scans.push(scanhci(this));
+                }
+            }
+            else if (!this._noble && !this._client) {
+                A.D('Neither noble nor hcitool for BLE available!');
+            }
+            // With the ble-gateway, BLE devices are reported continuously; nothing to start here.
+            if (!A.signal.aborted && this._dol2ping && macs && macs.length) {
+                // A.D("startScan prepare noble");
+                scans.push(scanmacs(this));
+            }
+            // if (this._device && !this._dol2ping)
+            //     scans.push(scannodebt(this));
+            if (!scans.length) {
+                return A.Df('No BT scan because no entry available!');
+            }
+            // A.Df("startScan before Promise.all with %s", A.O(scans));
+            const res = await Promise.allSettled(scans);
+            for (const result of res) {
+                if (result.status === 'rejected' && !A.signal.aborted) {
+                    A.Wf('Scan Error: %O', result.reason);
+                }
+            }
+            return res;
         }
-        if (this._doHci) {
-            // A.D("startScan prepare doHci");
-            await this.resetHci();
-            scans.push(scanhci(this));
+        finally {
+            this._scan = false;
         }
-        else if (!this._noble && !this._client) {
-            A.D('Neither noble nor hcitool for BLE available!');
-        }
-        // With the ble-gateway, BLE devices are reported continuously; nothing to start here.
-        if (this._dol2ping && macs && macs.length) {
-            // A.D("startScan prepare noble");
-            scans.push(scanmacs(this));
-        }
-        // if (this._device && !this._dol2ping)
-        //     scans.push(scannodebt(this));
-        if (!scans.length) {
-            return A.Df('No BT scan because no entry available!');
-        }
-        // A.Df("startScan before Promise.all with %s", A.O(scans));
-        const res = await Promise.all(scans).catch((err) => A.Wf('Scan Error: %O', err));
-        // A.Df("startScan returned Promise.All %j", res);
-        this._scan = false;
-        return res;
     }
     async resetHci() {
-        if (typeof this._doHci !== 'string') {
-            return false;
+        if (A.signal.aborted || typeof this._doHci !== 'string') {
+            return;
         }
-        // await ScanCmd.runCmd(A.f('hciconfig %s reset', this._doHci)).catch(A.pE);
-        // await A.wait(200);
-        await ScanCmd.runCmd(A.f('hciconfig %s down', this._doHci)).catch(A.pE);
-        await A.wait(100);
-        await ScanCmd.runCmd(A.f('hciconfig %s up', this._doHci)).catch(A.pE);
-        return A.wait(100);
+        const iface = this._doHci;
+        this._resetting = (async () => {
+            await ScanCmd.runCmd(A.f('hciconfig %s down', iface), { timeout: 1000 }).catch(A.pE);
+            // Restoring the interface is cleanup, not new scanning work, even if unload started.
+            await A.wait(100);
+            await ScanCmd.runCmd(A.f('hciconfig %s up', iface), { timeout: 1000 }).catch(A.pE);
+            await A.wait(100);
+        })();
+        try {
+            await this._resetting;
+        }
+        finally {
+            this._resetting = undefined;
+        }
     }
     get scanTime() {
         return this._len;
@@ -530,6 +579,7 @@ class Bluetooth extends node_events_1.EventEmitter {
         catch {
             // empty
         }
+        A.signal.throwIfAborted();
         if (this._dol2ping) {
             A.I('Will use l2Ping for BT scans.');
         }
@@ -556,12 +606,14 @@ class Bluetooth extends node_events_1.EventEmitter {
             this.initGateway(settings.gateway);
         }
         else if (this._doHci && (await A.isLinuxApp('hcitool'))) {
+            A.signal.throwIfAborted();
             const res = await ScanCmd.runCmd('hcitool dev', [
                 /^\s*(\S+)\s+((?:[\dA-F]{2}:){5}[\dA-F]{2})\s*$/im,
                 'dev',
                 'name',
                 'address',
             ]);
+            A.signal.throwIfAborted();
             this._doHci =
                 this._btid < 0 && res.length
                     ? res[0].name || 'hci0'
@@ -574,6 +626,7 @@ class Bluetooth extends node_events_1.EventEmitter {
             }
         }
         else {
+            A.signal.throwIfAborted();
             if (this._btid >= 0) {
                 process.env[nid] = String(this._btid);
             }
@@ -664,35 +717,46 @@ class Bluetooth extends node_events_1.EventEmitter {
         //        A.D('Noble stopped scanning now.');
     }
     async startNoble(len) {
-        const self = this;
-        if (!this._noble) {
-            return {};
+        const noble = this._noble;
+        const signal = A.signal;
+        if (!noble || signal.aborted) {
+            return;
         }
-        //        A.I("STart Noble"); // REM
         if (this._nobleRunning) {
             this.stopNoble();
         }
-        //        this._noble
         len = len || this._len;
-        for (let count = 20; count >= 0 && this._noble.state !== 'poweredOn'; count--) {
-            await A.wait(100);
-        }
-        if (this._noble.state === 'poweredOn') {
-            this._nobleRunning = true;
-            try {
-                this._noble.startScanning();
-                return A.wait(len).then(() => self.stopNoble());
+        try {
+            for (let count = 20; count >= 0 && noble.state !== 'poweredOn'; count--) {
+                await (0, promises_1.setTimeout)(100, undefined, { signal });
             }
-            catch {
-                self._nobleRunning = false;
-                self.stopNoble();
+            if (!signal.aborted && noble.state === 'poweredOn') {
+                this._nobleRunning = true;
+                noble.startScanning();
+                await (0, promises_1.setTimeout)(len, undefined, { signal });
             }
         }
-        return {};
-        //        if (this._noble.state !== 'poweredOn') return Promise.reject('Noble not powered ON!');
+        catch (error) {
+            if (!signal.aborted) {
+                A.Wf('Noble scan failed: %O', error);
+            }
+        }
+        finally {
+            if (this._nobleRunning) {
+                this.stopNoble();
+            }
+        }
     }
     async stop() {
-        this.stopNoble();
+        // Do not kill the matching HCI 'up' operation halfway through a reset.
+        await this._resetting?.catch(A.pE);
+        ScanCmd.stopAll();
+        try {
+            this.stopNoble();
+        }
+        catch (error) {
+            A.Wf('Could not stop noble: %O', error);
+        }
         this._noble = null;
         if (this._client) {
             const client = this._client;
@@ -700,7 +764,6 @@ class Bluetooth extends node_events_1.EventEmitter {
             // Unsubscribe; the gateway also drops us by itself once our alive state is false.
             await Promise.race([client.destroy().catch(() => undefined), A.wait(1000)]);
         }
-        ScanCmd.stopAll();
     }
 }
 exports.Bluetooth = Bluetooth;
@@ -708,6 +771,7 @@ exports.Bluetooth = Bluetooth;
 class Dhcp extends node_events_1.EventEmitter {
     _addr;
     _listener;
+    _statusTimer = null;
     constructor(addr) {
         super();
         this._addr = addr || '0.0.0.0';
@@ -715,6 +779,9 @@ class Dhcp extends node_events_1.EventEmitter {
         this.init();
     }
     init(addr) {
+        if (A.signal.aborted) {
+            return;
+        }
         addr = addr || this._addr;
         try {
             this._trybind('0.0.0.0');
@@ -722,7 +789,11 @@ class Dhcp extends node_events_1.EventEmitter {
         catch (e) {
             A.Wf('could not bind to address %s dhcp port 67 because of %O!', e);
         }
-        setTimeout((self) => {
+        this._statusTimer = setTimeout((self) => {
+            self._statusTimer = null;
+            if (A.signal.aborted) {
+                return;
+            }
             self.emit('listenState', !!self._listener);
             if (!self._listener) {
                 A.Wf(`Could not bind to any dhcp listener address %s:67!`, addr);
@@ -730,11 +801,20 @@ class Dhcp extends node_events_1.EventEmitter {
         }, 1000, this);
     }
     close() {
+        if (this._statusTimer) {
+            clearTimeout(this._statusTimer);
+            this._statusTimer = null;
+        }
         if (this._listener) {
             this.emit('listenState', false);
             this.emit('close', true);
-            this._listener.close();
             this._listener.removeAllListeners();
+            try {
+                this._listener.close();
+            }
+            catch (error) {
+                A.Df('DHCP socket already closed: %O', error);
+            }
         }
         this._listener = null;
     }
@@ -998,6 +1078,7 @@ class Network extends node_events_1.EventEmitter {
     _iprCache;
     _dnsCache;
     _netping;
+    _resolver = new dns.Resolver({ timeout: 5000, tries: 2 });
     constructor(dodhcp) {
         super();
         this._dodhcp = dodhcp;
@@ -1077,6 +1158,7 @@ class Network extends node_events_1.EventEmitter {
      */
     // eslint-disable-next-line @typescript-eslint/require-await -- callers expect rejected initialization errors as promises
     async init(dhcp, pingopt) {
+        A.signal.throwIfAborted();
         const self = this;
         pingopt = pingopt || {
             retries: 4,
@@ -1108,19 +1190,21 @@ class Network extends node_events_1.EventEmitter {
                     });
                 }).then((x) => x
                     ? x
-                    : ping.promise.probe(ip).then((x) => (x && x.alive ? ip : null), () => null));
+                    : !A.signal.aborted
+                        ? ping.promise.probe(ip, { timeout: 5 }).then((x) => (x && x.alive ? ip : null), () => null)
+                        : null);
             };
         }
         catch {
             A.I('net-ping not available! Will try to use normal ping!');
             const my = {
                 mping(ip) {
-                    return ping.promise.probe(ip).then((x) => (x && x.alive ? ip : null), () => null);
+                    return ping.promise.probe(ip, { timeout: 5 }).then((x) => (x && x.alive ? ip : null), () => null);
                 },
                 close() { },
                 pingHost(ip, callback) {
                     void ping.promise
-                        .probe(ip)
+                        .probe(ip, { timeout: 5 })
                         .then((x) => callback(x.alive ? null : new Error('Unreachable'), ip), callback);
                 },
             };
@@ -1129,11 +1213,11 @@ class Network extends node_events_1.EventEmitter {
         this._dnsCache = new A.CacheP((name) => {
             let arr = [];
             return Promise.all([
-                new Promise((res, rej) => dns.resolve4(name, (err, hosts) => (err ? rej(err) : res(hosts)))).then((x) => (arr = arr.concat(x)), () => null),
-                new Promise((res, rej) => dns.resolve6(name, (err, hosts) => (err ? rej(err) : res(hosts)))).then((x) => (arr = arr.concat(x)), () => null),
+                new Promise((res, rej) => this._resolver.resolve4(name, (err, hosts) => (err ? rej(err) : res(hosts)))).then((x) => (arr = arr.concat(x)), () => null),
+                new Promise((res, rej) => this._resolver.resolve6(name, (err, hosts) => (err ? rej(err) : res(hosts)))).then((x) => (arr = arr.concat(x)), () => null),
             ]).then(() => (arr.length > 0 ? arr : null));
         });
-        this._iprCache = new A.CacheP((ip) => A.c2p(dns.reverse)(ip).then((arr) => arr.length > 0
+        this._iprCache = new A.CacheP((ip) => A.c2p(this._resolver.reverse.bind(this._resolver))(ip).then((arr) => arr.length > 0
             ? arr.map((x) => x.split('.')[0] !== 'fritz' && Network.isLocal(ip) && ip.split('.')[3] !== '1'
                 ? x.split('.')[0]
                 : x)
@@ -1168,34 +1252,37 @@ class Network extends node_events_1.EventEmitter {
                 self.combine(req.macAddress, req.ipAddress, req.hostName);
             }
             self.emit('request', req);
-        })
-            .on('close', () => self._listener && setTimeout(() => self._listener?.init.bind(self._listener), 1000));
+        });
     }
     async ping(ips) {
-        const that = this;
-        const ret = [];
-        const pip = [];
-        function pres(ip) {
-            //            A.If('should ping %O', ip);
-            ip = ip.trim();
+        const probes = (Array.isArray(ips) ? ips : [ips]).map(async (address) => {
+            if (A.signal.aborted) {
+                return [];
+            }
+            const ip = address.trim();
             const family = Network.isIP(ip);
             if (!family) {
-                return that.dnsResolve(ip).then((list) => (list ? that.ping(list) : null), () => null);
+                const list = await this.dnsResolve(ip);
+                return list ? this.ping(list) : [];
             }
-            const session = family === 4 ? that._ping4session : that._ping6session;
+            const session = family === 4 ? this._ping4session : this._ping6session;
             if (!session) {
-                return Promise.resolve(null);
+                return [];
             }
-            return session.mping(ip, session).then((x) => (x ? ret.push(ip) : x), (x) => x);
+            return (await session.mping(ip, session)) ? [ip] : [];
+        });
+        // An early negative ping must not hide a later successful probe from the same cycle.
+        const results = await Promise.allSettled(probes);
+        const ret = [];
+        for (const result of results) {
+            if (result.status === 'fulfilled') {
+                ret.push(...result.value);
+            }
+            else if (!A.signal.aborted) {
+                A.Wf('Ping failed: %O', result.reason);
+            }
         }
-        //        if (typeof ips === 'string')
-        if (!Array.isArray(ips)) {
-            ips = [ips];
-        }
-        for (const i of ips) {
-            pip.push(pres(i.trim()).catch((e) => A.Wf('error in %s ping: %O', i, e)));
-        }
-        return Promise.race(pip).then(() => ret, () => ret);
+        return ret;
     }
     clearCache() {
         this._macs = new Map();
@@ -1217,6 +1304,9 @@ class Network extends node_events_1.EventEmitter {
         return this._ips.get(what);
     }
     combine(mac, ip, name) {
+        if (A.signal.aborted) {
+            return;
+        }
         mac = mac.toLowerCase().trim();
         ip = ip.toLowerCase().trim();
         let names = [];
@@ -1342,6 +1432,7 @@ class Network extends node_events_1.EventEmitter {
         let oldip = '';
         let sameip = 0;
         async function getIP(site) {
+            A.signal.throwIfAborted();
             try {
                 const chunk = await A.get(site);
                 if (chunk) {
@@ -1371,6 +1462,7 @@ class Network extends node_events_1.EventEmitter {
     async arpScan(args) {
         const self = this;
         async function scan(cmd) {
+            A.signal.throwIfAborted();
             //            A.D(`arp-scan with ${cmd}`);
             //            var st = Date.now();
             const res = await A.exec(`arp-scan ${cmd}`);
@@ -1387,6 +1479,9 @@ class Network extends node_events_1.EventEmitter {
             const x = res && res.match(/(\d+\.){3}\d+\s+([\dA-F]{2}:){5}[\dA-F]{2}/gi);
             if (x) {
                 for (const y of x) {
+                    if (A.signal.aborted) {
+                        break;
+                    }
                     const found = y.split('\t');
                     self.combine(found[1], found[0]);
                     await A.wait(0);
@@ -1402,18 +1497,23 @@ class Network extends node_events_1.EventEmitter {
         }
         const ifl = this.ip4addrs();
         // A.D(`arp-scan Interfaces: ${A.F(ifl)}`);
-        return Promise.all(ifl.map((i) => scan(`${args} --interface=${i}`)));
+        const results = await Promise.allSettled(ifl.map((i) => scan(`${args} --interface=${i}`)));
+        const failure = results.find((result) => result.status === 'rejected');
+        if (failure?.status === 'rejected') {
+            throw failure.reason;
+        }
+        return results.map((result) => (result.status === 'fulfilled' ? result.value : null));
     }
     stop() {
         this._init = false;
-        if (this._listener) {
-            this._listener.close();
-        }
-        if (this._ping4session) {
-            this._ping4session.close();
-        }
-        if (this._ping6session) {
-            this._ping6session.close();
+        this._resolver.cancel();
+        for (const resource of new Set([this._listener, this._ping4session, this._ping6session])) {
+            try {
+                resource?.close();
+            }
+            catch (error) {
+                A.Wf('Network resource cleanup failed: %O', error);
+            }
         }
         this._ping4session = this._ping6session = null;
         this._listener = null;

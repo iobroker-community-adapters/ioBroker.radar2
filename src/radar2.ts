@@ -119,6 +119,18 @@ const devices: RadarDevice[] = [];
 const isTesting = !!process.env.DEBUG?.startsWith('testing:');
 let hierarchyReady = false;
 const blockedParents = new Set<string>();
+const pendingObservations = new Set<Promise<void>>();
+
+function observe(task: Promise<void>): void {
+    // ARP and Bluetooth events are asynchronous even though their emitter has finished.
+    const pending = task.catch((error) => {
+        if (!A.signal.aborted) {
+            A.Wf('Device observation failed: %O', error);
+        }
+    });
+    pendingObservations.add(pending);
+    void pending.then(() => pendingObservations.delete(pending));
+}
 
 A.init(
     module,
@@ -126,10 +138,17 @@ A.init(
         name: 'radar2',
         onUnload: async (how) => {
             hierarchyReady = false;
-            A.timer.forEach((t) => clearInterval(t));
-            A.timer = [];
-            await network.stop().catch(A.nop);
-            await bluetooth.stop().catch(A.nop);
+            // Stop accepting observations before closing the resources. Cleanup both
+            // independently, even if one of them raises an exception.
+            const results = await Promise.allSettled([
+                Promise.resolve().then(() => network.stop()),
+                Promise.resolve().then(() => bluetooth.stop()),
+            ]);
+            for (const result of results) {
+                if (result.status === 'rejected') {
+                    A.Wf('Resource cleanup failed: %O', result.reason);
+                }
+            }
             return A.If('Unload adapter now with %s', how);
         },
         // async objChange(id, obj) {
@@ -165,7 +184,9 @@ async function xmlParseString<T>(body: string): Promise<T | null> {
 }
 
 async function scanExtIP() {
+    A.signal.throwIfAborted();
     const oldip = await Network.getExtIP();
+    A.signal.throwIfAborted();
     const existing = await A.myGetState('_ExternalNetwork.ip');
     try {
         const state = existing?.val;
@@ -188,6 +209,9 @@ async function scanExtIP() {
 
 async function scanECBs() {
     for (const item of devices) {
+        if (A.signal.aborted) {
+            return;
+        }
         if (item.type === 'ECB' && !!item.enabled) {
             try {
                 const idn = `${item.id}.`;
@@ -215,6 +239,9 @@ async function scanECBs() {
 
 async function scanHPs() {
     for (const pitem of devices) {
+        if (A.signal.aborted) {
+            return;
+        }
         if (pitem && pitem.type === 'printer' && !!pitem.enabled) {
             try {
                 const idn = `${pitem.id}.`;
@@ -260,6 +287,9 @@ async function scanHPs() {
 /// @return Promise
 ///
 async function getUWZ() {
+    if (A.signal.aborted) {
+        return;
+    }
     try {
         const data = await A.get<WeatherData>(
             `http://feed.alertspro.meteogroup.com/AlertsPro/AlertsProPollService.php?method=getWarning&language=de&areaID=${doUwz}`,
@@ -307,7 +337,7 @@ async function getUWZ() {
 ///
 /// @param {item from scanList} item - scanlist entry which found to be here.
 async function setItem(item: RadarDevice) {
-    if (!item.enabled) {
+    if (A.signal.aborted || !item.enabled) {
         return;
     }
     const wasanw = !!item.anwesend;
@@ -359,6 +389,9 @@ async function setItem(item: RadarDevice) {
 /// @param {object} what - object with one or more of {ipAddress, macAddress, by, ... }
 /// @returns {void} -
 async function foundIpMac(what: IpObservation) {
+    if (A.signal.aborted) {
+        return;
+    }
     let found = false;
     const ip = what.ipAddress && Network.isIP(what.ipAddress) && what.ipAddress.trim().toLowerCase();
     const mac = what.macAddress && Network.isMac(what.macAddress) && what.macAddress.trim().toLowerCase();
@@ -386,6 +419,9 @@ async function foundIpMac(what: IpObservation) {
     }
 
     //    A.Df(`foundIpMac: %s, %s, %j`, ip, mac, found ? ipList[ip] : what);
+    if (A.signal.aborted) {
+        return;
+    }
     if (mac) {
         const item = macList[mac];
         what.getMacVendor = Network.getMacV(mac);
@@ -420,6 +456,9 @@ async function foundIpMac(what: IpObservation) {
 ///
 /// @param {object} what - object with one or more of {address, by, ... }
 async function foundBt(what: BluetoothObservation) {
+    if (A.signal.aborted) {
+        return;
+    }
     const mac = what.address.toLowerCase().trim(),
         item = btList[mac];
     A.Df('-BtFound %s with %j', (item && item.id) || 'unknown', what); // REM
@@ -438,6 +477,7 @@ async function foundBt(what: BluetoothObservation) {
 }
 
 async function scanAll() {
+    A.signal.throwIfAborted();
     function makeId(str: string, name?: string | string[]) {
         if (name && Array.isArray(name)) {
             name = name[0];
@@ -460,11 +500,18 @@ async function scanAll() {
             for (const item of Object.values(scanList)) {
                 if (item.type === 'URL') {
                     for (const url of item.ip || []) {
+                        if (A.signal.aborted) {
+                            return;
+                        }
                         await A.wait(10);
+                        A.signal.throwIfAborted();
                         await A.get(url.trim(), {
                             method: 'HEAD',
                         }).then(
                             () => {
+                                if (A.signal.aborted) {
+                                    return;
+                                }
                                 item.ipHere = new Date();
                                 return setItem(item);
                             },
@@ -480,6 +527,7 @@ async function scanAll() {
     if (A.ownKeys(macList).length + A.ownKeys(ipList).length) {
         prom.push(
             A.wait(1).then(async () => {
+                A.signal.throwIfAborted();
                 if (doArp) {
                     await network.arpScan(arpcmd);
                 } else {
@@ -487,6 +535,9 @@ async function scanAll() {
                 }
 
                 for (const it of Object.values(scanList)) {
+                    if (A.signal.aborted) {
+                        return;
+                    }
                     if (!it.btHere && !it.ipHere && it.rip && it.rip.length > 0) {
                         //                        A.Df('check unreached %s: %O', it.name, it);
                         const x = await network.ping(it.rip);
@@ -517,10 +568,19 @@ async function scanAll() {
                     }, 1);
                 }).catch(e => A.W(`ping error: ${A.O(e)}`)));
      */
-    await Promise.all(prom).catch(A.nop);
-    await A.wait(5);
+    const results = await Promise.allSettled(prom);
+    A.signal.throwIfAborted();
+    for (const result of results) {
+        if (result.status === 'rejected') {
+            A.Wf('Network scan task failed: %O', result.reason);
+        }
+    }
+    // Drain observations launched by this scan rather than racing the presence summary against them.
+    await Promise.allSettled([...pendingObservations]);
+    A.signal.throwIfAborted();
 
     for (const item of Object.values(scanList)) {
+        A.signal.throwIfAborted();
         //            A.D(`Promise all  returned ${res}  ${res}:${A.O(res)}`);
         if (item.type !== 'IP' && item.type !== 'BT' && item.type !== 'URL') {
             continue;
@@ -647,9 +707,11 @@ async function main(adapter: ioBroker.Adapter) {
     hierarchyReady = false;
     blockedParents.clear();
     // Migration must finish before discovery can write observations. Never connect to a different namespace.
-    const hierarchy = new ObjectHierarchy(adapter);
+    const hierarchy = new ObjectHierarchy(adapter, A.signal);
     await hierarchy.repairExisting();
+    A.signal.throwIfAborted();
     for (const plan of FIXED_PARENTS) {
+        A.signal.throwIfAborted();
         if (plan.id !== '_ExternalNetwork' || Number(A.C.external) > 0) {
             try {
                 await hierarchy.ensureParent(plan);
@@ -660,19 +722,20 @@ async function main(adapter: ioBroker.Adapter) {
         }
     }
 
+    A.signal.throwIfAborted();
     if (isTesting) {
         A.I('adapter in testing mode, no noble and DHCP!');
     }
 
     network.on('error', (error: unknown) => A.W(`Network listener error: ${A.O(error)}`));
     network.on('request', (items: IpObservation) => {
-        if (!hierarchyReady) {
+        if (!hierarchyReady || A.signal.aborted) {
             return;
         }
         items.macVendor = Network.getMacV(items.macAddress || '');
         delete items.type;
         items.by = 'dhcp';
-        void foundIpMac(items).catch(A.pE);
+        observe(foundIpMac(items));
         A.Df(
             'found item %s by dhcp: %s, %s, %s',
             items.hostName,
@@ -683,17 +746,19 @@ async function main(adapter: ioBroker.Adapter) {
     });
 
     network.on('arp-scan', (found: string[]) => {
-        if (hierarchyReady) {
-            void foundIpMac({ ipAddress: found[0], macAddress: found[1], by: 'arp' }).catch(A.pE);
+        if (hierarchyReady && !A.signal.aborted) {
+            observe(foundIpMac({ ipAddress: found[0], macAddress: found[1], by: 'arp' }));
         }
     });
 
     network.on('listenState', (listen: boolean) => {
-        void A.makeState('info.connection', !!listen, true).catch(A.pE);
+        if (!A.signal.aborted) {
+            void A.makeState('info.connection', !!listen, true).catch(A.pE);
+        }
     });
     bluetooth.on('found', (what: BluetoothObservation) => {
-        if (hierarchyReady) {
-            void foundBt(what).catch(A.pE);
+        if (hierarchyReady && !A.signal.aborted) {
+            observe(foundBt(what));
         }
     });
 
@@ -734,6 +799,7 @@ async function main(adapter: ioBroker.Adapter) {
     scanDelay = A.toInteger(A.C.scandelay);
     scanDelay = 1000 * (scanDelay < 15 ? 15 : scanDelay);
 
+    A.signal.throwIfAborted();
     await bluetooth.init({
         btid: btid,
         scanTime: Math.floor(scanDelay * 0.85),
@@ -742,7 +808,9 @@ async function main(adapter: ioBroker.Adapter) {
         gateway: isTesting ? '' : String(A.C.blegateway || '').trim(),
     });
     //    bluetooth.on('stateChange', (what) => A.D(`Noble state changed: ${what}`));
+    A.signal.throwIfAborted();
     await network.init(!isTesting);
+    A.signal.throwIfAborted();
 
     function updatedelaway(delayAway: number) {
         delayAway = delayAway < 1 ? 1 : delayAway;
@@ -807,6 +875,7 @@ async function main(adapter: ioBroker.Adapter) {
         suBt ? 'save' : 'not save',
         suIp ? 'save' : 'not save',
     );
+    A.signal.throwIfAborted();
     const configuredDevices = A.C.devices;
     if (await testLinux('hcitool')) {
         let x = await A.exec('hcitool dev').catch(() => '');
@@ -821,6 +890,7 @@ async function main(adapter: ioBroker.Adapter) {
     await A.wait(0);
     try {
         for (const configured of configuredDevices) {
+            A.signal.throwIfAborted();
             const enabled =
                 typeof configured.enabled === 'string'
                     ? Number(configured.enabled)
@@ -950,6 +1020,7 @@ async function main(adapter: ioBroker.Adapter) {
                 }
                 item.rip = !item.rip ? [] : !Array.isArray(item.rip) ? [item.rip] : item.rip;
                 for (const addr of item.ip) {
+                    A.signal.throwIfAborted();
                     if (Network.isIP(addr)) {
                         if (item.rip.indexOf(addr) < 0) {
                             item.rip.push(addr);
@@ -973,6 +1044,7 @@ async function main(adapter: ioBroker.Adapter) {
                         : (ipList[ip] = item),
                 );
                 for (const ip of item.rip) {
+                    A.signal.throwIfAborted();
                     const x = await network
                         .ping(ip)
                         .catch(A.nop)
@@ -1021,9 +1093,13 @@ async function main(adapter: ioBroker.Adapter) {
             A.I(`Init item ${item.name} with ${A.O(A.removeEmpty(item))}`);
             await A.wait(1);
         }
+        A.signal.throwIfAborted();
         hierarchyReady = true;
         if (parseInt(A.C.external) > 0 && !blockedParents.has('_ExternalNetwork')) {
             await scanExtIP();
+            A.signal.throwIfAborted();
+            A.I(A.F('will scan external network every ', A.C.external, ' minutes'));
+            void A.poll(scanExtIP, parseInt(A.C.external) * 1000 * 60);
         }
 
         A.I(
@@ -1054,8 +1130,8 @@ async function main(adapter: ioBroker.Adapter) {
                 doUwz = res?.[0]?.AREA_ID ?? null;
                 if (doUwz && delayuwz > 0) {
                     A.I(`will scan UWZ with code ${doUwz} every ${delayuwz} minutes`);
-                    A.timer.push(setInterval(getUWZ, delayuwz * 1000 * 60));
                     await getUWZ();
+                    void A.poll(getUWZ, delayuwz * 1000 * 60);
                 }
             } else {
                 A.W('No geo location data found configured in admin to calculate UWZ AREA ID or ID not valid!');
@@ -1063,13 +1139,13 @@ async function main(adapter: ioBroker.Adapter) {
         }
         if (numecb.length && parseInt(A.C.external) > 0) {
             A.I(A.F('Will scan ECB for ', numecb, ' every ', A.C.external, ' minutes'));
-            A.timer.push(setInterval(scanECBs, parseInt(A.C.external) * 1000 * 60));
-            await scanECBs().catch(A.nop);
+            await scanECBs();
+            void A.poll(scanECBs, parseInt(A.C.external) * 1000 * 60);
         }
         if (numhp.length && printerDelay > 0) {
             A.I(A.F('will scan printers ', numhp, ' every ', printerDelay, ' minutes'));
-            A.timer.push(setInterval(scanHPs, printerDelay * 1000 * 60));
             await scanHPs();
+            void A.poll(scanHPs, printerDelay * 1000 * 60);
         }
 
         A.I(
@@ -1078,25 +1154,27 @@ async function main(adapter: ioBroker.Adapter) {
         A.I(
             `radar2 set use of noble(${!!bluetooth.hasNoble}), ble-gateway(${bluetooth.gateway || 'no'}), doArp(${doArp}), btid(${btid}) and doUwz(${doUwz},${delayuwz},${numuwz},${lang},${longuwz}).`,
         );
-        const ms = await A.Ptime(scanAll());
+        A.signal.throwIfAborted();
+        const started = Date.now();
+        await scanAll();
+        const ms = Date.now() - started;
+        A.signal.throwIfAborted();
         A.I(`first scan took ${ms / 1000} seconds`);
         if (scanDelay <= ms) {
             scanDelay = A.toInteger(ms + 2000);
             delayAway = updatedelaway(delayAway);
             A.W(`scanDelay increased to ${scanDelay / 1000} seconds, delayAway to ${delayAway} minutes!`);
         }
-        A.timer.push(setInterval(scanAll, scanDelay));
-        if (parseInt(A.C.external) > 0 && !blockedParents.has('_ExternalNetwork')) {
-            A.I(A.F('will scan external network every ', A.C.external, ' minutes'));
-            A.timer.push(setInterval(scanExtIP, parseInt(A.C.external) * 1000 * 60));
-            await scanExtIP();
-        }
+        void A.poll(scanAll, scanDelay);
         // scan first time and generate states if they do not exist yet
 
         // Never delete arbitrary old objects after a scan: an unavailable service or migration interruption
         // must not remove configured history, user settings or still-referenced data points.
         A.I('Adapter initialization finished!');
     } catch (err) {
+        if (A.signal.aborted) {
+            return;
+        }
         A.W(`radar initialization finished with error ${A.O(err)}, will stop adapter!`);
         await A.stop(1);
     }

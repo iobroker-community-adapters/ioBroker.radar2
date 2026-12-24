@@ -2,9 +2,11 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ObjectHierarchy = exports.FIXED_PARENTS = void 0;
 exports.stateDefinition = stateDefinition;
+exports.isMigrationTarget = isMigrationTarget;
+exports.validateTargetState = validateTargetState;
 exports.isDefaultName = isDefaultName;
 exports.deviceParents = deviceParents;
-const label = (en, de) => ({ en, de });
+const label = (en, de, ru, pt, nl, fr, it, es, pl, uk, zh) => ({ en, de, ru, pt, nl, fr, it, es, pl, uk, 'zh-cn': zh });
 const definition = (name, type, role) => ({
     name,
     type,
@@ -13,15 +15,15 @@ const definition = (name, type, role) => ({
     write: false,
 });
 const INK_COLORS = {
-    K: label('Black ink', 'Schwarze Tinte'),
-    BK: label('Black ink', 'Schwarze Tinte'),
-    C: label('Cyan ink', 'Cyan-Tinte'),
-    M: label('Magenta ink', 'Magenta-Tinte'),
-    Y: label('Yellow ink', 'Gelbe Tinte'),
-    PB: label('Photo black ink', 'Fotoschwarze Tinte'),
-    LC: label('Light cyan ink', 'Hellcyan-Tinte'),
-    LM: label('Light magenta ink', 'Hellmagenta-Tinte'),
-    G: label('Gray ink', 'Graue Tinte'),
+    K: label('Black ink', 'Schwarze Tinte', 'Чёрные чернила', 'Tinta preta', 'Zwarte inkt', 'Encre noire', 'Inchiostro nero', 'Tinta negra', 'Czarny atrament', 'Чорне чорнило', '黑色墨水'),
+    BK: label('Black ink', 'Schwarze Tinte', 'Чёрные чернила', 'Tinta preta', 'Zwarte inkt', 'Encre noire', 'Inchiostro nero', 'Tinta negra', 'Czarny atrament', 'Чорне чорнило', '黑色墨水'),
+    C: label('Cyan ink', 'Cyan-Tinte', 'Голубые чернила', 'Tinta ciano', 'Cyaaninkt', 'Encre cyan', 'Inchiostro ciano', 'Tinta cian', 'Cyjanowy atrament', 'Блакитне чорнило', '青色墨水'),
+    M: label('Magenta ink', 'Magenta-Tinte', 'Пурпурные чернила', 'Tinta magenta', 'Magenta-inkt', 'Encre magenta', 'Inchiostro magenta', 'Tinta magenta', 'Purpurowy atrament', 'Пурпурове чорнило', '品红色墨水'),
+    Y: label('Yellow ink', 'Gelbe Tinte', 'Жёлтые чернила', 'Tinta amarela', 'Gele inkt', 'Encre jaune', 'Inchiostro giallo', 'Tinta amarilla', 'Żółty atrament', 'Жовте чорнило', '黄色墨水'),
+    PB: label('Photo black ink', 'Fotoschwarze Tinte', 'Фоточёрные чернила', 'Tinta preta fotográfica', 'Fotozwarte inkt', 'Encre noire photo', 'Inchiostro nero fotografico', 'Tinta negra fotográfica', 'Czarny atrament fotograficzny', 'Фоточорне чорнило', '照片黑色墨水'),
+    LC: label('Light cyan ink', 'Hellcyan-Tinte', 'Светло-голубые чернила', 'Tinta ciano-claro', 'Lichtcyaaninkt', 'Encre cyan clair', 'Inchiostro ciano chiaro', 'Tinta cian claro', 'Jasny cyjanowy atrament', 'Світло-блакитне чорнило', '浅青色墨水'),
+    LM: label('Light magenta ink', 'Hellmagenta-Tinte', 'Светло-пурпурные чернила', 'Tinta magenta-claro', 'Lichtmagenta-inkt', 'Encre magenta clair', 'Inchiostro magenta chiaro', 'Tinta magenta claro', 'Jasny purpurowy atrament', 'Світло-пурпурове чорнило', '浅品红色墨水'),
+    G: label('Gray ink', 'Graue Tinte', 'Серые чернила', 'Tinta cinzenta', 'Grijze inkt', 'Encre grise', 'Inchiostro grigio', 'Tinta gris', 'Szary atrament', 'Сіре чорнило', '灰色墨水'),
 };
 /**
  * Meaningful localizable names and types, without changing the existing payload formats.
@@ -29,72 +31,101 @@ const INK_COLORS = {
  * @param id
  */
 function stateDefinition(id) {
-    const text = (en, de) => definition(label(en, de), 'string', 'text');
+    const text = (...translations) => definition(label(...translations), 'string', 'text');
     switch (id) {
         case 'info.connection':
-            return definition(label('Adapter connected', 'Adapter verbunden'), 'boolean', 'indicator.connected');
+            return definition(label('Adapter connected', 'Adapter verbunden', 'Адаптер подключён', 'Adaptador ligado', 'Adapter verbonden', 'Adaptateur connecté', 'Adattatore connesso', 'Adaptador conectado', 'Adapter połączony', 'Адаптер підключено', '适配器已连接'), 'boolean', 'indicator.connected');
         case '_allHere':
-            return text('All detected devices', 'Alle erkannten Geräte');
+            return text('All detected devices', 'Alle erkannten Geräte', 'Все обнаруженные устройства', 'Todos os dispositivos detetados', 'Alle gedetecteerde apparaten', 'Tous les appareils détectés', 'Tutti i dispositivi rilevati', 'Todos los dispositivos detectados', 'Wszystkie wykryte urządzenia', 'Усі виявлені пристрої', '检测到的所有设备');
         case '_isHere':
-            return text('Present devices', 'Anwesende Geräte');
+            return text('Present devices', 'Anwesende Geräte', 'Присутствующие устройства', 'Dispositivos presentes', 'Aanwezige apparaten', 'Appareils présents', 'Dispositivi presenti', 'Dispositivos presentes', 'Obecne urządzenia', 'Присутні пристрої', '在场设备');
         case '_notHere':
-            return text('Absent devices', 'Abwesende Geräte');
+            return text('Absent devices', 'Abwesende Geräte', 'Отсутствующие устройства', 'Dispositivos ausentes', 'Afwezige apparaten', 'Appareils absents', 'Dispositivi assenti', 'Dispositivos ausentes', 'Nieobecne urządzenia', 'Відсутні пристрої', '不在场设备');
         case '_nHere':
-            return definition(label('Number of present devices', 'Anzahl anwesender Geräte'), 'number', 'value');
+            return definition(label('Number of present devices', 'Anzahl anwesender Geräte', 'Количество присутствующих устройств', 'Número de dispositivos presentes', 'Aantal aanwezige apparaten', 'Nombre d’appareils présents', 'Numero di dispositivi presenti', 'Número de dispositivos presentes', 'Liczba obecnych urządzeń', 'Кількість присутніх пристроїв', '在场设备数量'), 'number', 'value');
         case '_ExternalNetwork.ip':
-            return text('External IP address', 'Externe IP-Adresse');
+            return text('External IP address', 'Externe IP-Adresse', 'Внешний IP-адрес', 'Endereço IP externo', 'Extern IP-adres', 'Adresse IP externe', 'Indirizzo IP esterno', 'Dirección IP externa', 'Zewnętrzny adres IP', 'Зовнішня IP-адреса', '外部 IP 地址');
         // Existing format uses a local date string or numeric 0 if disconnected.
         case '_ExternalNetwork.lastChanged':
-            return definition(label('External IP last changed', 'Letzte Änderung der externen IP'), 'mixed', 'state');
+            return definition(label('External IP last changed', 'Letzte Änderung der externen IP', 'Последнее изменение внешнего IP', 'Última alteração do IP externo', 'Laatste wijziging van extern IP', 'Dernière modification de l’adresse IP externe', 'Ultima modifica dell’IP esterno', 'Último cambio de IP externa', 'Ostatnia zmiana zewnętrznego IP', 'Остання зміна зовнішньої IP-адреси', '外部 IP 上次更改时间'), 'mixed', 'state');
         case '_uIPs.list':
-            return text('Unknown IP addresses', 'Unbekannte IP-Adressen');
+            return text('Unknown IP addresses', 'Unbekannte IP-Adressen', 'Неизвестные IP-адреса', 'Endereços IP desconhecidos', 'Onbekende IP-adressen', 'Adresses IP inconnues', 'Indirizzi IP sconosciuti', 'Direcciones IP desconocidas', 'Nieznane adresy IP', 'Невідомі IP-адреси', '未知 IP 地址');
         case '_uBTs.list':
-            return definition(label('Unknown Bluetooth addresses', 'Unbekannte Bluetooth-Adressen'), 'string', 'json');
+            return definition(label('Unknown Bluetooth addresses', 'Unbekannte Bluetooth-Adressen', 'Неизвестные адреса Bluetooth', 'Endereços Bluetooth desconhecidos', 'Onbekende Bluetooth-adressen', 'Adresses Bluetooth inconnues', 'Indirizzi Bluetooth sconosciuti', 'Direcciones Bluetooth desconocidas', 'Nieznane adresy Bluetooth', 'Невідомі адреси Bluetooth', '未知蓝牙地址'), 'string', 'json');
         case '_UWZ':
-            return text('Weather warnings', 'Unwetterwarnungen');
+            return text('Weather warnings', 'Unwetterwarnungen', 'Предупреждения об опасной погоде', 'Avisos meteorológicos', 'Weerwaarschuwingen', 'Alertes météorologiques', 'Allerte meteo', 'Alertas meteorológicas', 'Ostrzeżenia pogodowe', 'Попередження про негоду', '恶劣天气预警');
     }
     const warning = /^_UWZ(\d+)$/.exec(id);
     if (warning) {
-        return text(`Weather warning ${Number(warning[1]) + 1}`, `Unwetterwarnung ${Number(warning[1]) + 1}`);
+        return text(`Weather warning ${Number(warning[1]) + 1}`, `Unwetterwarnung ${Number(warning[1]) + 1}`, `Предупреждение о погоде ${Number(warning[1]) + 1}`, `Aviso meteorológico ${Number(warning[1]) + 1}`, `Weerwaarschuwing ${Number(warning[1]) + 1}`, `Alerte météorologique ${Number(warning[1]) + 1}`, `Allerta meteo ${Number(warning[1]) + 1}`, `Alerta meteorológica ${Number(warning[1]) + 1}`, `Ostrzeżenie pogodowe ${Number(warning[1]) + 1}`, `Попередження про негоду ${Number(warning[1]) + 1}`, `恶劣天气预警 ${Number(warning[1]) + 1}`);
     }
     if (id.startsWith('_uIPs.')) {
-        return text(`Unknown IP device: ${id.slice(6)}`, `Unbekanntes IP-Gerät: ${id.slice(6)}`);
+        return text(`Unknown IP device: ${id.slice(6)}`, `Unbekanntes IP-Gerät: ${id.slice(6)}`, `Неизвестное IP-устройство: ${id.slice(6)}`, `Dispositivo IP desconhecido: ${id.slice(6)}`, `Onbekend IP-apparaat: ${id.slice(6)}`, `Appareil IP inconnu : ${id.slice(6)}`, `Dispositivo IP sconosciuto: ${id.slice(6)}`, `Dispositivo IP desconocido: ${id.slice(6)}`, `Nieznane urządzenie IP: ${id.slice(6)}`, `Невідомий IP-пристрій: ${id.slice(6)}`, `未知 IP 设备：${id.slice(6)}`);
     }
     if (id.startsWith('_uBTs.')) {
-        return text(`Unknown Bluetooth device: ${id.slice(6)}`, `Unbekanntes Bluetooth-Gerät: ${id.slice(6)}`);
+        return text(`Unknown Bluetooth device: ${id.slice(6)}`, `Unbekanntes Bluetooth-Gerät: ${id.slice(6)}`, `Неизвестное устройство Bluetooth: ${id.slice(6)}`, `Dispositivo Bluetooth desconhecido: ${id.slice(6)}`, `Onbekend Bluetooth-apparaat: ${id.slice(6)}`, `Appareil Bluetooth inconnu : ${id.slice(6)}`, `Dispositivo Bluetooth sconosciuto: ${id.slice(6)}`, `Dispositivo Bluetooth desconocido: ${id.slice(6)}`, `Nieznane urządzenie Bluetooth: ${id.slice(6)}`, `Невідомий пристрій Bluetooth: ${id.slice(6)}`, `未知蓝牙设备：${id.slice(6)}`);
     }
     const parts = id.split('.');
     switch (parts.at(-1)) {
         case '_here':
-            return definition(label('Present', 'Anwesend'), 'boolean', 'indicator');
+            return definition(label('Present', 'Anwesend', 'Присутствует', 'Presente', 'Aanwezig', 'Présent', 'Presente', 'Presente', 'Obecny', 'Присутній', '在场'), 'boolean', 'indicator');
         case '_lastHere':
-            return text('Last seen', 'Zuletzt erkannt');
+            return text('Last seen', 'Zuletzt erkannt', 'Последнее обнаружение', 'Última deteção', 'Laatst gezien', 'Dernière détection', 'Ultimo rilevamento', 'Última detección', 'Ostatnie wykrycie', 'Останнє виявлення', '上次检测时间');
         case '_whatHere':
-            return text('Detection method (IP/Bluetooth)', 'Erkennungsmethode (IP/Bluetooth)');
+            return text('Detection method (IP/Bluetooth)', 'Erkennungsmethode (IP/Bluetooth)', 'Метод обнаружения (IP/Bluetooth)', 'Método de deteção (IP/Bluetooth)', 'Detectiemethode (IP/Bluetooth)', 'Méthode de détection (IP/Bluetooth)', 'Metodo di rilevamento (IP/Bluetooth)', 'Método de detección (IP/Bluetooth)', 'Metoda wykrywania (IP/Bluetooth)', 'Спосіб виявлення (IP/Bluetooth)', '检测方式（IP/蓝牙）');
         case '_nHere':
-            return definition(label('Consecutive detections', 'Aufeinanderfolgende Erkennungen'), 'number', 'value');
+            return definition(label('Consecutive detections', 'Aufeinanderfolgende Erkennungen', 'Последовательные обнаружения', 'Deteções consecutivas', 'Opeenvolgende detecties', 'Détections consécutives', 'Rilevamenti consecutivi', 'Detecciones consecutivas', 'Kolejne wykrycia', 'Послідовні виявлення', '连续检测次数'), 'number', 'value');
     }
     if (parts[0]?.startsWith('ECB-') && parts.length === 2) {
         if (parts[1] === 'date') {
-            return definition(label('Exchange rate date', 'Datum der Wechselkurse'), 'string', 'date');
+            return definition(label('Exchange rate date', 'Datum der Wechselkurse', 'Дата валютных курсов', 'Data das taxas de câmbio', 'Datum wisselkoersen', 'Date des taux de change', 'Data dei tassi di cambio', 'Fecha de los tipos de cambio', 'Data kursów walut', 'Дата валютних курсів', '汇率日期'), 'string', 'date');
         }
         if (/^[A-Z]{3}$/.test(parts[1])) {
-            return definition(label(`EUR to ${parts[1]} exchange rate`, `Wechselkurs EUR zu ${parts[1]}`), 'number', 'value');
+            return definition(label(`EUR to ${parts[1]} exchange rate`, `Wechselkurs EUR zu ${parts[1]}`, `Курс EUR к ${parts[1]}`, `Taxa de câmbio EUR para ${parts[1]}`, `Wisselkoers EUR naar ${parts[1]}`, `Taux de change EUR vers ${parts[1]}`, `Tasso di cambio da EUR a ${parts[1]}`, `Tipo de cambio EUR a ${parts[1]}`, `Kurs wymiany EUR na ${parts[1]}`, `Курс EUR до ${parts[1]}`, `EUR 兑 ${parts[1]} 汇率`), 'number', 'value');
         }
     }
     if (parts[0]?.startsWith('HP-')) {
         if (parts.length === 2 && parts[1] === 'lastUpdate') {
-            return text('Last printer update', 'Letzte Druckerabfrage');
+            return text('Last printer update', 'Letzte Druckerabfrage', 'Последнее обновление принтера', 'Última atualização da impressora', 'Laatste printerupdate', 'Dernière actualisation de l’imprimante', 'Ultimo aggiornamento della stampante', 'Última actualización de la impresora', 'Ostatnia aktualizacja drukarki', 'Останнє оновлення принтера', '打印机上次更新时间');
         }
         if (parts.length === 3 && parts[1] === 'ink') {
             if (parts[2] === 'summary') {
-                return text('Ink level summary', 'Zusammenfassung der Tintenstände');
+                return text('Ink level summary', 'Zusammenfassung der Tintenstände', 'Сводка уровней чернил', 'Resumo dos níveis de tinta', 'Overzicht inktniveaus', 'Résumé des niveaux d’encre', 'Riepilogo dei livelli di inchiostro', 'Resumen de niveles de tinta', 'Podsumowanie poziomów atramentu', 'Зведення рівнів чорнила', '墨水余量汇总');
             }
             const color = INK_COLORS[parts[2].toUpperCase()];
-            return definition(color ?? label(`Ink cartridge ${parts[2]}`, `Tintenpatrone ${parts[2]}`), 'string', 'text');
+            return definition(color ??
+                label(`Ink cartridge ${parts[2]}`, `Tintenpatrone ${parts[2]}`, `Картридж ${parts[2]}`, `Cartucho de tinta ${parts[2]}`, `Inktcartridge ${parts[2]}`, `Cartouche d’encre ${parts[2]}`, `Cartuccia di inchiostro ${parts[2]}`, `Cartucho de tinta ${parts[2]}`, `Wkład atramentowy ${parts[2]}`, `Картридж ${parts[2]}`, `墨盒 ${parts[2]}`), 'string', 'text');
         }
     }
     return undefined;
+}
+/** Replacement IDs introduced to make former value-bearing parents into channels. */
+function isMigrationTarget(id) {
+    return (id === '_ExternalNetwork.ip' ||
+        id === '_uIPs.list' ||
+        id === '_uBTs.list' ||
+        /^[^.]+\._here$/.test(id) ||
+        /^ECB-[^.]+\.date$/.test(id) ||
+        /^HP-[^.]+\.(?:lastUpdate|ink\.summary)$/.test(id));
+}
+/** Refuse to overwrite existing replacement IDs that have incompatible semantics or protections. */
+function validateTargetState(id, object) {
+    const expected = stateDefinition(id);
+    if (!expected || object.type !== 'state') {
+        throw new Error(`Cannot use ${id}: object is not a state`);
+    }
+    const common = object.common;
+    if (object.nonEdit || common.alias || common.dontDelete) {
+        throw new Error(`Cannot use ${id}: protected or alias state`);
+    }
+    // The historical _here leaf used the generic value role. Keep accepting it.
+    const legacyPresence = id.endsWith('._here') && common.role === 'value';
+    if (common.type !== expected.type ||
+        common.read !== true ||
+        common.write !== false ||
+        (common.role !== expected.role && !legacyPresence)) {
+        throw new Error(`Cannot use ${id}: incompatible state metadata`);
+    }
 }
 function isDefaultName(name, id, namespace) {
     if (!name) {
@@ -106,16 +137,43 @@ function isDefaultName(name, id, namespace) {
     const automatic = (value) => value === id || value === `${namespace}.${id}`;
     return typeof name === 'string' ? automatic(name) : Object.values(name).every(automatic);
 }
+function isGeneratedName(name, generated, id, namespace) {
+    if (isDefaultName(name, id, namespace)) {
+        return true;
+    }
+    if (typeof name !== 'object' || typeof generated !== 'object') {
+        return false;
+    }
+    const translations = generated;
+    return (Object.keys(name).length < Object.keys(translations).length &&
+        Object.entries(name).every(([language, value]) => translations[language] === value));
+}
 exports.FIXED_PARENTS = [
-    { id: '_ExternalNetwork', name: label('External network', 'Externes Netzwerk'), target: '_ExternalNetwork.ip' },
-    { id: '_uIPs', name: label('Unknown IP devices', 'Unbekannte IP-Geräte'), target: '_uIPs.list' },
-    { id: '_uBTs', name: label('Unknown Bluetooth devices', 'Unbekannte Bluetooth-Geräte'), target: '_uBTs.list' },
+    {
+        id: '_ExternalNetwork',
+        name: label('External network', 'Externes Netzwerk', 'Внешняя сеть', 'Rede externa', 'Extern netwerk', 'Réseau externe', 'Rete esterna', 'Red externa', 'Sieć zewnętrzna', 'Зовнішня мережа', '外部网络'),
+        target: '_ExternalNetwork.ip',
+    },
+    {
+        id: '_uIPs',
+        name: label('Unknown IP devices', 'Unbekannte IP-Geräte', 'Неизвестные IP-устройства', 'Dispositivos IP desconhecidos', 'Onbekende IP-apparaten', 'Appareils IP inconnus', 'Dispositivi IP sconosciuti', 'Dispositivos IP desconocidos', 'Nieznane urządzenia IP', 'Невідомі IP-пристрої', '未知 IP 设备'),
+        target: '_uIPs.list',
+    },
+    {
+        id: '_uBTs',
+        name: label('Unknown Bluetooth devices', 'Unbekannte Bluetooth-Geräte', 'Неизвестные устройства Bluetooth', 'Dispositivos Bluetooth desconhecidos', 'Onbekende Bluetooth-apparaten', 'Appareils Bluetooth inconnus', 'Dispositivi Bluetooth sconosciuti', 'Dispositivos Bluetooth desconocidos', 'Nieznane urządzenia Bluetooth', 'Невідомі пристрої Bluetooth', '未知蓝牙设备'),
+        target: '_uBTs.list',
+    },
 ];
 function deviceParents(id, kind, name, native) {
     const target = kind === 'ECB' ? `${id}.date` : kind === 'printer' ? `${id}.lastUpdate` : `${id}._here`;
     const plans = [{ id, name, target, native }];
     if (kind === 'printer') {
-        plans.push({ id: `${id}.ink`, name: label('Ink cartridges', 'Tintenpatronen'), target: `${id}.ink.summary` });
+        plans.push({
+            id: `${id}.ink`,
+            name: label('Ink cartridges', 'Tintenpatronen', 'Картриджи с чернилами', 'Cartuchos de tinta', 'Inktcartridges', 'Cartouches d’encre', 'Cartucce d’inchiostro', 'Cartuchos de tinta', 'Wkłady atramentowe', 'Картриджі з чорнилом', '墨盒'),
+            target: `${id}.ink.summary`,
+        });
     }
     return plans;
 }
@@ -172,10 +230,55 @@ function safeToCopyToExistingTarget(oldAcl, targetAcl, permission) {
  */
 class ObjectHierarchy {
     adapter;
-    constructor(adapter) {
+    signal;
+    constructor(adapter, signal) {
         this.adapter = adapter;
+        this.signal = signal;
+    }
+    checkActive() {
+        this.signal?.throwIfAborted();
+    }
+    /** Return a fresh validated snapshot. Do not rely on setObjectNotExistsAsync creating an object. */
+    async readTarget(target, targetDefinition) {
+        this.checkActive();
+        const currentTarget = await this.adapter.getObjectAsync(target);
+        this.checkActive();
+        if (currentTarget && currentTarget.type !== 'state') {
+            throw new Error(`Cannot use ${target}: object is not a state`);
+        }
+        const prefix = `${this.adapter.namespace}.${target}.`;
+        const children = await this.adapter.getObjectListAsync({
+            startkey: prefix,
+            // '/' immediately follows '.'; this range also covers Unicode IDs.
+            endkey: `${prefix.slice(0, -1)}/`,
+            include_docs: false,
+        });
+        this.checkActive();
+        if (children.rows.some((row) => row.id.startsWith(prefix))) {
+            throw new Error(`Cannot use ${target}: state has child objects`);
+        }
+        if (currentTarget) {
+            validateTargetState(target, currentTarget);
+            const currentValue = await this.adapter.getStateAsync(target);
+            this.checkActive();
+            if (currentValue?.val != null &&
+                targetDefinition.type !== 'mixed' &&
+                typeof currentValue.val !== targetDefinition.type) {
+                throw new Error(`Cannot use ${target}: incompatible state value`);
+            }
+            // Read the object metadata last, immediately before the caller's write.
+            const latest = await this.adapter.getObjectAsync(target);
+            this.checkActive();
+            if (!latest || latest.type !== 'state') {
+                throw new Error(`Cannot use ${target}: state changed during validation`);
+            }
+            validateTargetState(target, latest);
+            return { object: latest, value: currentValue };
+        }
+        return undefined;
     }
     async ensureParent(plan) {
+        this.checkActive();
         const { id, target } = plan;
         if (!target.startsWith(`${id}.`) || target.slice(id.length + 1).includes('.')) {
             throw new Error(`Invalid hierarchy migration ${id} -> ${target}`);
@@ -185,14 +288,14 @@ class ObjectHierarchy {
             throw new Error(`Missing definition for ${target}`);
         }
         const old = await this.adapter.getObjectAsync(id);
-        const currentTarget = await this.adapter.getObjectAsync(target);
-        if (currentTarget && currentTarget.type !== 'state') {
-            throw new Error(`Cannot use ${target}: object is not a state`);
-        }
+        this.checkActive();
+        const initialTarget = await this.readTarget(target, targetDefinition);
         if (old && old.type !== 'state' && old.type !== 'channel' && old.type !== 'device' && old.type !== 'folder') {
             throw new Error(`Cannot use ${id}: unexpected object type ${old.type}`);
         }
-        const channelName = isDefaultName(old?.common?.name, id, this.adapter.namespace) ? plan.name : old.common.name;
+        const channelName = isGeneratedName(old?.common?.name, plan.name, id, this.adapter.namespace)
+            ? plan.name
+            : old.common.name;
         let migration;
         if (old?.type === 'state') {
             if (old.nonEdit || old.common.alias || old.common.dontDelete) {
@@ -201,12 +304,19 @@ class ObjectHierarchy {
             if (old.acl && (!Number.isInteger(old.acl.object) || !Number.isInteger(old.acl.state))) {
                 throw new Error(`Refusing to convert ${id} with an invalid ACL`);
             }
+            const previousState = (await this.adapter.getStateAsync(id)) ?? null;
+            this.checkActive();
+            if (previousState?.val != null &&
+                targetDefinition.type !== 'mixed' &&
+                typeof previousState.val !== targetDefinition.type) {
+                throw new Error(`Cannot migrate ${id}: former value does not match the target state type`);
+            }
             // Snapshot before changing the object type. Do not remove any child states.
             migration = {
                 version: 1,
                 target,
                 previousCommon: old.common,
-                previousState: (await this.adapter.getStateAsync(id)) ?? null,
+                previousState,
                 ...(old.acl ? { previousAcl: old.acl } : {}),
                 complete: false,
             };
@@ -215,6 +325,7 @@ class ObjectHierarchy {
             const acl = old.acl
                 ? { owner: old.acl.owner, ownerGroup: old.acl.ownerGroup, object: old.acl.object & old.acl.state }
                 : undefined;
+            this.checkActive();
             await this.adapter.setObjectAsync(id, {
                 type: 'channel',
                 common: commonForChannel(channelName, old),
@@ -228,35 +339,64 @@ class ObjectHierarchy {
             if (record?.version === 1 && record.target === target && !record.complete) {
                 migration = record;
             }
-            if (isDefaultName(old.common.name, id, this.adapter.namespace) || plan.native) {
+            if (isGeneratedName(old.common.name, plan.name, id, this.adapter.namespace) || plan.native) {
+                this.checkActive();
                 await this.adapter.extendObjectAsync(id, { common: { name: channelName }, native: plan.native ?? {} });
             }
         }
         else {
+            this.checkActive();
             await this.adapter.setObjectNotExistsAsync(id, {
                 type: 'channel',
                 common: { name: plan.name },
                 native: plan.native ?? {},
             });
         }
+        this.checkActive();
         if (!migration) {
             return;
         }
         // On an existing installation, the _here state already holds the same value. Keep that value and its custom options.
         const previous = migration.previousCommon;
         const priorCustom = previous.custom ?? {};
-        const targetCustom = currentTarget?.common.custom ?? {};
-        const missingSettings = Object.fromEntries(Object.entries(priorCustom).filter(([key]) => !(key in targetCustom)));
-        if (!currentTarget) {
+        if (!initialTarget) {
+            this.checkActive();
             await this.adapter.setObjectNotExistsAsync(target, {
                 type: 'state',
-                common: { ...targetDefinition, ...(Object.keys(priorCustom).length ? { custom: priorCustom } : {}) },
+                common: targetDefinition,
                 native: {},
                 ...(migration.previousAcl ? { acl: migration.previousAcl } : {}),
             });
         }
-        else if (Object.keys(missingSettings).length) {
-            if (safeToCopyToExistingTarget(migration.previousAcl, currentTarget.acl, 'object')) {
+        // Another process may have created or edited the target after our first read.
+        // On a changed ACL, fail closed and retain the incomplete migration and original value.
+        const previousAcl = migration.previousAcl;
+        const checkedTarget = async () => {
+            const snapshot = await this.readTarget(target, targetDefinition);
+            if (!snapshot) {
+                throw new Error(`Cannot migrate ${id}: target ${target} disappeared`);
+            }
+            const priorACL = previousAcl;
+            const oldTargetAcl = initialTarget?.object.acl;
+            const newTargetAcl = snapshot.object.acl;
+            const aclChanged = !initialTarget ||
+                oldTargetAcl?.owner !== newTargetAcl?.owner ||
+                oldTargetAcl?.ownerGroup !== newTargetAcl?.ownerGroup ||
+                oldTargetAcl?.object !== newTargetAcl?.object ||
+                oldTargetAcl?.state !== newTargetAcl?.state;
+            if (aclChanged &&
+                (!safeToCopyToExistingTarget(priorACL, newTargetAcl, 'object') ||
+                    !safeToCopyToExistingTarget(priorACL, newTargetAcl, 'state'))) {
+                throw new Error(`Cannot migrate ${id}: replacement ${target} has an unsafe or changed ACL`);
+            }
+            return snapshot;
+        };
+        const targetForCustom = await checkedTarget();
+        const targetCustom = targetForCustom.object.common.custom ?? {};
+        const missingSettings = Object.fromEntries(Object.entries(priorCustom).filter(([key]) => !(key in targetCustom)));
+        if (Object.keys(missingSettings).length) {
+            if (safeToCopyToExistingTarget(migration.previousAcl, targetForCustom.object.acl, 'object')) {
+                this.checkActive();
                 await this.adapter.extendObjectAsync(target, { common: { custom: missingSettings } });
             }
             else {
@@ -266,12 +406,17 @@ class ObjectHierarchy {
         if (Object.keys(priorCustom).some((key) => key in targetCustom)) {
             this.adapter.log.warn(`Both ${id} and ${target} have custom settings. Existing child settings remain unchanged; old settings are preserved in the channel migration record.`);
         }
-        const targetValue = await this.adapter.getStateAsync(target);
+        // Re-read after custom object updates as well. Never use an ACL or value from a prior await.
+        const targetForValue = await checkedTarget();
+        const targetValue = targetForValue.value;
         if ((targetValue == null || targetValue.val == null) && migration.previousState) {
-            if (!currentTarget || safeToCopyToExistingTarget(migration.previousAcl, currentTarget.acl, 'state')) {
+            if (safeToCopyToExistingTarget(migration.previousAcl, targetForValue.object.acl, 'state')) {
                 const { val, ack, ts, lc, q } = migration.previousState;
+                this.checkActive();
                 await this.adapter.setStateAsync(target, { val, ack, ts, lc, ...(q === undefined ? {} : { q }) });
+                this.checkActive();
                 const restored = await this.adapter.getStateAsync(target);
+                this.checkActive();
                 if (!restored || !Object.is(restored.val, val)) {
                     throw new Error(`Could not restore the former value of ${id} to ${target}`);
                 }
@@ -281,14 +426,19 @@ class ObjectHierarchy {
             }
         }
         // Delete only the now-orphaned value, never the object or any nested data points.
+        this.checkActive();
         await this.adapter.delStateAsync(id);
+        this.checkActive();
         await this.adapter.extendObjectAsync(id, {
             native: { radar2HierarchyMigration: { ...migration, complete: true } },
         });
+        this.checkActive();
     }
     /** Repair existing adapter-owned parents, including disabled/removed devices retained from older releases. */
     async repairExisting() {
+        this.checkActive();
         const objects = await this.adapter.getAdapterObjectsAsync();
+        this.checkActive();
         const ownPrefix = `${this.adapter.namespace}.`;
         const plans = new Map();
         for (const plan of exports.FIXED_PARENTS) {
@@ -333,11 +483,14 @@ class ObjectHierarchy {
             }
         }
         // Parent first, then nested printer container.
+        const blockedTargets = new Set();
         for (const plan of [...plans.values()].sort((a, b) => a.id.length - b.id.length)) {
             try {
                 await this.ensureParent(plan);
             }
             catch (error) {
+                this.checkActive();
+                blockedTargets.add(plan.target);
                 this.adapter.log.warn(`Legacy migration of ${plan.id} requires attention: ${error instanceof Error ? error.message : String(error)}`);
             }
         }
@@ -362,11 +515,17 @@ class ObjectHierarchy {
                 continue;
             }
             const id = full.slice(ownPrefix.length);
-            if (plans.has(id)) {
+            if (plans.has(id) ||
+                blockedTargets.has(id) ||
+                parentIds.has(id) ||
+                object.nonEdit ||
+                object.common.alias ||
+                object.common.dontDelete) {
                 continue;
             }
             const def = stateDefinition(id);
-            if (def && isDefaultName(object.common.name, id, this.adapter.namespace)) {
+            if (def && isGeneratedName(object.common.name, def.name, id, this.adapter.namespace)) {
+                this.checkActive();
                 await this.adapter.extendObjectAsync(id, { common: { name: def.name } });
             }
         }
