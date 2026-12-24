@@ -1,6 +1,5 @@
-// Compiled from src/lib/ble-gateway-client.ts of ioBroker.ble-gateway (https://github.com/ioBroker/ioBroker.ble-gateway).
-// Keep in sync with the gateway; do not edit here.
 "use strict";
+// Source: ioBroker/ioBroker.ble-gateway, commit 968bc6d0eb76047f4c7fd93ac09727a3c14516e1.
 // ---------------------------------------------------------------------------
 // ble-gateway client helper — COPY THIS FILE INTO YOUR OWN ADAPTER.
 //
@@ -493,3 +492,4 @@ class BleGatewayClient {
     }
 }
 exports.BleGatewayClient = BleGatewayClient;
+//# sourceMappingURL=ble-gateway-client.js.map
