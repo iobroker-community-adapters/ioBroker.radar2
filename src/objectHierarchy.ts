@@ -456,7 +456,7 @@ export function stateDefinition(id: string): StateDefinition | undefined {
                 'value',
             );
     }
-    if (parts[0]?.startsWith('ECB-') && parts.length === 2) {
+    if ((parts[0] === 'ECB' || parts[0]?.startsWith('ECB-')) && parts.length === 2) {
         if (parts[1] === 'date') {
             return definition(
                 label(
@@ -496,7 +496,7 @@ export function stateDefinition(id: string): StateDefinition | undefined {
             );
         }
     }
-    if (parts[0]?.startsWith('HP-')) {
+    if (parts[0] === 'HP' || parts[0]?.startsWith('HP-')) {
         if (parts.length === 2 && parts[1] === 'lastUpdate') {
             return text(
                 'Last printer update',
@@ -559,8 +559,8 @@ export function isMigrationTarget(id: string): boolean {
         id === '_uIPs.list' ||
         id === '_uBTs.list' ||
         /^[^.]+\._here$/.test(id) ||
-        /^ECB-[^.]+\.date$/.test(id) ||
-        /^HP-[^.]+\.(?:lastUpdate|ink\.summary)$/.test(id)
+        /^ECB(?:-[^.]+)?\.date$/.test(id) ||
+        /^HP(?:-[^.]+)?\.(?:lastUpdate|ink\.summary)$/.test(id)
     );
 }
 
@@ -1013,9 +1013,9 @@ export class ObjectHierarchy {
                 const kind: RadarKind | undefined =
                     object.common.type === 'boolean' && has('_here') && (has('_lastHere') || has('_nHere'))
                         ? 'IP'
-                        : id.startsWith('HP-') && has('ink')
+                        : (id === 'HP' || id.startsWith('HP-')) && has('ink')
                           ? 'printer'
-                          : id.startsWith('ECB-') &&
+                          : (id === 'ECB' || id.startsWith('ECB-')) &&
                               Object.keys(objects).some(
                                   (key) => key.startsWith(`${full}.`) && /^[A-Z]{3}$/.test(key.slice(full.length + 1)),
                               )

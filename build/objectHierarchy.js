@@ -76,7 +76,7 @@ function stateDefinition(id) {
         case '_nHere':
             return definition(label('Consecutive detections', 'Aufeinanderfolgende Erkennungen', 'Последовательные обнаружения', 'Deteções consecutivas', 'Opeenvolgende detecties', 'Détections consécutives', 'Rilevamenti consecutivi', 'Detecciones consecutivas', 'Kolejne wykrycia', 'Послідовні виявлення', '连续检测次数'), 'number', 'value');
     }
-    if (parts[0]?.startsWith('ECB-') && parts.length === 2) {
+    if ((parts[0] === 'ECB' || parts[0]?.startsWith('ECB-')) && parts.length === 2) {
         if (parts[1] === 'date') {
             return definition(label('Exchange rate date', 'Datum der Wechselkurse', 'Дата валютных курсов', 'Data das taxas de câmbio', 'Datum wisselkoersen', 'Date des taux de change', 'Data dei tassi di cambio', 'Fecha de los tipos de cambio', 'Data kursów walut', 'Дата валютних курсів', '汇率日期'), 'string', 'date');
         }
@@ -84,7 +84,7 @@ function stateDefinition(id) {
             return definition(label(`EUR to ${parts[1]} exchange rate`, `Wechselkurs EUR zu ${parts[1]}`, `Курс EUR к ${parts[1]}`, `Taxa de câmbio EUR para ${parts[1]}`, `Wisselkoers EUR naar ${parts[1]}`, `Taux de change EUR vers ${parts[1]}`, `Tasso di cambio da EUR a ${parts[1]}`, `Tipo de cambio EUR a ${parts[1]}`, `Kurs wymiany EUR na ${parts[1]}`, `Курс EUR до ${parts[1]}`, `EUR 兑 ${parts[1]} 汇率`), 'number', 'value');
         }
     }
-    if (parts[0]?.startsWith('HP-')) {
+    if (parts[0] === 'HP' || parts[0]?.startsWith('HP-')) {
         if (parts.length === 2 && parts[1] === 'lastUpdate') {
             return text('Last printer update', 'Letzte Druckerabfrage', 'Последнее обновление принтера', 'Última atualização da impressora', 'Laatste printerupdate', 'Dernière actualisation de l’imprimante', 'Ultimo aggiornamento della stampante', 'Última actualización de la impresora', 'Ostatnia aktualizacja drukarki', 'Останнє оновлення принтера', '打印机上次更新时间');
         }
@@ -105,8 +105,8 @@ function isMigrationTarget(id) {
         id === '_uIPs.list' ||
         id === '_uBTs.list' ||
         /^[^.]+\._here$/.test(id) ||
-        /^ECB-[^.]+\.date$/.test(id) ||
-        /^HP-[^.]+\.(?:lastUpdate|ink\.summary)$/.test(id));
+        /^ECB(?:-[^.]+)?\.date$/.test(id) ||
+        /^HP(?:-[^.]+)?\.(?:lastUpdate|ink\.summary)$/.test(id));
 }
 /** Refuse to overwrite existing replacement IDs that have incompatible semantics or protections. */
 function validateTargetState(id, object) {
@@ -467,9 +467,9 @@ class ObjectHierarchy {
                 const has = (suffix) => !!objects[`${full}.${suffix}`];
                 const kind = object.common.type === 'boolean' && has('_here') && (has('_lastHere') || has('_nHere'))
                     ? 'IP'
-                    : id.startsWith('HP-') && has('ink')
+                    : (id === 'HP' || id.startsWith('HP-')) && has('ink')
                         ? 'printer'
-                        : id.startsWith('ECB-') &&
+                        : (id === 'ECB' || id.startsWith('ECB-')) &&
                             Object.keys(objects).some((key) => key.startsWith(`${full}.`) && /^[A-Z]{3}$/.test(key.slice(full.length + 1)))
                             ? 'ECB'
                             : undefined;

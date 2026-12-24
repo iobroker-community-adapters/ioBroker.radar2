@@ -467,6 +467,24 @@ describe('Radar2 object hierarchy migration', () => {
         assert.deepEqual(f.objects.get('_notHere').common.name, { en: 'My personal list', de: 'Abwesende Geräte' });
     });
 
+    it('migrates devices whose trailing dash is removed from the configured name', async () => {
+        const { hierarchy, objects, states, state } = fixture();
+        state('ECB', '2026-01-01', {}, { radar2: { type: 'ECB', name: 'ECB-' } });
+        state('ECB.USD', 1.2);
+        state('HP', '2026-01-01', {}, { radar2: { type: 'printer', name: 'HP-' } });
+        state('HP.ink', 'K');
+        state('HP.ink.K', '5%');
+        await hierarchy.repairExisting();
+        assert.equal(objects.get('ECB').type, 'channel');
+        assert.equal(states.get('ECB.date').val, '2026-01-01');
+        assert.equal(states.get('ECB.USD').val, 1.2);
+        assert.equal(objects.get('HP').type, 'channel');
+        assert.equal(states.get('HP.lastUpdate').val, '2026-01-01');
+        assert.equal(objects.get('HP.ink').type, 'channel');
+        assert.equal(states.get('HP.ink.summary').val, 'K');
+        assert.equal(states.get('HP.ink.K').val, '5%');
+    });
+
     it('gives all actual leaf families meaningful names without changing historic IDs or formats', () => {
         for (const id of [
             'info.connection',
@@ -486,6 +504,11 @@ describe('Radar2 object hierarchy migration', () => {
             'Phone._lastHere',
             'Phone._nHere',
             'Phone._whatHere',
+            'ECB.date',
+            'ECB.USD',
+            'HP.lastUpdate',
+            'HP.ink.K',
+            'HP.ink.summary',
             'ECB-foo.date',
             'ECB-foo.USD',
             'HP-foo.lastUpdate',

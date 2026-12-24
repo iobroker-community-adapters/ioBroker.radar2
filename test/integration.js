@@ -38,6 +38,8 @@ tests.integration(path.join(__dirname, '..'), {
                     ['radar2.0.Retired._lastHere', '2026-01-01@01:02:03', {}],
                     ['radar2.0._ExternalNetwork', '203.0.113.1', {}],
                     ['radar2.0._ExternalNetwork.lastChanged', '2026-01-01@01:02:03', {}],
+                    ['radar2.0.ECB', '2026-01-01', { radar2: { type: 'ECB', name: 'ECB-' } }],
+                    ['radar2.0.ECB.USD', 1.2, {}],
                     ['radar2.0.HP-Test', '2026-01-01@01:02:03', { radar2: { type: 'printer', name: 'HP-Test' } }],
                     ['radar2.0.HP-Test.ink', 'K', {}],
                     ['radar2.0.HP-Test.ink.K', '5%', {}],
@@ -69,7 +71,7 @@ tests.integration(path.join(__dirname, '..'), {
                     await harness.states.setStateAsync(id, { val: value, ack: true });
                 }
                 await harness.startAdapterAndWait(false, { DEBUG: 'testing:radar2' });
-                const parents = ['Retired', '_ExternalNetwork', 'HP-Test', 'HP-Test.ink'];
+                const parents = ['Retired', '_ExternalNetwork', 'ECB', 'HP-Test', 'HP-Test.ink'];
                 const deadline = Date.now() + 30000;
                 let ready = false;
                 do {
@@ -97,6 +99,8 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.equal((await harness.objects.getObjectAsync('radar2.0._uIPs')).type, 'channel');
                 assert.equal((await harness.objects.getObjectAsync('radar2.0._uBTs')).type, 'channel');
                 assert.equal((await harness.states.getStateAsync('radar2.0._uBTs.list')).val, '[]');
+                assert.equal((await harness.states.getStateAsync('radar2.0.ECB.date')).val, '2026-01-01');
+                assert.equal((await harness.states.getStateAsync('radar2.0.ECB.USD')).val, 1.2);
                 assert.ok(harness.isAdapterRunning());
                 assert.equal(harness.getLogs('error').length, 0);
                 for (const [id, value] of [
