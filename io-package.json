@@ -257,7 +257,10 @@
       "type": "state",
       "common": {
         "role": "indicator.connected",
-        "name": "If connected to Meross Cloud",
+        "name": {
+          "en": "Adapter connected",
+          "de": "Adapter verbunden"
+        },
         "type": "boolean",
         "read": true,
         "write": false,

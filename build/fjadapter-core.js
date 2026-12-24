@@ -1,0 +1,705 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+const node_child_process_1 = require("node:child_process");
+const node_util_1 = require("node:util");
+const node_os_1 = require("node:os");
+const axios_1 = __importDefault(require("axios"));
+const objectHierarchy_1 = require("./objectHierarchy");
+class CacheP {
+    fun;
+    delay;
+    values = new Map();
+    constructor(fun, delay = 0) {
+        this.fun = fun;
+        this.delay = delay;
+    }
+    async cacheItem(item, preferCache = true, fun = this.fun) {
+        if (this.delay) {
+            await MyAdapter.wait(this.delay);
+        }
+        if (preferCache && this.values.has(item)) {
+            return this.values.get(item);
+        }
+        const value = await fun(item);
+        this.values.set(item, value);
+        return value;
+    }
+    isCached(item) {
+        return this.values.has(item);
+    }
+    clearCache() {
+        this.values.clear();
+    }
+    get cache() {
+        return Object.fromEntries(this.values);
+    }
+    cacheSync(item, preferCache = true, fun = this.fun) {
+        if (preferCache && this.values.has(item)) {
+            return this.values.get(item);
+        }
+        const result = fun(item);
+        if (result instanceof Promise) {
+            throw new TypeError('cacheSync requires a synchronous function');
+        }
+        if (result) {
+            this.values.set(item, result);
+            return result;
+        }
+        return null;
+    }
+}
+class HrTime {
+    start;
+    constructor(time = process.hrtime()) {
+        this.start = time;
+    }
+    get diff() {
+        return process.hrtime(this.start);
+    }
+    get text() {
+        const [seconds, nanos] = this.diff;
+        return `${seconds}.${nanos.toString().padStart(9, '0').slice(0, 6)}`;
+    }
+    get time() {
+        return Number(this.text);
+    }
+    set time(time) {
+        this.start = time || process.hrtime();
+    }
+}
+class Sequence {
+    delay;
+    current;
+    constructor(p = Promise.resolve(), delay = 0) {
+        this.delay = delay;
+        this.current = p;
+    }
+    get p() {
+        return this.current;
+    }
+    set p(value) {
+        this.add(value);
+    }
+    add(value, ...args) {
+        if (this.delay) {
+            this.current = this.current.then(() => MyAdapter.wait(this.delay), () => MyAdapter.wait(this.delay));
+        }
+        const fn = typeof value === 'function' ? value : () => value;
+        this.current = this.current.then(() => fn(...args), () => fn(...args));
+        return this;
+    }
+    then(onfulfilled, onrejected) {
+        const result = this.current.then(onfulfilled, onrejected);
+        this.current = result;
+        return result;
+    }
+    catch(onrejected) {
+        const result = this.current.catch(onrejected);
+        this.current = result;
+        return result;
+    }
+}
+const objects = {};
+const states = {};
+const createdStates = {};
+const stateNames = {};
+const ambiguousNames = {};
+const queue = new Sequence();
+let adapter;
+let callbacks;
+let adapterName = '';
+let stopping = false;
+let debug = false;
+let debugLevel = 1;
+let messages = (message) => Promise.resolve(MyAdapter.W(`Message ${MyAdapter.O(message)} received and no handler defined!`));
+function log(level, text) {
+    if (adapter?.log) {
+        adapter.log[level](typeof text === 'string' ? text : (0, node_util_1.inspect)(text));
+    }
+    else {
+        console.log(`${level}: ${typeof text === 'string' ? text : (0, node_util_1.inspect)(text)}`);
+    }
+}
+function addSState(name, id) {
+    const key = typeof name === 'string' ? name : name.en;
+    if (!key) {
+        return;
+    }
+    if (!ambiguousNames[key]) {
+        if (stateNames[key] && stateNames[key] !== id) {
+            stateNames[id] = id;
+            ambiguousNames[key] = [id];
+            delete stateNames[key];
+        }
+        else {
+            stateNames[key] = id;
+        }
+    }
+    else {
+        ambiguousNames[key].push(id);
+        stateNames[id] = id;
+    }
+}
+function createAdapter(options, main) {
+    // Defer loading adapter-core until the actual entry point is called so utility tests do not require a controller.
+    const { Adapter: Constructor } = require('@iobroker/adapter-core');
+    callbacks = options;
+    stopping = false;
+    adapter = new Constructor({
+        ...options,
+        name: options.name || adapterName,
+    });
+    adapter.on('ready', async () => {
+        try {
+            await MyAdapter.initAdapter();
+            if (!stopping) {
+                await Promise.resolve(main(adapter));
+            }
+        }
+        catch (error) {
+            adapter.log.error(`Radar2 initialization failed: ${error instanceof Error ? error.message : String(error)}`);
+            await MyAdapter.stop(1);
+        }
+    });
+    adapter.on('objectChange', (id, object) => {
+        if (callbacks.objChange) {
+            setTimeout(() => callbacks.objChange(id, object), 0);
+        }
+        if (object) {
+            objects[id] = object;
+            if (object.type !== 'state') {
+                delete createdStates[id];
+            }
+        }
+        else {
+            delete states[id];
+            delete stateNames[id];
+            delete objects[id];
+            delete createdStates[id];
+        }
+    });
+    adapter.on('stateChange', (id, state) => {
+        if (callbacks.stateChange && (!state || state.from !== `system.adapter.${adapter.namespace}`)) {
+            setImmediate(() => Promise.resolve(callbacks.stateChange(id, state)).catch((err) => MyAdapter.W(`Error in StateChange for ${id}: ${MyAdapter.O(err)}`)));
+        }
+        if (state) {
+            states[id] = state;
+        }
+        else {
+            delete states[id];
+            delete stateNames[id];
+        }
+    });
+    adapter.on('message', (message) => {
+        if (message?.message && message.command === 'send') {
+            adapter.log.info('send command');
+            if (message.callback) {
+                adapter.sendTo(message.from, message.command, 'Message received', message.callback);
+            }
+        }
+    });
+    adapter.on('unload', async (callback) => {
+        try {
+            await callbacks.onUnload?.(null);
+            await MyAdapter.stop(null, callback);
+        }
+        catch {
+            callback();
+        }
+    });
+    return adapter;
+}
+class MyAdapter {
+    static Sequence = Sequence;
+    static CacheP = CacheP;
+    static HrTime = HrTime;
+    static timer = [];
+    static get AI() {
+        return adapter;
+    }
+    static get adapter() {
+        return adapter;
+    }
+    static get config() {
+        return adapter.config;
+    }
+    static get C() {
+        return this.config;
+    }
+    static get ains() {
+        return adapter.namespace;
+    }
+    static get ain() {
+        return `${this.ains}.`;
+    }
+    static get states() {
+        return states;
+    }
+    static get getMyStates() {
+        return states;
+    }
+    static get objects() {
+        return objects;
+    }
+    static get debug() {
+        return debug;
+    }
+    static set debug(value) {
+        debug = value;
+    }
+    static get debugLevel() {
+        return debugLevel;
+    }
+    static set debugLevel(value) {
+        debugLevel = value;
+    }
+    static get messages() {
+        return messages;
+    }
+    static set messages(value) {
+        messages = value;
+    }
+    static set addq(value) {
+        queue.p = value;
+    }
+    static init(amodule, options, main) {
+        const settings = typeof options === 'string' ? { name: options } : options;
+        adapterName = settings.name || 'radar2';
+        if (amodule.parent) {
+            amodule.exports = (overrides = {}) => createAdapter({ ...settings, ...overrides }, main);
+        }
+        else {
+            createAdapter(settings, main);
+        }
+    }
+    static getObjectList = (...args) => adapter.getObjectListAsync(...args);
+    static getForeignState = (...args) => adapter.getForeignStateAsync(...args);
+    static setForeignState = adapterMethod('setForeignStateAsync');
+    static getState = (...args) => adapter.getStateAsync(...args);
+    static setState = adapterMethod('setStateAsync');
+    static getStates = (...args) => adapter.getStatesAsync(...args);
+    static extendObject = (id, obj) => adapter.extendObjectAsync(id, obj);
+    static async removeState(id, options) {
+        await adapter.delStateAsync(id, options).catch(this.nop);
+        delete states[id];
+        await adapter.delObjectAsync(id, options).catch(this.nop);
+    }
+    static async getObjects(name = '') {
+        const prefix = name === '*' ? '' : name;
+        const options = { include_docs: true };
+        if (name) {
+            options.startkey = (name.startsWith('system.') ? '' : this.ain) + prefix;
+            options.endkey = `${options.startkey}\u9999`;
+        }
+        return adapter.getObjectListAsync(options).then((res) => res?.rows || [], () => []);
+    }
+    static async initAdapter() {
+        try {
+            this.Df('Adapter %s starting.', this.ains);
+            Object.assign(states, await adapter.getStatesAsync('*'));
+            const rows = await this.getObjects('*');
+            if (this.C.forceinit) {
+                adapter.log.warn('Ignoring legacy forceinit: existing objects and history settings are preserved during hierarchy migration.');
+            }
+            for (const { doc } of rows) {
+                if (!doc) {
+                    continue;
+                }
+                objects[doc._id] = doc;
+                if (doc.type === 'state' && doc.common?.name) {
+                    addSState(doc.common.name, doc._id);
+                }
+            }
+            const system = await adapter.getForeignObjectAsync('system.config').catch(() => null);
+            if (system?.common) {
+                if (system.common.language) {
+                    this.C.lang = system.common.language;
+                }
+                if (system.common.latitude) {
+                    this.C.latitude = Number.parseFloat(String(system.common.latitude));
+                    this.C.longitude = Number.parseFloat(String(system.common.longitude));
+                }
+            }
+            const instance = await adapter
+                .getForeignObjectAsync(`system.adapter.${this.ains}`)
+                .catch(() => null);
+            if (instance?.type === 'instance') {
+                this.C.adapterConf = instance.common;
+                this.C.loglevel = instance.common.loglevel;
+                if (this.C.loglevel === 'debug' || this.C.loglevel === 'silly') {
+                    this.debug = true;
+                }
+            }
+            this.D(`${adapter.name} received ${rows.length} objects and ${this.ownKeys(states).length} states, with config ${this.ownKeys(this.C).join(', ')}`);
+            await adapter.subscribeStatesAsync('*');
+            await adapter.subscribeObjectsAsync('*');
+            this.I(`${adapterName} initialization started...`);
+        }
+        catch (error) {
+            await this.stop(this.E(`${adapterName} Initialization Error:${this.F(error)}`));
+        }
+    }
+    static fullName(id) {
+        return this.ain + id;
+    }
+    static idName(id) {
+        return objects[id]?.common?.name ?? id;
+    }
+    static nop(value) {
+        return value;
+    }
+    static pE(error) {
+        MyAdapter.Wf('Promise failed: %O', error);
+        return error;
+    }
+    static D(str, val) {
+        if (debug && debugLevel <= Number(debug)) {
+            log('debug', `debug: ${str}`);
+        }
+        return val === undefined ? str : val;
+    }
+    static Df(...args) {
+        if (debug || debugLevel <= Number(debug)) {
+            log('debug', debug ? `debug: ${this.f(...args)}` : this.f(...args));
+        }
+    }
+    static F(...args) {
+        return (0, node_util_1.format)(...args);
+    }
+    static f(...args) {
+        return (0, node_util_1.format)(...args).replace(/\n\s+/g, ' ');
+    }
+    static I(str, val) {
+        log('info', str);
+        return val === undefined ? str : val;
+    }
+    static W(str, val) {
+        log('warn', str);
+        return val === undefined ? str : val;
+    }
+    static E(str, val) {
+        log('error', str);
+        return val === undefined ? str : val;
+    }
+    static If(...args) {
+        log('info', this.f(...args));
+    }
+    static Wf(...args) {
+        log('warn', this.f(...args));
+    }
+    static Ef(...args) {
+        log('error', this.f(...args));
+    }
+    static Dr(val, ...args) {
+        this.Df(...args);
+        return val;
+    }
+    static Ir(val, ...args) {
+        this.If(...args);
+        return val;
+    }
+    static Wr(val, ...args) {
+        this.Wf(...args);
+        return val;
+    }
+    static Er(val, ...args) {
+        this.Ef(...args);
+        return val;
+    }
+    static J(str, reviewer) {
+        if (!str) {
+            return str;
+        }
+        try {
+            return JSON.parse(typeof str === 'string' ? str : (0, node_util_1.inspect)(str), reviewer);
+        }
+        catch (error) {
+            return {
+                error,
+                error_description: `${error instanceof Error ? error.message : (0, node_util_1.inspect)(error)} on string ${typeof str === 'string' ? str : (0, node_util_1.inspect)(str)}`,
+            };
+        }
+    }
+    static split(x, s) {
+        return String(x)
+            .split(s)
+            .map((x) => x.trim());
+    }
+    static trim(x) {
+        return Array.isArray(x) ? x.map((v) => String(v).trim()) : String(x).trim();
+    }
+    static toNumber(value) {
+        return isNaN(Number(value)) ? 0 : Number(value);
+    }
+    static toInteger(value) {
+        return Number.parseInt(String(this.toNumber(value)));
+    }
+    static clone(value) {
+        return JSON.parse(JSON.stringify(value));
+    }
+    static async nextTick(value) {
+        return new Promise((resolve) => process.nextTick(() => resolve(value)));
+    }
+    static async resolve(value) {
+        return new Promise((resolve) => process.nextTick(() => resolve(value)));
+    }
+    static async reject(value) {
+        await this.nextTick();
+        throw value instanceof Error ? value : new Error((0, node_util_1.inspect)(value));
+    }
+    static async wait(time, arg) {
+        return time < 0
+            ? this.nextTick(arg)
+            : new Promise((resolve) => setTimeout(() => resolve(arg), this.toInteger(time)));
+    }
+    static async Ptime(promise, arg) {
+        const start = Date.now();
+        if (typeof promise === 'function') {
+            promise = promise(arg);
+        }
+        await Promise.resolve(promise).catch(() => null);
+        return Date.now() - start;
+    }
+    static O(obj, level = 2) {
+        return (0, node_util_1.inspect)(obj, { depth: level || 2, colors: false }).replace(/\n\s*/g, '');
+    }
+    static S(obj, level = 2) {
+        return typeof obj === 'string' ? obj : this.O(obj, level);
+    }
+    static removeEmpty(obj) {
+        if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) {
+            return obj;
+        }
+        const copy = this.clone(obj);
+        for (const key of Object.keys(copy)) {
+            if (!copy[key] && typeof copy[key] !== 'boolean') {
+                delete copy[key];
+            }
+        }
+        return copy;
+    }
+    static N(fn, ...args) {
+        return setImmediate(fn, ...args);
+    }
+    static T(value, other) {
+        let type = typeof value;
+        if (type === 'object') {
+            if (Array.isArray(value)) {
+                type = 'array';
+            }
+            else if (value instanceof RegExp) {
+                type = 'regexp';
+            }
+            else if (value === null) {
+                type = 'null';
+            }
+        }
+        else if (type === 'number' && Number.isNaN(value)) {
+            type = 'NaN';
+        }
+        return other === undefined ? type : this.T(other) === type;
+    }
+    static locDate(date) {
+        const timezone = new Date().getTimezoneOffset() * 60000;
+        return date instanceof Date
+            ? new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+            : typeof date === 'string'
+                ? new Date(Date.parse(date) - timezone)
+                : !Number.isNaN(Number(date))
+                    ? new Date(Number(date) - timezone)
+                    : new Date(Date.now() - timezone);
+    }
+    static dateTime(date) {
+        return this.locDate(date).toISOString().slice(0, -5).replace('T', '@');
+    }
+    static obToArray(obj) {
+        return Object.values(obj);
+    }
+    static ownKeys(obj) {
+        return this.T(obj) === 'object' ? Object.getOwnPropertyNames(obj) : [];
+    }
+    static ownKeysSorted(obj) {
+        return this.ownKeys(obj).sort((a, b) => {
+            a = a.toLowerCase();
+            b = b.toLowerCase();
+            return a > b ? 1 : a < b ? -1 : 0;
+        });
+    }
+    static async stop(dostop, callback) {
+        if (stopping) {
+            callback?.();
+            return;
+        }
+        try {
+            await callbacks?.onStop?.(dostop);
+        }
+        finally {
+            stopping = true;
+            this.timer.forEach((timer) => clearInterval(timer));
+            this.timer = [];
+        }
+        this.I(`Adapter disconnected and stopped with dostop(${(0, node_util_1.inspect)(dostop)}) and callback(${!!callback})`);
+        if (callback) {
+            callback();
+        }
+        else {
+            const code = typeof dostop === 'number' ? Math.max(dostop, 0) : dostop ? 1 : 0;
+            if (adapter?.terminate) {
+                adapter.terminate(code);
+            }
+            else {
+                process.exit(code);
+            }
+        }
+    }
+    static c2p = node_util_1.promisify;
+    static async exec(command) {
+        const test = command.startsWith('!');
+        return new Promise((resolve, reject) => (0, node_child_process_1.exec)(test ? command.slice(1) : command, (error, stdout, stderr) => {
+            if (test && error) {
+                return reject(Object.assign(error, { stderr }));
+            }
+            resolve(stdout);
+        }));
+    }
+    static async get(url, retry) {
+        const options = typeof retry === 'object' ? retry : {};
+        let tries = this.toInteger(typeof retry === 'object' ? retry.retry || 1 : retry);
+        while (tries >= 0) {
+            try {
+                return (await (0, axios_1.default)(url, options)).data;
+            }
+            catch (error) {
+                if (tries <= 0) {
+                    throw error;
+                }
+            }
+            finally {
+                tries--;
+            }
+        }
+        return null;
+    }
+    static equal(a, b) {
+        if (a == b) {
+            return true;
+        }
+        const ta = this.T(a), tb = this.T(b);
+        if (ta === tb && ['array', 'function', 'object'].includes(ta)) {
+            return JSON.stringify(a) === JSON.stringify(b);
+        }
+        return ta === 'string' && ['array', 'function', 'object'].includes(tb) && a === this.O(b);
+    }
+    static async changeState(id, value, options) {
+        const { always, ts, ack } = options;
+        if (value === undefined) {
+            this.Wf("You tried to set state '%s' to 'undefined' with %j!", id, options);
+            return null;
+        }
+        const fullId = id.startsWith(this.ain) ? id : this.ain + id;
+        const localId = fullId.slice(this.ain.length);
+        const confirmed = ack ?? true;
+        const state = { val: value, ack: confirmed, ...(ts === undefined ? {} : { ts }) };
+        const previous = states[fullId] ?? (await adapter.getStateAsync(localId));
+        if (previous && !always && Object.is(previous.val, value) && previous.ack === confirmed) {
+            return previous;
+        }
+        await adapter.setStateAsync(localId, state);
+        states[fullId] = await adapter.getStateAsync(localId);
+        this.Df('ChangeState ack:%s of %s = %s', confirmed, fullId, value);
+        return states[fullId];
+    }
+    static async myGetState(id) {
+        // Callers supply exact local data point IDs. Do not resolve a customized display name as another object.
+        const fullId = id.startsWith(this.ain) ? id : this.ain + id;
+        if (states[fullId]) {
+            return states[fullId];
+        }
+        const state = await adapter.getStateAsync(fullId.slice(this.ain.length));
+        if (state) {
+            states[fullId] = state;
+        }
+        return state;
+    }
+    static async makeState(ido, value, ack, always, define) {
+        const options = typeof ack === 'object' ? { ...ack } : { ack };
+        if (always) {
+            options.always = always;
+        }
+        if (define) {
+            options.define = define;
+        }
+        const id = typeof ido === 'string' ? ido : ido.id;
+        const fullId = id.startsWith(this.ain) ? id : this.ain + id;
+        const localId = fullId.slice(this.ain.length);
+        if (!options.define && createdStates[fullId]) {
+            return this.changeState(id, value, options);
+        }
+        if (value === undefined) {
+            throw new Error(`Missing value for ${fullId}`);
+        }
+        const existing = await adapter.getObjectAsync(localId);
+        if (existing && existing.type !== 'state') {
+            throw new Error(`Refusing to overwrite ${fullId} (${existing.type}) as a state`);
+        }
+        const lastDot = localId.lastIndexOf('.');
+        if (lastDot > 0) {
+            const parent = await adapter.getObjectAsync(localId.slice(0, lastDot));
+            if (!parent || parent.type === 'state') {
+                throw new Error(`Invalid parent for ${fullId}; hierarchy migration required`);
+            }
+        }
+        const description = typeof ido === 'string' ? (id.endsWith('Percent') ? { unit: '%' } : {}) : ido;
+        const { native, id: _id, val: _val, ...common } = description;
+        const type = (typeof value === 'object' ? 'mixed' : typeof value);
+        const meta = (0, objectHierarchy_1.stateDefinition)(localId);
+        const object = {
+            common: {
+                name: localId,
+                read: true,
+                write: false,
+                role: 'value',
+                type,
+                ...meta,
+                ...options.common,
+                ...common,
+            },
+            type: 'state',
+            _id: fullId,
+            native: native ?? {},
+        };
+        if (existing && !(0, objectHierarchy_1.isDefaultName)(existing.common.name, localId, this.ains)) {
+            object.common.name = existing.common.name;
+        }
+        if (object.common.type === 'object') {
+            object.common.type = 'mixed';
+        }
+        if (object.common.write) {
+            object.common.role = object.common.role.replace(/^value/, 'level');
+        }
+        if (existing) {
+            await adapter.extendObjectAsync(localId, { type: 'state', common: object.common, native: object.native });
+        }
+        else {
+            await adapter.setObjectNotExistsAsync(localId, object);
+        }
+        addSState(id, fullId);
+        createdStates[fullId] = id;
+        this.Df('created State %s', fullId);
+        if (!objects[fullId]) {
+            objects[fullId] = object;
+        }
+        return this.changeState(fullId, value, options);
+    }
+    static async isLinuxApp(name) {
+        return ((0, node_os_1.platform)() === 'linux' &&
+            this.exec(`!which ${name}`).then((x) => x.length >= name.length, () => false));
+    }
+}
+function adapterMethod(name) {
+    return ((...args) => Reflect.apply(adapter[name], adapter, args));
+}
+module.exports = MyAdapter;
+//# sourceMappingURL=fjadapter-core.js.map

@@ -32,7 +32,6 @@
   "dependencies": {
     "@iobroker/adapter-core": "^3.4.3",
     "axios": "^1.11.0",
-    "node-arp": "^1.0.6",
     "node-ble": "^1.13.0",
     "ping": "^0.4.4",
     "xml2js": "^0.6.2"
@@ -53,28 +52,27 @@
     "@stoprocent/noble": "1.19.1",
     "net-ping": "^1.2.4"
   },
-  "main": "radar2.js",
+  "main": "build/radar2.js",
   "files": [
     "admin{,/!(src)/**}/!(tsconfig|tsconfig.*|.eslintrc).{json,json5}",
     "admin{,/!(src)/**}/*.{html,css,png,svg,jpg,js}",
-    "lib/",
     "www/",
     "io-package.json",
     "LICENSE",
-    "radar2.js",
-    "fjadapter-core.js",
-    "myNetworks.js"
+    "build/**/*.js",
+    "build/**/*.js.map",
+    "lib/vendors.json"
   ],
   "scripts": {
-    "postbuild": "cpy --cwd=admin --rename=index_m.html index.html .",
-    "test:js": "mocha --config test/mocharc.custom.json \"{!(node_modules|test)/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}\"",
+    "test:js": "mocha --config test/mocharc.custom.json \"{!(node_modules|test)/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}\" \"test/**/*.test.js\"",
     "test:package": "mocha test/package --exit",
     "test:integration": "mocha test/integration --exit",
     "test": "npm run test:js && npm run test:package",
-    "check": "tsc --noEmit -p tsconfig.check.json",
-    "lint": "eslint .",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src",
     "translate": "translate-adapter",
-    "release": "release-script"
+    "release": "release-script",
+    "build": "tsc -p tsconfig.json"
   },
   "bugs": {
     "url": "https://github.com/frankjoke/ioBroker.radar2/issues"

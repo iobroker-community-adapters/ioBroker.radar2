@@ -1,29 +1,110 @@
 'use strict';
 
-/**
- * This is a dummy TypeScript test file using chai and mocha
- *
- * It's automatically excluded from npm and its build output is excluded from both git and npm.
- * It is advised to test all your modules with accompanying *.test.js-files
- */
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+const A = require('./build/fjadapter-core');
+const { Network, Bluetooth, parseArpMac, lookupArpMac } = require('./build/myNetworks');
+const { BleGatewayClient, BleGattConnection } = require('./build/lib/ble-gateway-client');
 
-// tslint:disable:no-unused-expression
-
-const { expect } = require('chai');
-// import { functionToTest } from "./moduleToTest";
-
-describe('module to test => function to test', () => {
-    // initializing logic
-    const expected = 5;
-
-    it(`should return ${expected}`, () => {
-        const result = 5;
-        // assign result a value from functionToTest
-        expect(result).to.equal(expected);
-        // or using the should() syntax
-        result.should.equal(expected);
+describe('TypeScript runtime', () => {
+    it('loads the compiled adapter as the controller factory', () => {
+        const main = path.join(__dirname, require('./package.json').main);
+        const output = execFileSync(
+            process.execPath,
+            ['-e', `process.stdout.write(typeof require(${JSON.stringify(main)}))`],
+            { encoding: 'utf8' },
+        );
+        assert.ok(output.endsWith('function'), output);
     });
-    // ... more tests => it
-});
 
-// ... more test suites => describe
+    it('retains the BLE gateway client exports', () => {
+        assert.equal(typeof BleGatewayClient, 'function');
+        assert.equal(typeof BleGattConnection, 'function');
+        assert.equal(new Bluetooth().gateway, '');
+    });
+
+    it('waits for ARP discovery on every configured interface before returning', async () => {
+        const network = new Network();
+        network.ip4addrs = () => ['fixture0', 'fixture1'];
+        network.combine = () => {};
+        const found = [];
+        network.on('arp-scan', (item) => found.push(item));
+        const original = A.exec;
+        A.exec = async (command) => {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            return command.includes('fixture0') ? '192.0.2.1\t02:00:00:00:00:01' : '192.0.2.2\t02:00:00:00:00:02';
+        };
+        try {
+            await network.arpScan('-lgq');
+            assert.deepEqual(found.map(([ip]) => ip).sort(), ['192.0.2.1', '192.0.2.2']);
+        } finally {
+            A.exec = original;
+        }
+    });
+
+    it('parses the exact neighbor on Linux, Windows and macOS and tolerates missing commands', async () => {
+        const ip = '192.0.2.1';
+        assert.equal(
+            parseArpMac(ip, '192.0.2.10 ether 00:11:22:33:44:55\n192.0.2.1 ether 02:00:00:00:00:01 C eth0'),
+            '02:00:00:00:00:01',
+        );
+        assert.equal(parseArpMac(ip, '  192.0.2.1  02-00-00-00-00-01  dynamic'), '02:00:00:00:00:01');
+        assert.equal(parseArpMac(ip, '? (192.0.2.1) at 2:0:0:0:0:1 on en0 ifscope [ethernet]'), '02:00:00:00:00:01');
+        assert.equal(parseArpMac(ip, '192.0.2.10 ether 00:11:22:33:44:55'), null);
+        const commands = [];
+        const runner = async (program, args) => {
+            commands.push([program, args]);
+            if (program !== 'ip') throw Object.assign(new Error('missing'), { code: 'ENOENT' });
+            return `${ip} dev eth0 lladdr 02:00:00:00:00:01 REACHABLE`;
+        };
+        assert.equal(await lookupArpMac(ip, 'linux', runner), '02:00:00:00:00:01');
+        assert.deepEqual(
+            commands.map(([program]) => program),
+            ['ping', 'arp', 'ip'],
+        );
+        assert.equal(await lookupArpMac(ip, 'darwin', runner), null);
+        assert.equal(
+            await lookupArpMac(ip, 'linux', async () => {
+                throw new Error('missing');
+            }),
+            null,
+        );
+    });
+
+    it('normalizes and validates MAC addresses and IPv4/IPv6 addresses', () => {
+        assert.equal(Network.isMac('  DC:53:60:E6:E8:94  '), 'dc:53:60:e6:e8:94');
+        assert.equal(Network.isMac('not-a-mac'), null);
+        assert.equal(Network.isIP(' 127.0.0.1 '), 4);
+        assert.equal(Network.isIP(' ::1 '), 6);
+        assert.equal(Network.isIP('not-an-address'), 0);
+        assert.equal(Network.isIP4('::1'), null);
+        assert.equal(Network.isIP6('127.0.0.1'), null);
+        assert.equal(Network.isLocal('192.168.10.1'), true);
+        assert.equal(typeof Network.getMacV('dc:53:60:e6:e8:94'), 'string');
+    });
+
+    it('caches asynchronous and synchronous lookups independently of a controller', async () => {
+        let calls = 0;
+        const asynchronous = new A.CacheP(async (value) => {
+            ++calls;
+            return value.toUpperCase();
+        });
+        assert.equal(await asynchronous.cacheItem('device'), 'DEVICE');
+        assert.equal(await asynchronous.cacheItem('device'), 'DEVICE');
+        assert.equal(calls, 1);
+        asynchronous.clearCache();
+        assert.equal(await asynchronous.cacheItem('device'), 'DEVICE');
+        assert.equal(calls, 2);
+        const synchronous = new A.CacheP((value) => value.toUpperCase());
+        assert.equal(synchronous.cacheSync('mac'), 'MAC');
+        assert.equal(synchronous.cacheSync('mac'), 'MAC');
+    });
+
+    it('retains formatted date-time and value comparison behaviour', () => {
+        assert.equal(A.dateTime(new Date(2026, 0, 2, 3, 4, 5)), '2026-01-02@03:04:05');
+        assert.equal(A.equal('1', 1), true);
+        assert.equal(A.equal([1, 2], [1, 2]), true);
+        assert.equal(A.equal([1, 2], [2, 1]), false);
+    });
+});

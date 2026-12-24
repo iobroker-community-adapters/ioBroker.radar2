@@ -123,7 +123,7 @@ This methodology of moving settings is working also between systems but may not 
 
 ## Important/Wichtig
 
-* Adapter needs node >= v10.1! and npm >=6.4
+* The adapter requires Node.js >= 22.19.0, js-controller >= 6.0.11 and Admin >= 7.7.22.
 * Adapter may not be available to use bluetooth and arp-scan on osx, only ping ror ip which cannot detect IP mac adresses!
 * Adapter may have problems with bluetooth on windows as well, also arp-scan is not available on windows, will use only ping then which cannot detect IP mac adresses!.
 
@@ -146,12 +146,40 @@ If you do not want to get them listed as unknown put them into the respective kn
 
 Also new is that intervals for HP-Printer, ECB-, UWZ- and normal scans can be defined separately.
 
+## Breaking change: migration of states with child objects (next release)
+
+**Before upgrading, create an ioBroker backup and review scripts, aliases, visualization widgets, scenes, history settings and other integrations that reference the old parent states.** A state must be a leaf in the ioBroker object tree. Radar2 formerly stored both a value and children at the same object ID. The next release converts those parent objects into channels at the **same object IDs**, retaining the existing child IDs. The values previously stored directly at the parent IDs are now available at the following states. Direct reads and subscriptions to the former parent states **must be adapted**.
+
+| Former value-bearing state (example instance 0) | State to use after upgrading |
+| --- | --- |
+| `radar2.0.MyPhone` | `radar2.0.MyPhone._here` (already existed; identical presence flag) |
+| `radar2.0._ExternalNetwork` | `radar2.0._ExternalNetwork.ip` |
+| `radar2.0._uIPs` | `radar2.0._uIPs.list` |
+| `radar2.0._uBTs` | `radar2.0._uBTs.list` |
+| `radar2.0.ECB-Rates` | `radar2.0.ECB-Rates.date` |
+| `radar2.0.HP-Printer` | `radar2.0.HP-Printer.lastUpdate` |
+| `radar2.0.HP-Printer.ink` | `radar2.0.HP-Printer.ink.summary` |
+
+The actual device names depend on your configured device list. The existing `_lastHere`, `_here`, `_nHere`, `_whatHere`, `lastChanged`, individual unknown-IP/Bluetooth entries, currency and cartridge-state IDs, as well as `_allHere`, `_isHere`, `_notHere`, `_nHere` and weather-warning states, remain unchanged. The payload formats also remain unchanged. For example, replace `getState('radar2.0.MyPhone')` with `getState('radar2.0.MyPhone._here')` and update any subscriptions to the old value-bearing parent.
+
+On startup, Radar2 migrates recognized legacy parent objects in place, initializes a missing replacement state from the former value, and keeps any already existing replacement state and custom settings. Missing custom settings are copied only where permissions allow; conflicts are logged and the previous settings and value remain in the channel's native migration record. The channel's object permissions are limited to the intersection of its former object and state permissions to protect that record. A newly created replacement state inherits the former ACL; existing replacement-state permissions are never broadened. Migration is restart-safe and never recursively deletes a device or child object. Unrecognized or protected legacy objects and conflicting replacement objects are left for manual review; the affected scan category or device is skipped if its hierarchy cannot be prepared. Historical records stored by logging adapters under the former IDs are **not relocated** automatically. Scripts, aliases, VIS projects, scenes and history queries are **not rewritten** automatically. Check these references and logging settings before and after the upgrade, and update them yourself where necessary. Old or no-longer-configured objects are not automatically deleted during startup; review unused objects separately. Existing personalized object names are preserved, while former automatic IDs-as-names are replaced with meaningful names.
+
+## Development
+
+The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run build`, `npm run check`, `npm run lint` and `npm test` locally. Use `npm run test:integration` for tests in an isolated ioBroker controller. A build creates JavaScript in `build/`, which is used by ioBroker at runtime. Use `npm pack` after a successful build to generate a test installation archive. Real Bluetooth, printer and LAN tests require compatible hardware and a suitable test network.
+
 
 ## Changelog
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy: former parent states are now channels, with their values moved to child states. References to the former parent states in scripts, aliases, VIS, scenes and history configurations must be updated; see the migration table above. Existing leaf IDs remain unchanged.
+- (Voodoo2man) Migrated the adapter backend to TypeScript and gave the data points meaningful localized names while preserving personalized names.
+- (Voodoo2man) Preserved existing child values, settings and legacy migration information; obsolete objects are no longer deleted automatically during startup.
+- (Voodoo2man) Made ARP discovery tolerate missing platform utilities and wait for every interface scan to finish.
+
 ### 2.5.0 (2026-11-23)
 - (GermanBluefox) BT-LE devices can be received through the ble-gateway adapter, which shares one Bluetooth stick with other adapters
 - (copilot) Adapter requires node.js >= 22.19.0 now
