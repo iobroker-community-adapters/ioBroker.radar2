@@ -91,30 +91,10 @@
             }
           }
         },
-        "_deviceHelp": {
-          "type": "staticText",
-          "text": {
-            "en": "Enter host names or IP addresses, network MAC addresses or Bluetooth addresses. Separate multiple entries with commas. Existing special service entries remain supported.",
-            "de": "Hostnamen oder IP-Adressen, Netzwerk-MAC-Adressen oder Bluetooth-Adressen eingeben. Mehrere Einträge durch Kommas trennen. Bestehende Sonderdienst-Einträge werden weiterhin unterstützt.",
-            "ru": "Введите имена хостов или IP-адреса, сетевые MAC-адреса или Bluetooth-адреса. Разделяйте записи запятыми. Специальные сервисные записи поддерживаются.",
-            "pt": "Introduza nomes de host ou endereços IP, MAC de rede ou Bluetooth. Separe por vírgulas. As entradas de serviços especiais continuam disponíveis.",
-            "nl": "Voer hostnamen of IP-adressen, netwerk-MAC- of Bluetooth-adressen in. Scheid met komma’s. Speciale servicevermeldingen blijven ondersteund.",
-            "fr": "Saisissez des noms d’hôtes ou des adresses IP, MAC réseau ou Bluetooth. Séparez par des virgules. Les entrées de services spéciaux restent prises en charge.",
-            "it": "Inserire nomi host o indirizzi IP, MAC di rete o Bluetooth. Separare con virgole. Le voci dei servizi speciali restano supportate.",
-            "es": "Introduzca nombres de host o direcciones IP, MAC de red o Bluetooth. Separe con comas. Se mantienen los servicios especiales.",
-            "pl": "Wprowadź nazwy hostów lub adresy IP, MAC sieci albo Bluetooth. Oddziel przecinkami. Wpisy usług specjalnych są nadal obsługiwane.",
-            "uk": "Введіть імена хостів або IP-адреси, мережеві MAC-адреси чи Bluetooth-адреси. Розділяйте комами. Спеціальні службові записи підтримуються.",
-            "zh-cn": "输入主机名或 IP 地址、网络 MAC 地址或蓝牙地址。多个条目用逗号分隔。仍支持现有特殊服务条目。"
-          },
-          "xs": 12,
-          "style": {
-            "fontSize": "clamp(0.8125rem, 1.7vw, 1rem)"
-          }
-        },
         "_discoveryDialog": {
           "type": "custom",
-          "url": "discovery/28213be3a337647e0781/customComponents.js",
-          "name": "Radar2Discovery_28213be3a337647e0781/Components/Discovery",
+          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
+          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/Discovery",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -126,8 +106,8 @@
         },
         "_devicesEditor": {
           "type": "custom",
-          "url": "discovery/28213be3a337647e0781/customComponents.js",
-          "name": "Radar2Discovery_28213be3a337647e0781/Components/DeviceEditor",
+          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
+          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/DeviceEditor",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -501,8 +481,8 @@
       "items": {
         "_deviceRowsValidation": {
           "type": "custom",
-          "url": "discovery/28213be3a337647e0781/customComponents.js",
-          "name": "Radar2Discovery_28213be3a337647e0781/Components/DeviceRowsValidation",
+          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
+          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/DeviceRowsValidation",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -565,8 +545,8 @@
         },
         "_knownIPsChips": {
           "type": "custom",
-          "url": "discovery/28213be3a337647e0781/customComponents.js",
-          "name": "Radar2Discovery_28213be3a337647e0781/Components/KnownIpChips",
+          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
+          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/KnownIpChips",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -643,8 +623,8 @@
         },
         "_controllerChoice": {
           "type": "custom",
-          "url": "discovery/28213be3a337647e0781/customComponents.js",
-          "name": "Radar2Discovery_28213be3a337647e0781/Components/ControllerChoice",
+          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
+          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/ControllerChoice",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -710,8 +690,8 @@
         },
         "_knownBTsChips": {
           "type": "custom",
-          "url": "discovery/28213be3a337647e0781/customComponents.js",
-          "name": "Radar2Discovery_28213be3a337647e0781/Components/KnownBluetoothChips",
+          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
+          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/KnownBluetoothChips",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -766,8 +746,8 @@
       "items": {
         "_deviceRowsValidation": {
           "type": "custom",
-          "url": "discovery/28213be3a337647e0781/customComponents.js",
-          "name": "Radar2Discovery_28213be3a337647e0781/Components/DeviceRowsValidation",
+          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
+          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/DeviceRowsValidation",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,

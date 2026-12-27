@@ -19,7 +19,6 @@ import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
 import CurrencySelect from './CurrencySelect';
 import ServiceGlobalRows from './ServiceGlobalRows';
-import ServiceDefaults from './ServiceDefaults';
 import {
     explicitServiceInterval,
     MIN_WEBSITE_INTERVAL_MINUTES,
@@ -386,6 +385,19 @@ const serviceModeLabels: Record<string, string[]> = {
     ],
     'zh-cn': ['故障延迟', '监控', '默认', '关闭', '手动', '分钟', '启用', '请输入正数分钟。'],
 };
+const sharedScanLabels: Record<string, string> = {
+    en: 'Shared scan interval',
+    de: 'Gemeinsames Scanintervall',
+    ru: 'Общий интервал сканирования',
+    pt: 'Intervalo de pesquisa comum',
+    nl: 'Gedeeld scaninterval',
+    fr: 'Intervalle de scan commun',
+    it: 'Intervallo di scansione condiviso',
+    es: 'Intervalo de escaneo compartido',
+    pl: 'Wspólny interwał skanowania',
+    uk: 'Спільний інтервал сканування',
+    'zh-cn': '共享扫描间隔',
+};
 const pollLabels: Record<string, [string, string, string]> = {
     en: ['Check interval', 'Away time', 'Interval (minutes)'],
     de: ['Abfrageintervall', 'Ausfallzeit', 'Intervall (Minuten)'],
@@ -505,6 +517,16 @@ export default function ServiceEditor({
             explicitServiceInterval('URL', config.data.websiteIntervalMinutes) ??
             Math.max(15, parseInt(String(config.data.scandelay)) || 30) / 60
         );
+    };
+    const defaultIntervalLabel = (kind: Kind): string => {
+        const n = defaultInterval(kind);
+        if (!Number.isFinite(n) || n <= 0) return modes[2] + ' (' + modes[3] + ')';
+        const sharedWebsite =
+            kind === 'websites' && explicitServiceInterval('URL', config.data.websiteIntervalMinutes) === undefined;
+        const text = sharedWebsite
+            ? String(Math.round(n * 60)) + ' s · ' + (sharedScanLabels[I18n.getLanguage()] || sharedScanLabels.en)
+            : String(n) + ' min';
+        return modes[2] + ' (' + text + ')';
     };
     const modeText = (kind: Kind, row: Row): string => {
         if (serviceIsDisabled(row.enabled)) return modes[3];
@@ -730,7 +752,6 @@ export default function ServiceEditor({
                             ))}
                         </Box>
                     )}
-                    <ServiceDefaults config={config} narrow={narrow} columns={columns} />
                     {rows.map(({ kind, row, index }) => (
                         <Box
                             key={kind + index}
@@ -888,7 +909,10 @@ export default function ServiceEditor({
                                                 )
                                             }
                                         >
-                                            <MenuItem value="default">{modes[2]}</MenuItem>
+                                            <MenuItem value="default">
+                                                {modes[2]} (
+                                                {Math.max(1, Math.trunc(Number(config.data.delayaway)) || 1)} min)
+                                            </MenuItem>
                                             <MenuItem value="disabled">{modes[3]}</MenuItem>
                                             <MenuItem value="manual">{modes[4]}</MenuItem>
                                         </TextField>
@@ -934,12 +958,24 @@ export default function ServiceEditor({
                                             fullWidth
                                             label={pollT[0]}
                                             value={draft.intervalMode ?? 'default'}
-                                            sx={{ flex: '1 1 160px', minWidth: 0 }}
+                                            sx={{
+                                                flex: '1 1 160px',
+                                                minWidth: 0,
+                                                '& .MuiSelect-select': {
+                                                    whiteSpace: 'normal',
+                                                    overflowWrap: 'anywhere',
+                                                },
+                                            }}
                                             onChange={(event) =>
                                                 setIntervalMode(event.target.value as 'default' | 'manual')
                                             }
                                         >
-                                            <MenuItem value="default">{modes[2]}</MenuItem>
+                                            <MenuItem
+                                                value="default"
+                                                sx={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+                                            >
+                                                {defaultIntervalLabel(draft.kind)}
+                                            </MenuItem>
                                             <MenuItem value="manual">{modes[4]}</MenuItem>
                                         </TextField>
                                         {draft.intervalMode === 'manual' && (

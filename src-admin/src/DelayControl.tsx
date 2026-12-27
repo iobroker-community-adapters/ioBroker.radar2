@@ -131,6 +131,9 @@ interface Props {
 export default function DelayControl({ draft, globalMinutes, onChange, disabled, label, batch, row }: Props) {
     const t = delayLabels();
     const title = batch ? t[7] : t[0];
+    const minutes = Number(globalMinutes);
+    const defaultLabel =
+        t[1] + ' (' + String((Number.isFinite(minutes) ? Math.max(1, Math.trunc(minutes)) : 1) * 60) + ' s)';
     const a11y = `${title}${row === undefined ? '' : ` ${row + 1}`}`;
     return (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 0.75, minWidth: 0 }}>
@@ -154,14 +157,14 @@ export default function DelayControl({ draft, globalMinutes, onChange, disabled,
                                           ? t[2].replace(/\s*[（(].*$/, '')
                                           : value === 'disabled'
                                             ? t[3]
-                                            : t[1],
+                                            : defaultLabel,
                               }
                             : {}),
                     },
                 }}
                 onChange={(event) => onChange(selectDelayMode(draft, event.target.value as DelayMode, globalMinutes))}
             >
-                <MenuItem value="default">{t[1]}</MenuItem>
+                <MenuItem value="default">{defaultLabel}</MenuItem>
                 <MenuItem value="manual">{t[2]}</MenuItem>
                 <MenuItem value="disabled">{t[3]}</MenuItem>
             </TextField>
@@ -178,7 +181,9 @@ export default function DelayControl({ draft, globalMinutes, onChange, disabled,
                     slotProps={{
                         htmlInput: { inputMode: 'decimal', 'aria-label': `${a11y} (${t[4]})` },
                         // Table rows have no floating labels. Place the unit inline to keep both fields aligned.
-                        ...(!label ? { input: { endAdornment: <InputAdornment position="end">s</InputAdornment> } } : {}),
+                        ...(!label
+                            ? { input: { endAdornment: <InputAdornment position="end">s</InputAdornment> } }
+                            : {}),
                     }}
                     onChange={(event) => onChange(editDelaySeconds(draft, event.target.value))}
                 />
