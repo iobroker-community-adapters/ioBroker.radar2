@@ -22,6 +22,8 @@ import {
 } from '@mui/material';
 import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
+import DelayControl, { delayLabels } from './DelayControl';
+import { applyDelayToNewRows, initialDelayDraft } from './deviceDelay';
 import {
     appendDiscoverySelection,
     isAlreadyConfigured,
@@ -293,6 +295,8 @@ export default function Discovery(props: ConfigGenericProps) {
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState('');
     const [error, setError] = useState(false);
+    const [delay, setDelay] = useState(() => initialDelayDraft(-1));
+    const delayT = delayLabels();
     const generation = useRef(0);
     const mounted = useRef(true);
     const cancelRequest = useRef<AbortController | null>(null);
@@ -358,6 +362,7 @@ export default function Discovery(props: ConfigGenericProps) {
         }
     };
     const open = (target: DiscoveryKind) => {
+        setDelay(initialDelayDraft(-1));
         setKind(target);
         void scan(target);
     };
@@ -372,8 +377,9 @@ export default function Discovery(props: ConfigGenericProps) {
         setStatus('');
     };
     const add = () => {
-        if (!kind || loading || !validDraft || props.disabled) return;
-        const devices = appendDiscoverySelection(existing, choices, kind, Date.now(), props.data);
+        if (!kind || loading || !validDraft || props.disabled || delay.invalid) return;
+        const appended = appendDiscoverySelection(existing, choices, kind, Date.now(), props.data);
+        const devices = applyDelayToNewRows(existing, appended, delay);
         if (devices !== existing) {
             // Admin's normal config callback; only the devices attribute changes, no adapter object/state writes.
             const next = { ...props.data, devices };
@@ -458,6 +464,19 @@ export default function Discovery(props: ConfigGenericProps) {
                         <Typography variant="body2" color="text.secondary">
                             {t[15]}
                         </Typography>
+                        <Box sx={{ maxWidth: 440 }}>
+                            <DelayControl
+                                draft={delay}
+                                globalMinutes={props.data.delayaway}
+                                onChange={setDelay}
+                                disabled={props.disabled}
+                                label
+                                batch
+                            />
+                            <Typography variant="caption" color="text.secondary">
+                                {delayT[6]}
+                            </Typography>
+                        </Box>
                         <Stack
                             direction={{ xs: 'column', sm: 'row' }}
                             spacing={1}
@@ -578,7 +597,7 @@ export default function Discovery(props: ConfigGenericProps) {
                         </Button>
                         <Button
                             variant="contained"
-                            disabled={loading || !choices.length || !validDraft || props.disabled}
+                            disabled={loading || !choices.length || !validDraft || props.disabled || delay.invalid}
                             onClick={add}
                         >
                             {t[10]}

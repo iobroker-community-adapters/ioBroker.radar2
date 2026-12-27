@@ -14,6 +14,7 @@ import { Network, Bluetooth, checkSystemPing } from './myNetworks';
 import { ObjectHierarchy, FIXED_PARENTS, deviceParents } from './objectHierarchy';
 import { cleanupRemovedDevices } from './deviceCleanup';
 import { listBluetoothControllers } from './bluetoothControllers';
+import { isLongWeatherWarning } from './weatherWarningConfig';
 import { resolveBluetoothGateway, isAutomaticBluetooth, hasLocalHciController } from './bluetoothConfig';
 import { configuredServiceRows, migrateLegacyServices } from './serviceConfig';
 import { detectionMethods, RadarDeviceManagement, type PresenceDevice } from './deviceManager';
@@ -1602,7 +1603,7 @@ async function main(adapter: ioBroker.Adapter) {
         } else {
             delayuwz = parseInt(A.C.delayuwz);
             numuwz = parseInt(A.C.numuwz);
-            longuwz = Boolean(A.C.longuwz);
+            longuwz = isLongWeatherWarning(A.C.longuwz);
             lang = A.C.lang || '';
             if (A.C.latitude && A.C.longitude) {
                 const res = await A.get<Array<{ AREA_ID: string | number }>>(

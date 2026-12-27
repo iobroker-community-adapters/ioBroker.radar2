@@ -13,6 +13,7 @@ const myNetworks_1 = require("./myNetworks");
 const objectHierarchy_1 = require("./objectHierarchy");
 const deviceCleanup_1 = require("./deviceCleanup");
 const bluetoothControllers_1 = require("./bluetoothControllers");
+const weatherWarningConfig_1 = require("./weatherWarningConfig");
 const bluetoothConfig_1 = require("./bluetoothConfig");
 const serviceConfig_1 = require("./serviceConfig");
 const deviceManager_1 = require("./deviceManager");
@@ -1376,7 +1377,7 @@ async function main(adapter) {
         else {
             delayuwz = parseInt(A.C.delayuwz);
             numuwz = parseInt(A.C.numuwz);
-            longuwz = Boolean(A.C.longuwz);
+            longuwz = (0, weatherWarningConfig_1.isLongWeatherWarning)(A.C.longuwz);
             lang = A.C.lang || '';
             if (A.C.latitude && A.C.longitude) {
                 const res = await A.get(`http://feed.alertspro.meteogroup.com/AlertsPro/AlertsProPollService.php?method=lookupCoord&lat=${A.C.latitude}&lon=${A.C.longitude}`, 2).catch((e) => A.W(`Culd not get UWZ Area ID: ${A.O(e)} for Laenge: ${A.C.longitude} Breite: ${A.C.latitude}`, null));

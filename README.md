@@ -158,6 +158,8 @@ You can configure more than one IP (now IPv4 AND IPv6) address or host address (
 
 Availability of devices is handled differently. Each device will get a `_lasthere` state updated with current date & time whenever it is seen. At the end of each scan the adapter check all lasthere entries if they are older than the current time - the configured minutes of absence. Devecies which never have been here will also not have a `_lasthere` state! 
 
+For each monitored network or Bluetooth device, use the **Away delay** dropdown in the device table: Default uses the global away delay, Manual lets you enter the delay in seconds (including less than one minute), and Disabled retains the device configuration but disables presence evaluation for it. Actual detection is limited by the scan frequency. Existing per-device minute settings are displayed in seconds without changing their saved values. The discovery dialog also offers the same choice for all selected new devices; it defaults to Default and does not change already configured devices.
+
 Website monitoring, ECB currency groups and legacy HP ink monitoring are added with the dedicated Website, Currency and HP printer buttons on the **Devices** tab. Their separate combined list below the device table provides modal editing and deletion. The external IP, weather-warning and printer polling intervals are under **Scan intervals**. Existing entries in the Devices table continue to work unchanged. With the adapter running, click **Move existing service settings** on the Devices tab when shown, confirm, inspect the new service list and save normally. The conversion changes the open settings dialog only, retains original names, object IDs, timing and metadata, and does not write or restart the adapter until you save. Duplicate IDs, mixed MAC/Bluetooth service entries, malformed URLs and conflicting fields prevent conversion; the original setup is retained.
 
 For new websites, enter a name and HTTP(S) URLs (comma-separated if needed); an away delay of -1 uses the global setting, 0 disables monitoring, and positive values override the delay in minutes. Choose countries/currencies in the multi-select of named ECB groups. New groups are active and can be removed rather than disabled. Previously disabled groups remain disabled until you explicitly apply their editor and save the settings; the editor explains that applying reactivates them. Opening or canceling their editor, editing other entries, or saving unrelated settings does not reactivate them. The options reflect the [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) published on 24 December 2026. Old non-published currency codes remain visible and are not deleted; the ECB suspended RUB rates on 1 March 2022. Existing comma-delimited lists display as individual selections without changing the saved configuration; editing a selection stores only the selected currency codes. New service migrations automatically create the individual selections. Nothing is persisted until the normal Save action. For new groups and legacy HP printers the usual ECB-/HP- ID prefix is derived internally; names do not need a manually entered prefix. Existing groups retain their exact IDs. Currency states hold the target currency amount per 1 EUR, with the corresponding ISO currency code (such as USD, CHF or GBP) as the unit. Existing compatible ECB rate states receive missing units without resetting their values, history or explicitly customized units. Currency and external IP checks retain the same interval. Use the dedicated ipp adapter for new printer integrations. Legacy HP polling continues to work, with the original minimum interval of 100 minutes. New installations start with empty service tables rather than fictitious ECB and HP examples; upgrading does not add duplicate sample entries.
@@ -166,9 +168,9 @@ The mac address vendor resolution is now done internally and not via the web. On
 The bluetooth part have been updated in a way that you can define the bluetooth device to be used (0,1, ... default: -1=first). In this way you can use multiple BT sticks to run multiple adapters like BLE and radar2 on the same device (bluetooth LE drivers for one device cannot be accessed by multiple programs at the same time).
 
 If ip addresses or bluetooth devices  are found which you did not specify in your device list they will be shown in unknown IP and BT lists and a state will be generated for each of them. In this way you can identify people loggingh into your network or ned devices which can be integrated.
-If you do not want to get them listed as unknown put them into the respective known IP/BT lists in adapter config.
+If you do not want these devices listed as unknown, add their addresses to the respective known IP/Bluetooth lists under **Network & Bluetooth**. Each address is shown as a removable chip. Enter a new IP/MAC or Bluetooth MAC address and press Enter or +, or paste a list separated by commas, spaces or newlines. Invalid new addresses are rejected and new IPv6/MAC addresses are normalized. Effective duplicate addresses are not added; previously saved spellings remain untouched until explicitly edited, so a corrected address can be added if an old spelling does not match at runtime. Existing string and array storage formats are preserved. An empty known IP list continues to disable periodic ARP scanning, and the Bluetooth list remains visible only when saving unknown Bluetooth devices is enabled. Configured device monitoring is unaffected.
 
-Also new is that intervals for HP-Printer, ECB-, UWZ- and normal scans can be defined separately.
+Also new is that intervals for HP-Printer, ECB-, UWZ- and normal scans can be defined separately. Under **Scan intervals**, select Short or Detailed weather warning text. The existing strings `false` and `true` and legacy boolean values remain supported; unknown old values use Short until explicitly changed.
 
 ## Breaking change: migration of states with child objects (next release)
 
@@ -205,20 +207,23 @@ The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run bui
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-- (Voodoo2man) Simplified Bluetooth source selection with an automatic mode, detected local controllers and BLE Gateway instances while preserving existing configurations.
-- (Voodoo2man) Refreshed the adapter icon.
-- (Voodoo2man) Simplified device editing with one labeled Add device button below the list without a duplicate settings view and prevented saving empty device rows.
-- (Voodoo2man) Added country and currency selection for ECB groups, preserving existing and historical currency codes and removing the redundant per-group enable control.
-- (Voodoo2man) Added dedicated website, currency and legacy printer dialogs and a combined additional-services list on the Devices tab, with optional, non-destructive configuration conversion.
-- (Voodoo2man) Replaced the legacy settings page with the native Admin JSONConfig interface.
-- (Voodoo2man) Added read-only Device Manager cards and live presence information for configured monitors.
-- (Voodoo2man) Added searchable network and Bluetooth device discovery in settings, with automatic address population and a bounded on-demand search for an empty instance.
-- (Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy: former parent states are now channels, with their values moved to child states. References to the former parent states in scripts, aliases, VIS, scenes and history configurations must be updated; see the migration table above. Existing leaf IDs remain unchanged.
-- (Voodoo2man) Migrated the adapter backend to TypeScript and gave the data points meaningful localized names while preserving personalized names.
-- (Voodoo2man) Preserved existing child values, settings and legacy migration information, and safely removed adapter-owned objects of devices deleted from the configuration.
-- (Voodoo2man) Added System Health findings and administrator-triggered repairs for missing classic Bluetooth, legacy hcitool BLE and ARP scan socket permissions.
-- (Voodoo2man) Replaced the outdated native ping dependency with system ping and added diagnostics for missing or unusable ping utilities, including Docker setup guidance.
-- (Voodoo2man) Made network discovery more robust with bounded requests and non-overlapping scans, and updated vulnerable dependencies.
+- (@Voodoo2man) Restored per-device monitoring and configurable away delays in seconds, including when adding discovered devices.
+- (@Voodoo2man) Replaced the weather warning text flag with a Short/Detailed selector and corrected the interpretation of legacy string and boolean settings.
+- (@Voodoo2man) Displayed known IP and Bluetooth addresses as editable chips with validated multi-address paste and preserved existing configuration formats.
+- (@Voodoo2man) Simplified Bluetooth source selection with an automatic mode, detected local controllers and BLE Gateway instances while preserving existing configurations.
+- (@Voodoo2man) Refreshed the adapter icon.
+- (@Voodoo2man) Simplified device editing with one labeled Add device button below the list without a duplicate settings view and prevented saving empty device rows.
+- (@Voodoo2man) Added country and currency selection for ECB groups, preserving existing and historical currency codes and removing the redundant per-group enable control.
+- (@Voodoo2man) Added dedicated website, currency and legacy printer dialogs and a combined additional-services list on the Devices tab, with optional, non-destructive configuration conversion.
+- (@Voodoo2man) Replaced the legacy settings page with the native Admin JSONConfig interface.
+- (@Voodoo2man) Added read-only Device Manager cards and live presence information for configured monitors.
+- (@Voodoo2man) Added searchable network and Bluetooth device discovery in settings, with automatic address population and a bounded on-demand search for an empty instance.
+- (@Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy: former parent states are now channels, with their values moved to child states. References to the former parent states in scripts, aliases, VIS, scenes and history configurations must be updated; see the migration table above. Existing leaf IDs remain unchanged.
+- (@Voodoo2man) Migrated the adapter backend to TypeScript and gave the data points meaningful localized names while preserving personalized names.
+- (@Voodoo2man) Preserved existing child values, settings and legacy migration information, and safely removed adapter-owned objects of devices deleted from the configuration.
+- (@Voodoo2man) Added System Health findings and administrator-triggered repairs for missing classic Bluetooth, legacy hcitool BLE and ARP scan socket permissions.
+- (@Voodoo2man) Replaced the outdated native ping dependency with system ping and added diagnostics for missing or unusable ping utilities, including Docker setup guidance.
+- (@Voodoo2man) Made network discovery more robust with bounded requests and non-overlapping scans, and updated vulnerable dependencies.
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 

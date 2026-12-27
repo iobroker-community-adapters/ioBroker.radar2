@@ -110,8 +110,8 @@
         },
         "_discoveryDialog": {
           "type": "custom",
-          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
-          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/Discovery",
+          "url": "discovery/fd52df635abb6a10cf7c/customComponents.js",
+          "name": "Radar2Discovery_fd52df635abb6a10cf7c/Components/Discovery",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -123,8 +123,8 @@
         },
         "_devicesEditor": {
           "type": "custom",
-          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
-          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/DeviceEditor",
+          "url": "discovery/fd52df635abb6a10cf7c/customComponents.js",
+          "name": "Radar2Discovery_fd52df635abb6a10cf7c/Components/DeviceEditor",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -462,8 +462,8 @@
       "items": {
         "_deviceRowsValidation": {
           "type": "custom",
-          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
-          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/DeviceRowsValidation",
+          "url": "discovery/fd52df635abb6a10cf7c/customComponents.js",
+          "name": "Radar2Discovery_fd52df635abb6a10cf7c/Components/DeviceRowsValidation",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -522,6 +522,15 @@
         },
         "knownIPs": {
           "type": "text",
+          "hidden": true
+        },
+        "_knownIPsChips": {
+          "type": "custom",
+          "url": "discovery/fd52df635abb6a10cf7c/customComponents.js",
+          "name": "Radar2Discovery_fd52df635abb6a10cf7c/Components/KnownIpChips",
+          "guiApi": 2,
+          "i18n": false,
+          "doNotSave": true,
           "label": {
             "en": "Known IP addresses",
             "de": "Bekannte IP-Adressen",
@@ -536,22 +545,21 @@
             "zh-cn": "已知 IP 地址"
           },
           "help": {
-            "en": "Separate entries with commas.",
-            "de": "Einträge durch Kommas trennen.",
-            "ru": "Разделяйте записи запятыми.",
-            "pt": "Separe as entradas por vírgulas.",
-            "nl": "Scheid invoer met komma’s.",
-            "fr": "Séparez les entrées par des virgules.",
-            "it": "Separare le voci con virgole.",
-            "es": "Separe las entradas con comas.",
-            "pl": "Oddziel wpisy przecinkami.",
-            "uk": "Розділяйте записи комами.",
-            "zh-cn": "用逗号分隔条目。"
+            "en": "Press Enter or + to add addresses. Paste comma-, space- or line-separated entries.",
+            "de": "Adressen mit Enter oder + hinzufügen. Mehrere Einträge durch Komma, Leerzeichen oder Zeilenumbruch trennen.",
+            "ru": "Нажмите Enter или + для добавления адресов. Вставляйте записи через запятую, пробел или перевод строки.",
+            "pt": "Prima Enter ou + para adicionar endereços. Cole entradas separadas por vírgula, espaço ou quebra de linha.",
+            "nl": "Voeg adressen toe met Enter of +. Plak items gescheiden door komma, spatie of regeleinde.",
+            "fr": "Appuyez sur Entrée ou + pour ajouter des adresses. Collez des entrées séparées par une virgule, un espace ou un saut de ligne.",
+            "it": "Premi Invio o + per aggiungere indirizzi. Incolla voci separate da virgola, spazio o nuova riga.",
+            "es": "Pulsa Entrar o + para añadir direcciones. Pega entradas separadas por coma, espacio o salto de línea.",
+            "pl": "Naciśnij Enter lub +, aby dodać adresy. Wklej wpisy oddzielone przecinkiem, spacją lub nową linią.",
+            "uk": "Натисніть Enter або +, щоб додати адреси. Вставляйте записи через кому, пробіл або новий рядок.",
+            "zh-cn": "按 Enter 或 + 添加地址。粘贴时可用逗号、空格或换行分隔条目。"
           },
           "xs": 12,
           "sm": 12,
-          "md": 8,
-          "trim": false
+          "md": 8
         },
         "suIP": {
           "type": "checkbox",
@@ -596,8 +604,8 @@
         },
         "_controllerChoice": {
           "type": "custom",
-          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
-          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/ControllerChoice",
+          "url": "discovery/fd52df635abb6a10cf7c/customComponents.js",
+          "name": "Radar2Discovery_fd52df635abb6a10cf7c/Components/ControllerChoice",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -659,6 +667,15 @@
         },
         "knownBTs": {
           "type": "text",
+          "hidden": true
+        },
+        "_knownBTsChips": {
+          "type": "custom",
+          "url": "discovery/fd52df635abb6a10cf7c/customComponents.js",
+          "name": "Radar2Discovery_fd52df635abb6a10cf7c/Components/KnownBluetoothChips",
+          "guiApi": 2,
+          "i18n": false,
+          "doNotSave": true,
           "label": {
             "en": "Exclude Bluetooth addresses from unknown-device saving",
             "de": "Bluetooth-Adressen vom Speichern unbekannter Geräte ausschließen",
@@ -673,22 +690,21 @@
             "zh-cn": "保存未知设备时排除蓝牙地址"
           },
           "help": {
-            "en": "Separate with commas. Configured device monitoring is unaffected.",
-            "de": "Durch Kommas trennen. Die Überwachung konfigurierter Geräte bleibt unverändert.",
-            "ru": "Разделяйте запятыми. Мониторинг настроенных устройств не изменится.",
-            "pt": "Separe por vírgulas. A monitorização dos dispositivos configurados não muda.",
-            "nl": "Scheid met komma’s. Bewaking van ingestelde apparaten blijft ongewijzigd.",
-            "fr": "Séparez par des virgules. La surveillance des appareils configurés reste inchangée.",
-            "it": "Separare con virgole. Il monitoraggio dei dispositivi configurati non cambia.",
-            "es": "Separa por comas. La supervisión de dispositivos configurados no cambia.",
-            "pl": "Oddziel przecinkami. Monitorowanie skonfigurowanych urządzeń pozostaje bez zmian.",
-            "uk": "Розділяйте комами. Моніторинг налаштованих пристроїв не змінюється.",
-            "zh-cn": "以逗号分隔。已配置设备的监测不受影响。"
+            "en": "Press Enter or + to add addresses. Paste comma-, space- or line-separated entries. Configured device monitoring is unaffected.",
+            "de": "Adressen mit Enter oder + hinzufügen. Mehrere Einträge durch Komma, Leerzeichen oder Zeilenumbruch trennen. Die Überwachung konfigurierter Geräte bleibt unverändert.",
+            "ru": "Нажмите Enter или + для добавления адресов. Вставляйте записи через запятую, пробел или перевод строки. Мониторинг настроенных устройств не изменится.",
+            "pt": "Prima Enter ou + para adicionar endereços. Cole entradas separadas por vírgula, espaço ou quebra de linha. A monitorização dos dispositivos configurados não muda.",
+            "nl": "Voeg adressen toe met Enter of +. Plak items gescheiden door komma, spatie of regeleinde. Bewaking van ingestelde apparaten blijft ongewijzigd.",
+            "fr": "Appuyez sur Entrée ou + pour ajouter des adresses. Collez des entrées séparées par une virgule, un espace ou un saut de ligne. La surveillance des appareils configurés reste inchangée.",
+            "it": "Premi Invio o + per aggiungere indirizzi. Incolla voci separate da virgola, spazio o nuova riga. Il monitoraggio dei dispositivi configurati non cambia.",
+            "es": "Pulsa Entrar o + para añadir direcciones. Pega entradas separadas por coma, espacio o salto de línea. La supervisión de dispositivos configurados no cambia.",
+            "pl": "Naciśnij Enter lub +, aby dodać adresy. Wklej wpisy oddzielone przecinkiem, spacją lub nową linią. Monitorowanie skonfigurowanych urządzeń pozostaje bez zmian.",
+            "uk": "Натисніть Enter або +, щоб додати адреси. Вставляйте записи через кому, пробіл або новий рядок. Моніторинг налаштованих пристроїв не змінюється.",
+            "zh-cn": "按 Enter 或 + 添加地址。粘贴时可用逗号、空格或换行分隔条目。 已配置设备的监测不受影响。"
           },
           "xs": 12,
           "sm": 12,
           "md": 8,
-          "trim": false,
           "hidden": "!data.suBT"
         }
       }
@@ -711,8 +727,8 @@
       "items": {
         "_deviceRowsValidation": {
           "type": "custom",
-          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
-          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/DeviceRowsValidation",
+          "url": "discovery/fd52df635abb6a10cf7c/customComponents.js",
+          "name": "Radar2Discovery_fd52df635abb6a10cf7c/Components/DeviceRowsValidation",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -954,23 +970,18 @@
         },
         "longuwz": {
           "type": "text",
-          "label": {
-            "en": "Long weather warning text",
-            "de": "Ausführliche Unwetterwarnungen",
-            "ru": "Использовать длинное смс с описанием для предупреждения: ",
-            "pt": "Uso a longo mensagem de texto com a descrição avisos: ",
-            "nl": "Gebruik lange tekst met beschrijving voor waarschuwingen: ",
-            "fr": "L'utilisation à long texte du message avec la description de mises en garde: ",
-            "it": "Uso a lungo messaggio di testo con la descrizione avvertenze: ",
-            "es": "El uso a largo mensaje de texto con la descripción de advertencias: ",
-            "pl": "Korzystać z długą sms z opisem dla ostrzeżenia: ",
-            "zh-cn": "使用长的信息的文本描述警告： ",
-            "uk": "Довгі тексти метеопопереджень з описом"
-          },
+          "hidden": true
+        },
+        "_warningDetailSelect": {
+          "type": "custom",
+          "url": "discovery/fd52df635abb6a10cf7c/customComponents.js",
+          "name": "Radar2Discovery_fd52df635abb6a10cf7c/Components/WarningDetailSelect",
+          "guiApi": 2,
+          "i18n": false,
+          "doNotSave": true,
           "xs": 12,
           "sm": 6,
-          "md": 4,
-          "trim": false
+          "md": 4
         }
       }
     },
@@ -992,8 +1003,8 @@
       "items": {
         "_deviceRowsValidation": {
           "type": "custom",
-          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
-          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/DeviceRowsValidation",
+          "url": "discovery/fd52df635abb6a10cf7c/customComponents.js",
+          "name": "Radar2Discovery_fd52df635abb6a10cf7c/Components/DeviceRowsValidation",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,

@@ -16,6 +16,7 @@ const files = [
     'src/discoverySelection.ts',
     'src/bluetoothConfig.ts',
     'src/deviceRowValidation.ts',
+    'src/weatherWarningConfig.ts',
 ];
 
 function collect(path) {
@@ -46,7 +47,15 @@ const directory = join(root, 'admin', 'discovery');
 const output = join(directory, id);
 const configFile = join(root, 'admin', 'jsonConfig.json');
 const schema = JSON.parse(readFileSync(configFile, 'utf8'));
-const expected = new Map([['Discovery', 1], ['DeviceEditor', 1], ['ControllerChoice', 1], ['DeviceRowsValidation', 3]]);
+const expected = new Map([
+    ['Discovery', 1],
+    ['DeviceEditor', 1],
+    ['ControllerChoice', 1],
+    ['DeviceRowsValidation', 3],
+    ['KnownIpChips', 1],
+    ['KnownBluetoothChips', 1],
+    ['WarningDetailSelect', 1],
+]);
 function update(node) {
     if (!node || typeof node !== 'object') return;
     if (

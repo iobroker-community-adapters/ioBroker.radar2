@@ -38,7 +38,24 @@ describe('Native Admin JSONConfig', () => {
         assert.equal(fields._controllerChoice.expertMode,undefined);
         assert.equal(fields._autoGatewayChoice,undefined);
         assert.equal(fields.hcionly.expertMode,true);
-        assert.equal(fields.knownBTs.hidden,'!data.suBT');
+        assert.equal(fields.knownBTs.hidden,true);
+        assert.equal(fields._knownBTsChips.hidden,'!data.suBT');
+    });
+
+    it('offers controlled address chips and warning detail selection without adding saved keys', () => {
+        for (const [key, custom] of [['knownIPs','_knownIPsChips'], ['knownBTs','_knownBTsChips'], ['longuwz','_warningDetailSelect']]) {
+            assert.equal(fields[key].hidden,true);
+            assert.equal(fields[key].doNotSave,undefined);
+            assert.equal(fields[key].default,undefined);
+            assert.equal(fields[custom].type,'custom');
+            assert.equal(fields[custom].guiApi,2);
+            assert.equal(fields[custom].doNotSave,true);
+        }
+        assert.deepEqual(metadata.native.knownIPs,['192.168.178.10','192.168.178.10']);
+        assert.deepEqual(metadata.native.knownBTs,['01:12:23:34:45:56']);
+        assert.equal(metadata.native.longuwz,'false');
+        assert.equal(fields._knownIPsChips.hidden,undefined);
+        assert.equal(fields._knownBTsChips.hidden,'!data.suBT');
     });
 
     it('uses the existing device row format without mutating hidden values', () => {
@@ -70,7 +87,7 @@ describe('Native Admin JSONConfig', () => {
         const match = dialog.url.match(/^discovery\/([a-f0-9]{20})\/customComponents\.js$/);
         assert.ok(match);
         const remote = 'Radar2Discovery_' + match[1];
-        for (const [component, schema] of [['Discovery', dialog], ['DeviceEditor', fields._devicesEditor], ['ControllerChoice', fields._controllerChoice]]) {
+        for (const [component, schema] of [['Discovery', dialog], ['DeviceEditor', fields._devicesEditor], ['ControllerChoice', fields._controllerChoice], ['KnownIpChips', fields._knownIPsChips], ['KnownBluetoothChips', fields._knownBTsChips], ['WarningDetailSelect',fields._warningDetailSelect]]) {
             assert.equal(schema.url, dialog.url);
             assert.equal(schema.name, remote + '/Components/' + component);
         }

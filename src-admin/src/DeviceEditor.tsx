@@ -3,6 +3,8 @@ import { Alert, Box, IconButton, InputAdornment, Paper, SvgIcon, TextField, Tool
 import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
 import ServiceEditor from './ServiceEditor';
+import DelayControl, { delayLabels } from './DelayControl';
+import { initialDelayDraft, type DelayDraft } from './deviceDelay';
 import { isEmptyDeviceRow } from '../../src/deviceRowValidation';
 
 type DeviceRow = Record<string, unknown>;
@@ -218,6 +220,11 @@ export default function DeviceEditor(props: ConfigGenericProps) {
     const t = words[I18n.getLanguage()] || words.en;
     const container = useRef<HTMLDivElement>(null);
     const [narrow, setNarrow] = useState(false);
+    // The row-index entries move with explicit reordering/deletion; a signature prevents
+    // an externally replaced row inheriting the draft of a different device.
+    const delayDrafts = useRef(new Map<number, { signature: string; draft: DelayDraft }>());
+    const [, refreshDrafts] = useState(0);
+    const delayT = delayLabels();
     useEffect(() => {
         const node = container.current;
         if (!node) return;
@@ -235,6 +242,16 @@ export default function DeviceEditor(props: ConfigGenericProps) {
     const error = useDeviceRowsError(props, t);
     if (!validRows(rows)) return <Alert severity="warning">{t[9]}</Alert>;
     const disabled = !!props.disabled;
+    const signature = (row: DeviceRow) => JSON.stringify([row.name, row.ip, row.macs, row.bluetooth, row.enabled]);
+    const getDraft = (row: DeviceRow, index: number): DelayDraft => {
+        const remembered = delayDrafts.current.get(index);
+        return remembered && remembered.signature === signature(row) && Object.is(remembered.draft.enabled, row.enabled)
+            ? remembered.draft
+            : initialDelayDraft(row.enabled);
+    };
+    const remember = (row: DeviceRow, index: number, draft: DelayDraft): void => {
+        delayDrafts.current.set(index, { signature: signature(row), draft });
+    };
     const change = (devices: DeviceRow[]) => {
         if (disabled) return;
         const next = { ...props.data, devices };
@@ -244,13 +261,20 @@ export default function DeviceEditor(props: ConfigGenericProps) {
     };
     const edit = (index: number, field: Field, value: string) => {
         if (text(rows[index]?.[field]) === value) return;
-        change(rows.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
+        const current = rows[index];
+        const updated = { ...current, [field]: value };
+        remember(updated, index, getDraft(current, index));
+        change(rows.map((row, i) => (i === index ? updated : row)));
     };
     const move = (index: number, direction: -1 | 1) => {
         const target = index + direction;
         if (target < 0 || target >= rows.length) return;
         const result = [...rows];
+        const fromDraft = getDraft(rows[index], index);
+        const toDraft = getDraft(rows[target], target);
         [result[index], result[target]] = [result[target], result[index]];
+        remember(result[index], index, toDraft);
+        remember(result[target], target, fromDraft);
         change(result);
     };
     const action = (
@@ -278,7 +302,14 @@ export default function DeviceEditor(props: ConfigGenericProps) {
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', whiteSpace: 'nowrap' }}>
             {action('up', t[5], index, () => move(index, -1), index === 0)}
             {action('down', t[6], index, () => move(index, 1), index === rows.length - 1)}
-            {action('delete', t[7], index, () => change(rows.filter((_, i) => i !== index)))}
+            {action('delete', t[7], index, () => {
+                const remaining = rows
+                    .map((row, i) => ({ row, draft: getDraft(row, i) }))
+                    .filter((_, i) => i !== index);
+                delayDrafts.current.clear();
+                remaining.forEach(({ row, draft }, i) => remember(row, i, draft));
+                change(remaining.map(({ row }) => row));
+            })}
         </Box>
     );
     const input = (row: DeviceRow, index: number, field: Field, fieldIndex: number) => (
@@ -313,10 +344,38 @@ export default function DeviceEditor(props: ConfigGenericProps) {
             }}
         />
     );
-    const columns = 'minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.15fr) minmax(0, 1.15fr) 108px';
+    const delayInput = (row: DeviceRow, index: number) => (
+        <DelayControl
+            draft={getDraft(row, index)}
+            globalMinutes={props.data.delayaway}
+            disabled={disabled}
+            label={narrow}
+            row={index}
+            onChange={(draft) => {
+                if (disabled) return;
+                if (Object.is(row.enabled, draft.enabled)) {
+                    remember(row, index, draft);
+                    refreshDrafts((value) => value + 1);
+                    return;
+                }
+                const updated = { ...row, enabled: draft.enabled };
+                remember(updated, index, draft);
+                refreshDrafts((value) => value + 1);
+                change(rows.map((current, i) => (i === index ? updated : current)));
+            }}
+        />
+    );
+    const columns = 'minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(205px, 1.65fr) 108px';
     return (
         <Box ref={container} data-radar-device-editor="true" sx={{ width: '100%', minWidth: 0 }}>
-            {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
+            {error && (
+                <Alert severity="error" sx={{ mb: 1 }}>
+                    {error}
+                </Alert>
+            )}
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                {delayT[6]}
+            </Typography>
             <Paper variant="outlined" sx={{ width: '100%', minWidth: 0 }}>
                 {!narrow && (
                     <Box
@@ -336,6 +395,9 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                                 {t[index]}
                             </Typography>
                         ))}
+                        <Typography role="columnheader" variant="body2" sx={{ fontWeight: 500 }}>
+                            {delayT[0]}
+                        </Typography>
                     </Box>
                 )}
                 {rows.map((row, index) => (
@@ -354,6 +416,7 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                         }}
                     >
                         {fields.map((field, fieldIndex) => input(row, index, field, fieldIndex))}
+                        {delayInput(row, index)}
                         {controls(index)}
                     </Box>
                 ))}
