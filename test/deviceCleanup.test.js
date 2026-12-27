@@ -105,6 +105,21 @@ describe('removed configured device cleanup', () => {
         assert.equal(f.deleted.length, 0);
         assert.equal(configuredDeviceIds([{ name: 'Phone-' }, { name: 'Phone' }]), null);
     });
+    it('does not delete a state when the device is restored during the final object read', async () => {
+        const f = fixture([]);
+        f.device('Removed');
+        const getObject = f.adapter.getObjectAsync;
+        f.adapter.getObjectAsync = async (id) => {
+            const object = await getObject(id);
+            if (id === 'Removed._lastHere') {
+                f.live([{ name: 'Removed' }]);
+            }
+            return object;
+        };
+        await f.run();
+        assert.deepEqual(f.deleted, []);
+        assert.equal(f.objects.size, 3);
+    });
     it('removes nested owned printer objects in the correct order', async () => {
         const f = fixture([]);
         f.put('HP-Test', 'channel', { radar2: { id: 'HP-Test', type: 'printer' } });

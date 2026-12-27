@@ -7,7 +7,7 @@
     "frankjoke <frankjoke@hotmail.com>",
     "iobroker-community-adapters <iobroker-community-adapters@gmx.de>"
   ],
-  "homepage": "https://github.com/frankjoke/ioBroker.radar2",
+  "homepage": "https://github.com/iobroker-community-adapters/ioBroker.radar2",
   "license": "MIT",
   "keywords": [
     "ioBroker",
@@ -24,28 +24,29 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/iobroker-community-adapters/ioBroker.radar2.git"
+    "url": "git+https://github.com/iobroker-community-adapters/ioBroker.radar2.git"
   },
   "engines": {
     "node": ">=22.19.0"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.4.3",
+    "@iobroker/adapter-core": "^3.5.0",
     "axios": "^1.23.0",
     "ping": "^0.4.4",
     "xml2js": "^0.6.2"
   },
   "devDependencies": {
-    "@alcalzone/release-script": "^3.8.0",
-    "@alcalzone/release-script-plugin-iobroker": "^3.7.2",
-    "@alcalzone/release-script-plugin-license": "^3.7.0",
-    "@alcalzone/release-script-plugin-manual-review": "^3.7.0",
-    "@iobroker/adapter-dev": "^1.5.0",
+    "@alcalzone/release-script": "^5.2.1",
+    "@alcalzone/release-script-plugin-iobroker": "^5.2.0",
+    "@alcalzone/release-script-plugin-license": "^5.2.2",
+    "@alcalzone/release-script-plugin-manual-review": "^5.2.0",
+    "@iobroker/adapter-dev": "^2.0.0",
     "@iobroker/eslint-config": "^2.3.4",
-    "@iobroker/testing": "^6.3.1",
+    "@iobroker/testing": "^6.3.6",
     "@tsconfig/node20": "^20.1.10",
     "@types/node": "^20.19.43",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "@iobroker/types": "^8.0.2"
   },
   "optionalDependencies": {
     "@stoprocent/noble": "1.19.1"
@@ -59,7 +60,8 @@
     "LICENSE",
     "build/**/*.js",
     "build/**/*.js.map",
-    "lib/vendors.json"
+    "lib/vendors.json",
+    "docs/test-matrix.md"
   ],
   "scripts": {
     "test:js": "mocha --config test/mocharc.custom.json \"{!(node_modules|test)/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}\" \"test/**/*.test.js\"",
@@ -73,7 +75,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "bugs": {
-    "url": "https://github.com/frankjoke/ioBroker.radar2/issues"
+    "url": "https://github.com/iobroker-community-adapters/ioBroker.radar2/issues"
   },
   "readmeFilename": "README.md"
 }

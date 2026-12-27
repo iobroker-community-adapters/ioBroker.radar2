@@ -57,24 +57,16 @@ European Central Bank currencies can be seen here: `https://www.ecb.europa.eu/st
 
 ### Bluetooth usage
 
-There are two different types of BT devices: BT-LE (V 4.x+) and normal BT (V<=3.x). The adapter has two different scan functions for each of the different device types.
+Radar2 supports Bluetooth Low Energy (BLE) and classic Bluetooth presence detection:
 
- 1) for BT-LE: Noble (Nodejs modile) and 'hcitool lescan' command
- 2) for normal BT: BT scan (Nodejs module) and 'l2ping' command
+- Direct BLE: Noble (optional native Node.js dependency) or the legacy Linux `hcitool lescan` command.
+- Classic Bluetooth: the Linux `l2ping` command.
 
-Each BT device can use only one of the two methods of the same time.
-
-Noble and BT scan are modules which are compiled on adapter installation with npm and the should work on linux and also most windows setups. 
-Hcitool and l2ping are installed with the bluetooth tools in the setup script and available only for linux..
-
-In the Adapter-config BT-LE macs schould be identified with a '!' before the mac-address to avoid scanning them with normal BT scans like l2ping.
-Usually Noble is a bit better than hcitool lescan identifying devices but it generates also more errors and might not install on all systems.
-Likewise l2ping is better finding normal BT devices but is not available on other platforms than linux.
-Therefore you can configure the usage separately in adapter config.
+Prefix a BLE-only MAC address with `!` in the device configuration to exclude it from classic Bluetooth scanning. Direct Noble support depends on the platform and compatible controller/driver; hcitool and l2ping require the legacy Linux tools. Configure only the scan method(s) needed for your installation.
 
 Alternatively BT-LE devices can be received through the [ble-gateway](https://github.com/ioBroker/ioBroker.ble-gateway) adapter: it owns the Bluetooth stick and shares it with other adapters (e.g. ble, wattcycle), so radar2 does not need a stick of its own. Enter its instance (e.g. `ble-gateway.0`) as *BLE gateway instance*; Noble and hcitool are not used then. Normal BT devices are still found with l2ping.
 
-If you use multiple BT devices you can specify the device number in config, the defailt is '-1' which uses the first available. A list of all available devices can be seen on linux with `lescan dev`.
+If you use multiple BT devices you can specify the device number in config, the defailt is '-1' which uses the first available. A list of available devices can be seen on Linux with `hcitool dev` when the legacy BlueZ tools are installed.
 In de same adapter you can use only one device, if you want to scan multiple devices you need to use differennt adapter(s or instances).
 
 ## Installation
@@ -83,25 +75,23 @@ Radar2 uses the operating system's ping utility for IP presence detection (IPv4 
 
 For the official [ioBroker Docker image](https://github.com/buanet/ioBroker.docker), add `iputils-ping` to the space-separated `PACKAGES` environment variable in the container configuration and recreate the container if needed. Keep any existing list of packages and the persistent ioBroker volume. Ping must be executable by the ioBroker service user. MAC discovery with arp-scan additionally requires appropriate network access to the local LAN; container networking can limit this independently of ping.
 
-Before installing the adapter into ioBroker you need to install on linux `arp-scan` and `libcap2-bin` and some drivers which you can do by running below commands.
-On Debian (Raspi-Stretch, Ubuntu, ...) it looks like:
-```
-sudo apt-get install -y coreutils libcap2-bin arp-scan bluetooth bluez libbluetooth-dev libudev-dev net-tools
-```
-and below need to be run whenever you or the system updates nodejs, or any of the apps installed above!
-```
-sudo setcap cap_net_admin,cap_net_raw,cap_net_bind_service=+eip $(eval readlink -f `which node`)
-sudo setcap cap_net_admin,cap_net_raw,cap_net_bind_service=+eip $(eval readlink -f `which arp`)
-
-```
-
-If first line installs everything but `readlink` or `hcitools` cannot be found a path is missing most probably, try to search for the path with `sudo find / -name readlink` (in my case it was `/usr/bin`) which was not included in $PATH! Edit then `.bashrc` and add a line with `export PATH=$PATH:/usr/bin`!
-
-For classic Bluetooth, Radar2 detects a missing socket permission from `l2ping` and reports it in the log and System Health (on Admin versions supporting adapter health). If this happens, open the Radar2 instance settings and click **Repair Bluetooth permission**. Confirm the change. The repair grants only `CAP_NET_RAW` to the root-owned system `l2ping` executable, on the host running that instance. It requires the authenticated built-in Admin user, js-controller 7.2.5 or newer with authenticated Admin messaging, Linux, and an existing non-interactive sudo permission. No rights are changed during startup. The next successful Bluetooth scan verifies whether the issue is resolved. Existing file capabilities are not overwritten. If the repair is unavailable (for example on a hardened or containerized installation), ask your host administrator to check the security policy. On a suitable Linux host, the administrator can manually grant the minimum capability if the file has no existing capabilities:
+Install only the optional Linux utilities needed for your configured detection methods. For example, on Debian/Ubuntu/Raspberry Pi OS:
 
 ```bash
-getcap "$(readlink -f "$(command -v l2ping)")"
-sudo setcap cap_net_raw=ep "$(readlink -f "$(command -v l2ping)")"
+# Optional IPv4 MAC discovery and file-capability management
+sudo apt-get install arp-scan libcap2-bin
+# Optional classic Bluetooth or legacy hcitool scanning
+sudo apt-get install bluez
+```
+
+System ping does not require adding file capabilities to Node.js or to the ARP neighbor-table utility. For direct Noble BLE scanning, the required privileges and native driver setup depend on the platform and selected Noble transport; consult the [Noble documentation](https://github.com/stoprocent/noble) and the host security policy. Do not blanket-grant Linux network-administration capabilities to Node.js. Alternatively, use the BLE gateway to share a controller. The adapter does not automatically grant privileges at startup.
+
+For classic Bluetooth, Radar2 detects a missing socket permission from `l2ping` and reports it in the log and System Health (on Admin versions supporting adapter health). If this happens, open the Radar2 instance settings and click **Repair Bluetooth permission**. Confirm the change. The repair grants only `CAP_NET_RAW` to the root-owned system `l2ping` executable, on the host running that instance. It requires the authenticated built-in Admin user, js-controller 7.2.5 or newer with authenticated Admin messaging, Linux, and an existing non-interactive sudo permission. No rights are changed during startup. The next successful Bluetooth scan verifies whether the issue is resolved. Existing file capabilities are not overwritten. If the repair is unavailable (for example on a hardened or containerized installation), ask your host administrator to check the security policy. On a suitable Linux host, the administrator can manually grant the minimum capability only after verifying the root-owned, non-writable system executable and its parent directories and confirming that the file has no existing capabilities. For example, use the actual trusted absolute system path on that host:
+
+```bash
+getcap /usr/bin/l2ping
+# Only if the verified executable is here and getcap produces no output:
+sudo setcap cap_net_raw=ep /usr/bin/l2ping
 ```
 
 When using the legacy BLE scanner (hcitool), a local privilege error is also reported in System Health as `hcitoolPermission`. In **System permissions**, select **Repair hcitool permission** and confirm. The same authenticated-admin, trusted-system-binary, existing-capabilities and non-interactive-sudo safeguards apply. The repair grants only `CAP_NET_ADMIN` and `CAP_NET_RAW` to hcitool, not to Node.js or hciconfig; no rights are changed during startup. The next positively started BLE scan verifies recovery. I/O errors or unavailable Bluetooth controllers are not treated as missing privileges. Noble and BLE gateway do not require this repair. Radar2 ends its native scans with SIGINT before stopping or restarting and no longer powers the Bluetooth controller down and up for each legacy BLE scan. Do not run independent raw-HCI scanners concurrently on the same controller. An I/O error after an interrupted scan is not a permission problem: first check for competing or stale scans. See [hcitool troubleshooting](docs/test-matrix.md#hcitool-troubleshooting-and-safe-recovery) for the verified recovery procedure.
@@ -116,11 +106,12 @@ After installation setup adapter config, you can remove the demo line items.
 
 ### Special information for arp-scan:
 
-When an enabled ARP scan reports that it cannot open a capture socket, the log and System Health show a missing permission. In the Radar2 settings, under **System permissions**, select **Repair ARP scan permission** and confirm. The same safeguards as the Bluetooth repair apply; arp-scan must be built with libcap support (as available in arp-scan 1.10.0 and newer). Radar2 grants only the permitted `CAP_NET_RAW` capability to the verified system binary. This allows arp-scan itself to enable the capability only while opening sockets. No existing file capabilities are overwritten. If the repair is unavailable, the host administrator can check the permission and, when no capability was previously set, use the [upstream documented command](https://github.com/royhills/arp-scan/blob/master/NEWS.md):
+When an enabled ARP scan reports that it cannot open a capture socket, the log and System Health show a missing permission. In the Radar2 settings, under **System permissions**, select **Repair ARP scan permission** and confirm. The same safeguards as the Bluetooth repair apply; arp-scan must be built with libcap support (as available in arp-scan 1.10.0 and newer). Radar2 grants only the permitted `CAP_NET_RAW` capability to the verified system binary. This allows arp-scan itself to enable the capability only while opening sockets. No existing file capabilities are overwritten. If the repair is unavailable, the host administrator can check the permission and, when no capability was previously set, use the [upstream documented capability](https://github.com/royhills/arp-scan/blob/master/NEWS.md) only on an administrator-verified, root-owned, non-writable system executable in trusted parent directories. The path is distribution-dependent; for example:
 
 ```bash
-getcap "$(readlink -f "$(command -v arp-scan)")"
-sudo setcap cap_net_raw+p "$(readlink -f "$(command -v arp-scan)")"
+getcap /usr/sbin/arp-scan
+# Only if the verified executable is here and getcap produces no output:
+sudo setcap cap_net_raw=p /usr/sbin/arp-scan
 ```
 
 A successful scan returning zero devices is not a permission error. Normal IP ping continues if ARP capture lacks permission.
@@ -144,7 +135,7 @@ This methodology of moving settings is working also between systems but may not 
 
 ## Important/Wichtig
 
-* The adapter requires Node.js >= 22.19.0, js-controller >= 6.0.11 and Admin >= 7.7.22.
+* The adapter requires Node.js >= 22.19.0, js-controller >= 7.2.5 and Admin >= 8.3.5.
 * Adapter may not be available to use bluetooth and arp-scan on osx, only ping ror ip which cannot detect IP mac adresses!
 * Adapter may have problems with bluetooth on windows as well, also arp-scan is not available on windows, will use only ping then which cannot detect IP mac adresses!.
 
@@ -202,6 +193,8 @@ The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run bui
 - (Voodoo2man) Added System Health findings and administrator-triggered repairs for missing classic Bluetooth, legacy hcitool BLE and ARP scan socket permissions.
 - (Voodoo2man) Replaced the outdated native ping dependency with system ping and added diagnostics for missing or unusable ping utilities, including Docker setup guidance.
 - (Voodoo2man) Made network discovery more robust with bounded requests and non-overlapping scans, and updated vulnerable dependencies.
+- (copilot) Adapter requires js-controller >= 7.2.5 now
+- (copilot) Adapter requires admin >= 8.3.5 now
 
 ### 2.5.0 (2026-11-23)
 - (GermanBluefox) BT-LE devices can be received through the ble-gateway adapter, which shares one Bluetooth stick with other adapters

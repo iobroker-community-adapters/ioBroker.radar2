@@ -118,6 +118,12 @@ async function cleanupRemovedDevices(adapter, config, signal) {
                 if (!current || protectedObject(current) || JSON.stringify(current) !== JSON.stringify(snapshot)) {
                     continue;
                 }
+                // The live config can change during the asynchronous object/child reads.
+                // Recheck immediately before the non-recursive removal. The controller
+                // does not expose an atomic compare-and-delete across these objects.
+                if (!(await stillRemoved(id))) {
+                    break;
+                }
                 signal.throwIfAborted();
                 await adapter.delObjectAsync(relative, { recursive: false });
                 adapter.log.info(`Removed obsolete device object ${prefix}${relative}`);
