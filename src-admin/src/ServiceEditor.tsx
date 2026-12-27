@@ -8,6 +8,7 @@ import {
     DialogContent,
     DialogTitle,
     IconButton,
+    MenuItem,
     Paper,
     SvgIcon,
     TextField,
@@ -17,10 +18,11 @@ import {
 import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
 import CurrencySelect from './CurrencySelect';
+import { editWebsiteMinutes, initialWebsiteDelay, selectWebsiteDelay, serviceIsDisabled, type WebsiteDelayDraft, type WebsiteDelayMode } from './serviceDelay';
 
 type Kind = 'websites' | 'currencies' | 'printers';
 type Row = Record<string, unknown>;
-type Draft = { kind: Kind; index: number | null; original?: Row; row: Row };
+type Draft = { kind: Kind; index: number | null; original?: Row; row: Row; websiteDelay?: WebsiteDelayDraft };
 const groups: Kind[] = ['websites', 'currencies', 'printers'];
 const valueKey = { websites: 'url', currencies: 'codes', printers: 'address' } as const;
 const words: Record<string, string[]> = {
@@ -256,6 +258,19 @@ const words: Record<string, string[]> = {
         '设置无效或冲突。现有值已保留。',
     ],
 };
+const serviceModeLabels: Record<string, string[]> = {
+    "en": ["Away delay", "Monitoring", "Default", "Off", "Manual", "Minutes", "Active", "Enter a positive number of minutes."],
+    "de": ["Ausfallzeit", "Überwachung", "Standard", "Aus", "Manuell", "Minuten", "Aktiv", "Bitte eine positive Minutenzahl eingeben."],
+    "ru": ["Задержка отказа", "Мониторинг", "По умолчанию", "Выкл.", "Вручную", "Минуты", "Вкл.", "Введите положительное число минут."],
+    "pt": ["Atraso de falha", "Monitorização", "Padrão", "Desligado", "Manual", "Minutos", "Ativo", "Introduza um número positivo de minutos."],
+    "nl": ["Uitvalvertraging", "Bewaking", "Standaard", "Uit", "Handmatig", "Minuten", "Aan", "Voer een positief aantal minuten in."],
+    "fr": ["Délai d’arrêt", "Surveillance", "Par défaut", "Arrêt", "Manuel", "Minutes", "Actif", "Saisissez un nombre positif de minutes."],
+    "it": ["Ritardo guasto", "Monitoraggio", "Predefinito", "Spento", "Manuale", "Minuti", "Attivo", "Inserisci un numero positivo di minuti."],
+    "es": ["Retraso de fallo", "Supervisión", "Predeterminado", "Apagado", "Manual", "Minutos", "Activo", "Introduce un número positivo de minutos."],
+    "pl": ["Opóźnienie awarii", "Monitorowanie", "Domyślnie", "Wył.", "Ręcznie", "Minuty", "Wł.", "Wpisz dodatnią liczbę minut."],
+    "uk": ["Затримка відмови", "Моніторинг", "Стандарт", "Вимк.", "Вручну", "Хвилини", "Увімк.", "Введіть додатне число хвилин."],
+    "zh-cn": ["故障延迟", "监控", "默认", "关闭", "手动", "分钟", "启用", "请输入正数分钟。"],
+};
 const currencyRateHelp: Record<string, string> = {
     "en": "Exchange rates show how much 1 EUR is worth in the selected currency.",
     "de": "Die Wechselkurse geben an, wie viel 1 EUR in der ausgewählten Währung entspricht.",
@@ -328,6 +343,7 @@ export default function ServiceEditor({
     addLabel: string;
 }) {
     const t = words[I18n.getLanguage()] || words.en;
+    const modes = serviceModeLabels[I18n.getLanguage()] || serviceModeLabels.en;
     const [draft, setDraft] = useState<Draft | null>(null);
     const [error, setError] = useState(false);
     const disabled = !!config.disabled;
@@ -347,17 +363,26 @@ export default function ServiceEditor({
             kind,
             index,
             row: { ...row },
+            ...(kind === 'websites' ? { websiteDelay: initialWebsiteDelay(row.enabled) } : {}),
             original: index === null ? undefined : JSON.parse(JSON.stringify(row)),
         });
     };
     const update = (field: string, value: unknown) =>
         setDraft((current) => (current ? { ...current, row: { ...current.row, [field]: value } } : null));
+    const updateWebsite = (change: (current: WebsiteDelayDraft) => WebsiteDelayDraft) => {
+        setDraft((current) => {
+            if (!current?.websiteDelay) return current;
+            const websiteDelay = change(current.websiteDelay);
+            return { ...current, websiteDelay, row: Object.is(websiteDelay.enabled, current.row.enabled)
+                ? current.row : { ...current.row, enabled: websiteDelay.enabled } };
+        });
+    };
     const saveRows = (kind: Kind, rows: Row[]) => {
         const next = { ...config.data, [kind]: rows };
         config.onChange(next, undefined, () => config.oContext.forceUpdate([kind], next));
     };
     const apply = () => {
-        if (!draft || disabled) return;
+        if (!draft || disabled || draft.websiteDelay?.invalid) return;
         const { kind, index, original } = draft;
         // Reactivation requires an explicit Apply and the normal Admin Save.
         // Other edits or merely opening/canceling this dialog never change the flag.
@@ -582,14 +607,46 @@ export default function ServiceEditor({
                                             {currencyReactivation[I18n.getLanguage()] || currencyReactivation.en}
                                         </Alert>
                                     )
+                                ) : draft.websiteDelay ? (
+                                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+                                        <TextField
+                                            select
+                                            fullWidth
+                                            label={modes[0]}
+                                            value={draft.websiteDelay.mode}
+                                            sx={{ flex: '1 1 160px', minWidth: 0 }}
+                                            onChange={(event) => updateWebsite(current => selectWebsiteDelay(current, event.target.value as WebsiteDelayMode, config.data.delayaway))}
+                                        >
+                                            <MenuItem value="default">{modes[2]}</MenuItem>
+                                            <MenuItem value="disabled">{modes[3]}</MenuItem>
+                                            <MenuItem value="manual">{modes[4]}</MenuItem>
+                                        </TextField>
+                                        {draft.websiteDelay.mode === 'manual' && (
+                                            <TextField
+                                                label={modes[5]}
+                                                value={draft.websiteDelay.text}
+                                                sx={{ flex: '1 1 100px', minWidth: 0 }}
+                                                error={draft.websiteDelay.invalid}
+                                                helperText={draft.websiteDelay.invalid ? modes[7] : undefined}
+                                                slotProps={{ htmlInput: { inputMode: 'decimal' } }}
+                                                onChange={(event) => updateWebsite(current => editWebsiteMinutes(current, event.target.value))}
+                                            />
+                                        )}
+                                    </Box>
                                 ) : (
                                     <TextField
+                                        select
                                         fullWidth
-                                        label={draft.kind === 'websites' ? t[10] : t[11]}
-                                        value={text(draft.row.enabled ?? -1)}
-                                        onChange={(event) => update('enabled', event.target.value)}
-                                        helperText={draft.kind === 'websites' ? t[16] : undefined}
-                                    />
+                                        label={modes[1]}
+                                        value={serviceIsDisabled(draft.row.enabled) ? 'off' : 'on'}
+                                        onChange={(event) => {
+                                            const off = event.target.value === 'off';
+                                            if (off !== serviceIsDisabled(draft.row.enabled)) update('enabled', off ? 0 : -1);
+                                        }}
+                                    >
+                                        <MenuItem value="on">{modes[6]}</MenuItem>
+                                        <MenuItem value="off">{modes[3]}</MenuItem>
+                                    </TextField>
                                 )}
                                 {draft.kind === 'printers' && (
                                     <Typography variant="body2" color="text.secondary">
@@ -600,7 +657,7 @@ export default function ServiceEditor({
                         </DialogContent>
                         <DialogActions>
                             <Button onClick={() => setDraft(null)}>{t[12]}</Button>
-                            <Button variant="contained" disabled={disabled} onClick={apply}>
+                            <Button variant="contained" disabled={disabled || !!draft.websiteDelay?.invalid} onClick={apply}>
                                 {t[13]}
                             </Button>
                         </DialogActions>

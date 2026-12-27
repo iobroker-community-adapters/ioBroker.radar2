@@ -24,7 +24,7 @@ export default function WarningDetailSelect(props: ConfigGenericProps) {
     const raw: unknown = props.data.longuwz;
     const selected = isLongWeatherWarning(raw) ? 'true' : 'false';
     return (
-        <FormControl variant="standard" fullWidth disabled={props.disabled}>
+        <FormControl variant="standard" fullWidth disabled={props.disabled} sx={{ maxWidth: 320 }}>
             <InputLabel id={id}>{t[0]}</InputLabel>
             <Select
                 labelId={id}

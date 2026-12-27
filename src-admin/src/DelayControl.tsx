@@ -1,4 +1,4 @@
-import { Box, MenuItem, TextField } from '@mui/material';
+import { Box, InputAdornment, MenuItem, TextField } from '@mui/material';
 import { I18n } from '@iobroker/gui-components';
 import { editDelaySeconds, selectDelayMode, type DelayDraft, type DelayMode } from './deviceDelay';
 
@@ -169,13 +169,17 @@ export default function DelayControl({ draft, globalMinutes, onChange, disabled,
                 <TextField
                     size="small"
                     variant="standard"
-                    label={t[4]}
+                    label={label ? t[4] : undefined}
                     sx={{ flex: '1 1 72px', minWidth: 0, maxWidth: batch ? 180 : undefined }}
                     disabled={disabled}
                     error={draft.invalid}
                     helperText={draft.invalid ? t[5] : undefined}
                     value={draft.seconds}
-                    slotProps={{ htmlInput: { inputMode: 'decimal', 'aria-label': `${a11y} (${t[4]})` } }}
+                    slotProps={{
+                        htmlInput: { inputMode: 'decimal', 'aria-label': `${a11y} (${t[4]})` },
+                        // Table rows have no floating labels. Place the unit inline to keep both fields aligned.
+                        ...(!label ? { input: { endAdornment: <InputAdornment position="end">s</InputAdornment> } } : {}),
+                    }}
                     onChange={(event) => onChange(editDelaySeconds(draft, event.target.value))}
                 />
             )}
