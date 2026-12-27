@@ -141,10 +141,10 @@
     "connectionType": "local",
     "dataSource": "push",
     "messagebox": true,
-    "supportedMessages": { "health": true },
+    "supportedMessages": { "health": true, "deviceManager": true },
     "osDependencies": { "linux": ["iputils-ping"] },
     "adminUI": {
-      "config": "materialize"
+      "config": "json"
     },
     "dependencies": [
       {
@@ -188,26 +188,6 @@
         "enabled": -1
       },
       {
-        "name": "HP-5230-",
-        "ip": [
-          "192.168.178.100"
-        ],
-        "macs": [],
-        "bluetooth": [],
-        "enabled": -1
-      },
-      {
-        "name": "ECB-",
-        "ip": [
-          "USD",
-          "RUB",
-          "GBP"
-        ],
-        "macs": [],
-        "bluetooth": [],
-        "enabled": -1
-      },
-      {
         "name": "Handy-Paul",
         "ip": [
           "192.168.178.99"
@@ -242,7 +222,12 @@
     "l2ponly": false,
     "longuwz": "false",
     "suBT": false,
-    "suIP": true
+    "suIP": true,
+    "websites": [],
+    "currencies": [],
+    "printers": [],
+    "bluetoothMethod": "configured",
+    "autoGatewayInstance": ""
   },
   "objects": [],
   "instanceObjects": [

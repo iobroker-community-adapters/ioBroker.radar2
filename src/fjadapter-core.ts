@@ -14,6 +14,8 @@ import {
     isDefaultName,
     isMigrationTarget,
     validateTargetState,
+    currencyRateUnit,
+    ensureCurrencyRateUnit,
 } from './objectHierarchy';
 
 type Adapter = ioBroker.Adapter;
@@ -31,6 +33,9 @@ type ConfiguredDevice = {
 };
 interface RadarConfig {
     devices: ConfiguredDevice[];
+    websites?: Array<ConfiguredDevice & { url: string | string[] }>;
+    currencies?: Array<ConfiguredDevice & { codes: string | string[] }>;
+    printers?: Array<ConfiguredDevice & { address: string | string[] }>;
     scandelay: string;
     arp_scan_cmd: string;
     btadapterid: string;
@@ -44,6 +49,8 @@ interface RadarConfig {
     numuwz: string;
     hcionly: boolean;
     blegateway: string;
+    bluetoothMethod?: string;
+    autoGatewayInstance?: string;
     l2ponly: boolean;
     longuwz: string | boolean;
     suBT: boolean;
@@ -932,9 +939,24 @@ class MyAdapter {
             return null;
         }
         if (existing) {
-            await adapter.extendObjectAsync(localId, { type: 'state', common: object.common, native: object.native });
+            if (currencyRateUnit(localId)) {
+                // Existing currency metadata is intentionally updated only by the narrow unit helper.
+                if (!(await ensureCurrencyRateUnit(adapter, localId, this.signal))) {
+                    return null;
+                }
+            } else {
+                await adapter.extendObjectAsync(localId, {
+                    type: 'state',
+                    common: object.common,
+                    native: object.native,
+                });
+            }
         } else {
             await adapter.setObjectNotExistsAsync(localId, object);
+            // setObjectNotExists may have lost a race to a conflicting user-created object.
+            if (currencyRateUnit(localId) && !(await ensureCurrencyRateUnit(adapter, localId, this.signal))) {
+                return null;
+            }
         }
         addSState(id, fullId);
         createdStates[fullId] = id;

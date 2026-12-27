@@ -564,9 +564,10 @@ class Bluetooth extends node_events_1.EventEmitter {
             doHci: false,
             doL2p: false,
             gateway: '',
+            bleEnabled: true,
         }, options || {});
         this._doL2p = settings.doL2p;
-        this._doHci = settings.gateway ? false : settings.doHci;
+        this._doHci = settings.gateway || !settings.bleEnabled ? false : settings.doHci;
         this._btid = isNaN(parseInt(String(settings.btid))) ? -1 : parseInt(String(settings.btid));
         this.scanTime = settings.scanTime;
         try {
@@ -599,6 +600,10 @@ class Bluetooth extends node_events_1.EventEmitter {
         this._device = null;
         // A.I('node-bluetooth not found!');
         // }
+        if (!settings.bleEnabled) {
+            // Keep classic l2ping available while automatic BLE ownership is unknown.
+            return;
+        }
         if (settings.gateway) {
             // BLE comes from the ble-gateway adapter, which owns the Bluetooth
             // controller and shares it with other adapters: no noble, no hcitool.

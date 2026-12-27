@@ -1,0 +1,482 @@
+[
+  {
+    "value": "AUD",
+    "label": {
+      "en": "Australia · Australian Dollar (AUD)",
+      "de": "Australien · Australischer Dollar (AUD)",
+      "ru": "Австралия · австралийский доллар (AUD)",
+      "pt": "Austrália · Dólar australiano (AUD)",
+      "nl": "Australië · Australische dollar (AUD)",
+      "fr": "Australie · dollar australien (AUD)",
+      "it": "Australia · dollaro australiano (AUD)",
+      "es": "Australia · dólar australiano (AUD)",
+      "pl": "Australia · dolar australijski (AUD)",
+      "uk": "Австралія · австралійський долар (AUD)",
+      "zh-cn": "澳大利亚 · 澳大利亚元 (AUD)"
+    }
+  },
+  {
+    "value": "BRL",
+    "label": {
+      "en": "Brazil · Brazilian Real (BRL)",
+      "de": "Brasilien · Brasilianischer Real (BRL)",
+      "ru": "Бразилия · бразильский реал (BRL)",
+      "pt": "Brasil · Real brasileiro (BRL)",
+      "nl": "Brazilië · Braziliaanse real (BRL)",
+      "fr": "Brésil · réal brésilien (BRL)",
+      "it": "Brasile · real brasiliano (BRL)",
+      "es": "Brasil · real brasileño (BRL)",
+      "pl": "Brazylia · real brazylijski (BRL)",
+      "uk": "Бразилія · бразильський реал (BRL)",
+      "zh-cn": "巴西 · 巴西雷亚尔 (BRL)"
+    }
+  },
+  {
+    "value": "CAD",
+    "label": {
+      "en": "Canada · Canadian Dollar (CAD)",
+      "de": "Kanada · Kanadischer Dollar (CAD)",
+      "ru": "Канада · канадский доллар (CAD)",
+      "pt": "Canadá · Dólar canadense (CAD)",
+      "nl": "Canada · Canadese dollar (CAD)",
+      "fr": "Canada · dollar canadien (CAD)",
+      "it": "Canada · dollaro canadese (CAD)",
+      "es": "Canadá · dólar canadiense (CAD)",
+      "pl": "Kanada · dolar kanadyjski (CAD)",
+      "uk": "Канада · канадський долар (CAD)",
+      "zh-cn": "加拿大 · 加拿大元 (CAD)"
+    }
+  },
+  {
+    "value": "CNY",
+    "label": {
+      "en": "China · Chinese Yuan (CNY)",
+      "de": "China · Renminbi Yuan (CNY)",
+      "ru": "Китай · китайский юань (CNY)",
+      "pt": "China · Yuan chinês (CNY)",
+      "nl": "China · Chinese yuan (CNY)",
+      "fr": "Chine · yuan renminbi chinois (CNY)",
+      "it": "Cina · yuan cinese (CNY)",
+      "es": "China · yuan renminbi (CNY)",
+      "pl": "Chiny · juan chiński (CNY)",
+      "uk": "Китай · китайський юань (CNY)",
+      "zh-cn": "中国 · 人民币 (CNY)"
+    }
+  },
+  {
+    "value": "CZK",
+    "label": {
+      "en": "Czechia · Czech Koruna (CZK)",
+      "de": "Tschechien · Tschechische Krone (CZK)",
+      "ru": "Чехия · чешская крона (CZK)",
+      "pt": "Tchéquia · Coroa tcheca (CZK)",
+      "nl": "Tsjechië · Tsjechische kroon (CZK)",
+      "fr": "Tchéquie · couronne tchèque (CZK)",
+      "it": "Cechia · corona ceca (CZK)",
+      "es": "Chequia · corona checa (CZK)",
+      "pl": "Czechy · korona czeska (CZK)",
+      "uk": "Чехія · чеська крона (CZK)",
+      "zh-cn": "捷克 · 捷克克朗 (CZK)"
+    }
+  },
+  {
+    "value": "DKK",
+    "label": {
+      "en": "Denmark · Danish Krone (DKK)",
+      "de": "Dänemark · Dänische Krone (DKK)",
+      "ru": "Дания · датская крона (DKK)",
+      "pt": "Dinamarca · Coroa dinamarquesa (DKK)",
+      "nl": "Denemarken · Deense kroon (DKK)",
+      "fr": "Danemark · couronne danoise (DKK)",
+      "it": "Danimarca · corona danese (DKK)",
+      "es": "Dinamarca · corona danesa (DKK)",
+      "pl": "Dania · korona duńska (DKK)",
+      "uk": "Данія · данська крона (DKK)",
+      "zh-cn": "丹麦 · 丹麦克朗 (DKK)"
+    }
+  },
+  {
+    "value": "HKD",
+    "label": {
+      "en": "Hong Kong SAR China · Hong Kong Dollar (HKD)",
+      "de": "Sonderverwaltungsregion Hongkong · Hongkong-Dollar (HKD)",
+      "ru": "Гонконг (САР) · гонконгский доллар (HKD)",
+      "pt": "Hong Kong, RAE da China · Dólar de Hong Kong (HKD)",
+      "nl": "Hongkong SAR van China · Hongkongse dollar (HKD)",
+      "fr": "R.A.S. chinoise de Hong Kong · dollar de Hong Kong (HKD)",
+      "it": "RAS di Hong Kong · dollaro di Hong Kong (HKD)",
+      "es": "RAE de Hong Kong (China) · dólar hongkonés (HKD)",
+      "pl": "SRA Hongkong (Chiny) · dolar hongkoński (HKD)",
+      "uk": "Гонконг, ОАР Китаю · гонконгський долар (HKD)",
+      "zh-cn": "中国香港特别行政区 · 港元 (HKD)"
+    }
+  },
+  {
+    "value": "HUF",
+    "label": {
+      "en": "Hungary · Hungarian Forint (HUF)",
+      "de": "Ungarn · Ungarischer Forint (HUF)",
+      "ru": "Венгрия · венгерский форинт (HUF)",
+      "pt": "Hungria · Florim húngaro (HUF)",
+      "nl": "Hongarije · Hongaarse forint (HUF)",
+      "fr": "Hongrie · forint hongrois (HUF)",
+      "it": "Ungheria · fiorino ungherese (HUF)",
+      "es": "Hungría · forinto húngaro (HUF)",
+      "pl": "Węgry · forint węgierski (HUF)",
+      "uk": "Угорщина · угорський форинт (HUF)",
+      "zh-cn": "匈牙利 · 匈牙利福林 (HUF)"
+    }
+  },
+  {
+    "value": "ISK",
+    "label": {
+      "en": "Iceland · Icelandic Króna (ISK)",
+      "de": "Island · Isländische Krone (ISK)",
+      "ru": "Исландия · исландская крона (ISK)",
+      "pt": "Islândia · Coroa islandesa (ISK)",
+      "nl": "IJsland · IJslandse kroon (ISK)",
+      "fr": "Islande · couronne islandaise (ISK)",
+      "it": "Islanda · corona islandese (ISK)",
+      "es": "Islandia · corona islandesa (ISK)",
+      "pl": "Islandia · korona islandzka (ISK)",
+      "uk": "Ісландія · ісландська крона (ISK)",
+      "zh-cn": "冰岛 · 冰岛克朗 (ISK)"
+    }
+  },
+  {
+    "value": "INR",
+    "label": {
+      "en": "India · Indian Rupee (INR)",
+      "de": "Indien · Indische Rupie (INR)",
+      "ru": "Индия · индийская рупия (INR)",
+      "pt": "Índia · Rupia indiana (INR)",
+      "nl": "India · Indiase roepie (INR)",
+      "fr": "Inde · roupie indienne (INR)",
+      "it": "India · rupia indiana (INR)",
+      "es": "India · rupia india (INR)",
+      "pl": "Indie · rupia indyjska (INR)",
+      "uk": "Індія · індійська рупія (INR)",
+      "zh-cn": "印度 · 印度卢比 (INR)"
+    }
+  },
+  {
+    "value": "IDR",
+    "label": {
+      "en": "Indonesia · Indonesian Rupiah (IDR)",
+      "de": "Indonesien · Indonesische Rupiah (IDR)",
+      "ru": "Индонезия · индонезийская рупия (IDR)",
+      "pt": "Indonésia · Rupia indonésia (IDR)",
+      "nl": "Indonesië · Indonesische roepia (IDR)",
+      "fr": "Indonésie · roupie indonésienne (IDR)",
+      "it": "Indonesia · rupia indonesiana (IDR)",
+      "es": "Indonesia · rupia indonesia (IDR)",
+      "pl": "Indonezja · rupia indonezyjska (IDR)",
+      "uk": "Індонезія · індонезійська рупія (IDR)",
+      "zh-cn": "印度尼西亚 · 印度尼西亚卢比 (IDR)"
+    }
+  },
+  {
+    "value": "ILS",
+    "label": {
+      "en": "Israel · Israeli New Shekel (ILS)",
+      "de": "Israel · Israelischer Neuer Schekel (ILS)",
+      "ru": "Израиль · новый израильский шекель (ILS)",
+      "pt": "Israel · Novo shekel israelense (ILS)",
+      "nl": "Israël · Israëlische nieuwe shekel (ILS)",
+      "fr": "Israël · nouveau shekel israélien (ILS)",
+      "it": "Israele · nuovo siclo israeliano (ILS)",
+      "es": "Israel · nuevo séquel israelí (ILS)",
+      "pl": "Izrael · nowy szekel izraelski (ILS)",
+      "uk": "Ізраїль · ізраїльський новий шекель (ILS)",
+      "zh-cn": "以色列 · 以色列新谢克尔 (ILS)"
+    }
+  },
+  {
+    "value": "JPY",
+    "label": {
+      "en": "Japan · Japanese Yen (JPY)",
+      "de": "Japan · Japanischer Yen (JPY)",
+      "ru": "Япония · японская иена (JPY)",
+      "pt": "Japão · Iene japonês (JPY)",
+      "nl": "Japan · Japanse yen (JPY)",
+      "fr": "Japon · yen japonais (JPY)",
+      "it": "Giappone · yen giapponese (JPY)",
+      "es": "Japón · yen japonés (JPY)",
+      "pl": "Japonia · jen japoński (JPY)",
+      "uk": "Японія · японська єна (JPY)",
+      "zh-cn": "日本 · 日元 (JPY)"
+    }
+  },
+  {
+    "value": "MYR",
+    "label": {
+      "en": "Malaysia · Malaysian Ringgit (MYR)",
+      "de": "Malaysia · Malaysischer Ringgit (MYR)",
+      "ru": "Малайзия · малайзийский ринггит (MYR)",
+      "pt": "Malásia · Ringgit malaio (MYR)",
+      "nl": "Maleisië · Maleisische ringgit (MYR)",
+      "fr": "Malaisie · ringgit malais (MYR)",
+      "it": "Malaysia · ringgit malese (MYR)",
+      "es": "Malasia · ringit malasio (MYR)",
+      "pl": "Malezja · ringgit malezyjski (MYR)",
+      "uk": "Малайзія · малайзійський рингіт (MYR)",
+      "zh-cn": "马来西亚 · 马来西亚林吉特 (MYR)"
+    }
+  },
+  {
+    "value": "MXN",
+    "label": {
+      "en": "Mexico · Mexican Peso (MXN)",
+      "de": "Mexiko · Mexikanischer Peso (MXN)",
+      "ru": "Мексика · мексиканский песо (MXN)",
+      "pt": "México · Peso mexicano (MXN)",
+      "nl": "Mexico · Mexicaanse peso (MXN)",
+      "fr": "Mexique · peso mexicain (MXN)",
+      "it": "Messico · peso messicano (MXN)",
+      "es": "México · peso mexicano (MXN)",
+      "pl": "Meksyk · peso meksykańskie (MXN)",
+      "uk": "Мексика · мексиканський песо (MXN)",
+      "zh-cn": "墨西哥 · 墨西哥比索 (MXN)"
+    }
+  },
+  {
+    "value": "NZD",
+    "label": {
+      "en": "New Zealand · New Zealand Dollar (NZD)",
+      "de": "Neuseeland · Neuseeland-Dollar (NZD)",
+      "ru": "Новая Зеландия · новозеландский доллар (NZD)",
+      "pt": "Nova Zelândia · Dólar neozelandês (NZD)",
+      "nl": "Nieuw-Zeeland · Nieuw-Zeelandse dollar (NZD)",
+      "fr": "Nouvelle-Zélande · dollar néo-zélandais (NZD)",
+      "it": "Nuova Zelanda · dollaro neozelandese (NZD)",
+      "es": "Nueva Zelanda · dólar neozelandés (NZD)",
+      "pl": "Nowa Zelandia · dolar nowozelandzki (NZD)",
+      "uk": "Нова Зеландія · новозеландський долар (NZD)",
+      "zh-cn": "新西兰 · 新西兰元 (NZD)"
+    }
+  },
+  {
+    "value": "NOK",
+    "label": {
+      "en": "Norway · Norwegian Krone (NOK)",
+      "de": "Norwegen · Norwegische Krone (NOK)",
+      "ru": "Норвегия · норвежская крона (NOK)",
+      "pt": "Noruega · Coroa norueguesa (NOK)",
+      "nl": "Noorwegen · Noorse kroon (NOK)",
+      "fr": "Norvège · couronne norvégienne (NOK)",
+      "it": "Norvegia · corona norvegese (NOK)",
+      "es": "Noruega · corona noruega (NOK)",
+      "pl": "Norwegia · korona norweska (NOK)",
+      "uk": "Норвегія · норвезька крона (NOK)",
+      "zh-cn": "挪威 · 挪威克朗 (NOK)"
+    }
+  },
+  {
+    "value": "PHP",
+    "label": {
+      "en": "Philippines · Philippine Peso (PHP)",
+      "de": "Philippinen · Philippinischer Peso (PHP)",
+      "ru": "Филиппины · филиппинский песо (PHP)",
+      "pt": "Filipinas · Peso filipino (PHP)",
+      "nl": "Filipijnen · Filipijnse peso (PHP)",
+      "fr": "Philippines · peso philippin (PHP)",
+      "it": "Filippine · peso filippino (PHP)",
+      "es": "Filipinas · peso filipino (PHP)",
+      "pl": "Filipiny · peso filipińskie (PHP)",
+      "uk": "Філіппіни · філіппінський песо (PHP)",
+      "zh-cn": "菲律宾 · 菲律宾比索 (PHP)"
+    }
+  },
+  {
+    "value": "PLN",
+    "label": {
+      "en": "Poland · Polish Zloty (PLN)",
+      "de": "Polen · Polnischer Złoty (PLN)",
+      "ru": "Польша · польский злотый (PLN)",
+      "pt": "Polônia · Zloty polonês (PLN)",
+      "nl": "Polen · Poolse zloty (PLN)",
+      "fr": "Pologne · zloty polonais (PLN)",
+      "it": "Polonia · zloty polacco (PLN)",
+      "es": "Polonia · esloti polaco (PLN)",
+      "pl": "Polska · złoty polski (PLN)",
+      "uk": "Польща · польський злотий (PLN)",
+      "zh-cn": "波兰 · 波兰兹罗提 (PLN)"
+    }
+  },
+  {
+    "value": "RON",
+    "label": {
+      "en": "Romania · Romanian Leu (RON)",
+      "de": "Rumänien · Rumänischer Leu (RON)",
+      "ru": "Румыния · румынский лей (RON)",
+      "pt": "Romênia · Leu romeno (RON)",
+      "nl": "Roemenië · Roemeense leu (RON)",
+      "fr": "Roumanie · leu roumain (RON)",
+      "it": "Romania · leu rumeno (RON)",
+      "es": "Rumanía · leu rumano (RON)",
+      "pl": "Rumunia · lej rumuński (RON)",
+      "uk": "Румунія · румунський лей (RON)",
+      "zh-cn": "罗马尼亚 · 罗马尼亚列伊 (RON)"
+    }
+  },
+  {
+    "value": "SGD",
+    "label": {
+      "en": "Singapore · Singapore Dollar (SGD)",
+      "de": "Singapur · Singapur-Dollar (SGD)",
+      "ru": "Сингапур · сингапурский доллар (SGD)",
+      "pt": "Singapura · Dólar singapuriano (SGD)",
+      "nl": "Singapore · Singaporese dollar (SGD)",
+      "fr": "Singapour · dollar de Singapour (SGD)",
+      "it": "Singapore · dollaro di Singapore (SGD)",
+      "es": "Singapur · dólar singapurense (SGD)",
+      "pl": "Singapur · dolar singapurski (SGD)",
+      "uk": "Сінгапур · сінгапурський долар (SGD)",
+      "zh-cn": "新加坡 · 新加坡元 (SGD)"
+    }
+  },
+  {
+    "value": "ZAR",
+    "label": {
+      "en": "South Africa · South African Rand (ZAR)",
+      "de": "Südafrika · Südafrikanischer Rand (ZAR)",
+      "ru": "Южно-Африканская Республика · южноафриканский рэнд (ZAR)",
+      "pt": "África do Sul · Rand sul-africano (ZAR)",
+      "nl": "Zuid-Afrika · Zuid-Afrikaanse rand (ZAR)",
+      "fr": "Afrique du Sud · rand sud-africain (ZAR)",
+      "it": "Sudafrica · rand sudafricano (ZAR)",
+      "es": "Sudáfrica · rand sudafricano (ZAR)",
+      "pl": "Republika Południowej Afryki · rand południowoafrykański (ZAR)",
+      "uk": "Південно-Африканська Республіка · південноафриканський ранд (ZAR)",
+      "zh-cn": "南非 · 南非兰特 (ZAR)"
+    }
+  },
+  {
+    "value": "KRW",
+    "label": {
+      "en": "South Korea · South Korean Won (KRW)",
+      "de": "Südkorea · Südkoreanischer Won (KRW)",
+      "ru": "Республика Корея · южнокорейская вона (KRW)",
+      "pt": "Coreia do Sul · Won sul-coreano (KRW)",
+      "nl": "Zuid-Korea · Zuid-Koreaanse won (KRW)",
+      "fr": "Corée du Sud · won sud-coréen (KRW)",
+      "it": "Corea del Sud · won sudcoreano (KRW)",
+      "es": "Corea del Sur · won surcoreano (KRW)",
+      "pl": "Korea Południowa · won południowokoreański (KRW)",
+      "uk": "Південна Корея · південнокорейський вон (KRW)",
+      "zh-cn": "韩国 · 韩元 (KRW)"
+    }
+  },
+  {
+    "value": "SEK",
+    "label": {
+      "en": "Sweden · Swedish Krona (SEK)",
+      "de": "Schweden · Schwedische Krone (SEK)",
+      "ru": "Швеция · шведская крона (SEK)",
+      "pt": "Suécia · Coroa sueca (SEK)",
+      "nl": "Zweden · Zweedse kroon (SEK)",
+      "fr": "Suède · couronne suédoise (SEK)",
+      "it": "Svezia · corona svedese (SEK)",
+      "es": "Suecia · corona sueca (SEK)",
+      "pl": "Szwecja · korona szwedzka (SEK)",
+      "uk": "Швеція · шведська крона (SEK)",
+      "zh-cn": "瑞典 · 瑞典克朗 (SEK)"
+    }
+  },
+  {
+    "value": "CHF",
+    "label": {
+      "en": "Switzerland · Swiss Franc (CHF)",
+      "de": "Schweiz · Schweizer Franken (CHF)",
+      "ru": "Швейцария · швейцарский франк (CHF)",
+      "pt": "Suíça · Franco suíço (CHF)",
+      "nl": "Zwitserland · Zwitserse frank (CHF)",
+      "fr": "Suisse · franc suisse (CHF)",
+      "it": "Svizzera · franco svizzero (CHF)",
+      "es": "Suiza · franco suizo (CHF)",
+      "pl": "Szwajcaria · frank szwajcarski (CHF)",
+      "uk": "Швейцарія · швейцарський франк (CHF)",
+      "zh-cn": "瑞士 · 瑞士法郎 (CHF)"
+    }
+  },
+  {
+    "value": "THB",
+    "label": {
+      "en": "Thailand · Thai Baht (THB)",
+      "de": "Thailand · Thailändischer Baht (THB)",
+      "ru": "Таиланд · таиландский бат (THB)",
+      "pt": "Tailândia · Baht tailandês (THB)",
+      "nl": "Thailand · Thaise baht (THB)",
+      "fr": "Thaïlande · baht thaïlandais (THB)",
+      "it": "Thailandia · baht thailandese (THB)",
+      "es": "Tailandia · bat tailandés (THB)",
+      "pl": "Tajlandia · baht tajski (THB)",
+      "uk": "Таїланд · таїландський бат (THB)",
+      "zh-cn": "泰国 · 泰铢 (THB)"
+    }
+  },
+  {
+    "value": "TRY",
+    "label": {
+      "en": "Türkiye · Turkish Lira (TRY)",
+      "de": "Türkei · Türkische Lira (TRY)",
+      "ru": "Турция · турецкая лира (TRY)",
+      "pt": "Turquia · Lira turca (TRY)",
+      "nl": "Turkije · Turkse lira (TRY)",
+      "fr": "Turquie · livre turque (TRY)",
+      "it": "Turchia · lira turca (TRY)",
+      "es": "Turquía · lira turca (TRY)",
+      "pl": "Turcja · lira turecka (TRY)",
+      "uk": "Туреччина · турецька ліра (TRY)",
+      "zh-cn": "土耳其 · 土耳其里拉 (TRY)"
+    }
+  },
+  {
+    "value": "GBP",
+    "label": {
+      "en": "United Kingdom · British Pound (GBP)",
+      "de": "Vereinigtes Königreich · Britisches Pfund (GBP)",
+      "ru": "Великобритания · британский фунт стерлингов (GBP)",
+      "pt": "Reino Unido · Libra esterlina (GBP)",
+      "nl": "Verenigd Koninkrijk · Britse pond (GBP)",
+      "fr": "Royaume-Uni · livre sterling (GBP)",
+      "it": "Regno Unito · sterlina britannica (GBP)",
+      "es": "Reino Unido · libra esterlina (GBP)",
+      "pl": "Wielka Brytania · funt szterling (GBP)",
+      "uk": "Велика Британія · англійський фунт (GBP)",
+      "zh-cn": "英国 · 英镑 (GBP)"
+    }
+  },
+  {
+    "value": "USD",
+    "label": {
+      "en": "United States · US Dollar (USD)",
+      "de": "Vereinigte Staaten · US-Dollar (USD)",
+      "ru": "Соединенные Штаты · доллар США (USD)",
+      "pt": "Estados Unidos · Dólar americano (USD)",
+      "nl": "Verenigde Staten · Amerikaanse dollar (USD)",
+      "fr": "États-Unis · dollar des États-Unis (USD)",
+      "it": "Stati Uniti · dollaro statunitense (USD)",
+      "es": "Estados Unidos · dólar estadounidense (USD)",
+      "pl": "Stany Zjednoczone · dolar amerykański (USD)",
+      "uk": "Сполучені Штати · долар США (USD)",
+      "zh-cn": "美国 · 美元 (USD)"
+    }
+  },
+  {
+    "value": "RUB",
+    "label": {
+      "en": "Russia · Russian Ruble (RUB) – Publication suspended",
+      "de": "Russland · Russischer Rubel (RUB) – Veröffentlichung ausgesetzt",
+      "ru": "Россия · российский рубль (RUB) – Публикация приостановлена",
+      "pt": "Rússia · Rublo russo (RUB) – Publicação suspensa",
+      "nl": "Rusland · Russische roebel (RUB) – Publicatie opgeschort",
+      "fr": "Russie · rouble russe (RUB) – Publication suspendue",
+      "it": "Russia · rublo russo (RUB) – Pubblicazione sospesa",
+      "es": "Rusia · rublo ruso (RUB) – Publicación suspendida",
+      "pl": "Rosja · rubel rosyjski (RUB) – Publikacja zawieszona",
+      "uk": "Росія · російський рубль (RUB) – Публікацію призупинено",
+      "zh-cn": "俄罗斯 · 俄罗斯卢布 (RUB) – 暂停公布"
+    }
+  }
+]

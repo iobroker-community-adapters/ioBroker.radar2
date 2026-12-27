@@ -187,6 +187,28 @@ describe('Radar2 native BLE scan lifecycle', () => {
         assert.equal(children.length, 2);
     });
 
+    it('suppresses local BLE when gateway ownership is unknown, retaining classic l2ping', async () => {
+        A.isLinuxApp=async(program)=>program==='l2ping'||program==='hcitool';
+        const bluetooth=new Bluetooth();
+        await bluetooth.init({btid:2,doHci:true,bleEnabled:false,gateway:''});
+        assert.equal(bluetooth.hasNoble,null);
+        assert.equal(children.length,0);
+        await bluetooth.startScan([]);
+        assert.equal(children.length,0);
+        spawned=gate();
+        const result=bluetooth.startScan(['02:00:00:00:00:01']);
+        const child=await spawned.promise;
+        assert.deepEqual(children.map(({program,args})=>[program,args]),[['l2ping',['-i','hci2','-c','1','02:00:00:00:00:01']]]);
+        child.finish(); await result; await bluetooth.stop();
+    });
+    it('uses the gateway without opening a native BLE controller or changing classic scan selection',async()=>{
+        A.isLinuxApp=async(program)=>program==='l2ping'||program==='hcitool';
+        const bluetooth=new Bluetooth(); let gateway='';
+        bluetooth.initGateway=(name)=>{gateway=name;};
+        await bluetooth.init({btid:2,doHci:true,gateway:'ble-gateway.2'});
+        assert.equal(gateway,'ble-gateway.2'); assert.equal(children.length,0); assert.equal(bluetooth.hasNoble,null);
+        await bluetooth.startScan([]);assert.equal(children.length,0);await bluetooth.stop();
+    });
     it('allows a native child to perform real SIGINT cleanup on POSIX', async function () {
         if (process.platform === 'win32') this.skip();
         this.timeout(5000);

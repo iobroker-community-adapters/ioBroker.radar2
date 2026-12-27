@@ -31,6 +31,7 @@
   },
   "dependencies": {
     "@iobroker/adapter-core": "^3.5.0",
+    "@iobroker/dm-utils": "3.3.0",
     "axios": "^1.23.0",
     "ping": "^0.4.4",
     "xml2js": "^0.6.2"
@@ -72,7 +73,8 @@
     "lint": "eslint src",
     "translate": "translate-adapter",
     "release": "release-script",
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "build:admin": "npm --prefix src-admin run build"
   },
   "bugs": {
     "url": "https://github.com/iobroker-community-adapters/ioBroker.radar2/issues"

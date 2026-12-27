@@ -31,7 +31,7 @@ function fixture(config) {
         log: { info: () => {}, warn: () => {} },
         getAdapterObjectsAsync: async () =>
             Object.fromEntries([...objects].map(([id, object]) => [`${namespace}.${id}`, structuredClone(object)])),
-        getForeignObjectAsync: async () => ({ type: 'instance', native: { devices: live } }),
+        getForeignObjectAsync: async () => ({ type: 'instance', native: Array.isArray(live) ? { devices: live } : live }),
         getObjectAsync: async (id) => structuredClone(objects.get(id)),
         getObjectListAsync: async ({ startkey, endkey }) => ({
             rows: [...objects.keys()]
@@ -119,6 +119,16 @@ describe('removed configured device cleanup', () => {
         await f.run();
         assert.deepEqual(f.deleted, []);
         assert.equal(f.objects.size, 3);
+    });
+    it('preserves configured typed services and checks the same combined IDs against live config', async () => {
+        const config = {devices: [], websites: [{name: 'Website-', url: 'https://example.com'}], currencies: [{name: 'Rates', codes: 'USD'}], printers: [{name:'Office',address:'printer.local'}]};
+        const f = fixture(config);
+        f.device('Website', 'URL');
+        f.device('ECB-Rates', 'ECB');
+        f.device('HP-Office', 'printer');
+        f.device('Removed');
+        await f.run();
+        assert.deepEqual(f.deleted, ['Removed._lastHere', 'Removed._here', 'Removed']);
     });
     it('removes nested owned printer objects in the correct order', async () => {
         const f = fixture([]);

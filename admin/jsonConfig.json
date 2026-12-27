@@ -1,0 +1,1512 @@
+{
+  "i18n": false,
+  "type": "tabs",
+  "items": {
+    "_devices": {
+      "type": "panel",
+      "label": {
+        "en": "Devices",
+        "de": "Geräte",
+        "ru": "Устройства",
+        "pt": "Dispositivos",
+        "nl": "Apparaten",
+        "fr": "Appareils",
+        "it": "Dispositivi",
+        "es": "Dispositivos",
+        "pl": "Urządzenia",
+        "uk": "Пристрої",
+        "zh-cn": "设备"
+      },
+      "items": {
+        "_legacyServiceHint": {
+          "type": "staticText",
+          "text": {
+            "en": "Existing website, currency or HP settings are still in Devices. Move them to the new service tables; the changes are applied only when you save.",
+            "de": "Bestehende Website-, Währungs- oder HP-Einträge stehen noch unter Geräte. Verschiebe sie in die neuen Dienstetabellen. Die Änderungen werden erst beim Speichern übernommen.",
+            "ru": "Существующие записи сайтов, валют или HP пока находятся в устройствах. Перенесите их в новые таблицы служб; изменения применяются после сохранения.",
+            "pt": "Os sites, moedas ou HP existentes ainda estão em Dispositivos. Mova-os para as novas tabelas de serviços; as alterações são aplicadas ao guardar.",
+            "nl": "Bestaande websites, valuta of HP staan nog onder Apparaten. Verplaats ze naar de nieuwe dienstentabellen; pas bij opslaan worden wijzigingen toegepast.",
+            "fr": "Les sites, devises ou HP existants sont encore dans Appareils. Déplacez-les vers les nouvelles tables de services ; les modifications seront appliquées à l’enregistrement.",
+            "it": "I siti, le valute o HP esistenti sono ancora in Dispositivi. Spostarli nelle nuove tabelle dei servizi; le modifiche si applicano al salvataggio.",
+            "es": "Los sitios, divisas o HP existentes siguen en Dispositivos. Muévalos a las nuevas tablas de servicios; los cambios se aplican al guardar.",
+            "pl": "Istniejące witryny, waluty i HP nadal są w Urządzeniach. Przenieś je do nowych tabel usług; zmiany są stosowane przy zapisie.",
+            "uk": "Наявні сайти, валюти чи HP ще є у Пристроях. Перенесіть їх у нові таблиці служб; зміни застосуються при збереженні.",
+            "zh-cn": "现有网站、货币或 HP 设置仍在设备中。将其移至新的服务表，保存后才应用更改。"
+          },
+          "xs": 12,
+          "hidden": "return !(Array.isArray(data.devices) && data.devices.some(row => { if (!row || typeof row.name !== \"string\") return false; const name = row.name.trim().replace(/[\\s.]/g, \"_\"); const ip = (Array.isArray(row.ip) ? row.ip : String(row.ip || \"\").split(\",\")).map(value => String(value).trim()); return !!(ip.length && (ip.length > 1 || ip[0]) && (name.startsWith(\"HP-\") || name.startsWith(\"ECB-\") || ip[0].startsWith(\"http\"))); }));"
+        },
+        "_migrateLegacy": {
+          "type": "sendTo",
+          "label": {
+            "en": "Move existing service settings",
+            "de": "Bestehende Dienste verschieben",
+            "ru": "Перенести настройки служб",
+            "pt": "Mover serviços existentes",
+            "nl": "Bestaande diensten verplaatsen",
+            "fr": "Déplacer les services existants",
+            "it": "Sposta servizi esistenti",
+            "es": "Mover servicios existentes",
+            "pl": "Przenieś istniejące usługi",
+            "uk": "Перенести наявні служби",
+            "zh-cn": "迁移现有服务设置"
+          },
+          "command": "migrateLegacyServices",
+          "jsonData": "{\"devices\":${JSON.stringify(data.devices)},\"websites\":${JSON.stringify(data.websites || [])},\"currencies\":${JSON.stringify(data.currencies || [])},\"printers\":${JSON.stringify(data.printers || [])}}",
+          "hidden": "return !(Array.isArray(data.devices) && data.devices.some(row => { if (!row || typeof row.name !== \"string\") return false; const name = row.name.trim().replace(/[\\s.]/g, \"_\"); const ip = (Array.isArray(row.ip) ? row.ip : String(row.ip || \"\").split(\",\")).map(value => String(value).trim()); return !!(ip.length && (ip.length > 1 || ip[0]) && (name.startsWith(\"HP-\") || name.startsWith(\"ECB-\") || ip[0].startsWith(\"http\"))); }));",
+          "useNative": true,
+          "timeout": 20000,
+          "showProcess": true,
+          "variant": "outlined",
+          "xs": 12,
+          "confirm": {
+            "type": "warning",
+            "text": {
+              "en": "Existing website, currency or HP settings are still in Devices. Move them to the new service tables; the changes are applied only when you save.",
+              "de": "Bestehende Website-, Währungs- oder HP-Einträge stehen noch unter Geräte. Verschiebe sie in die neuen Dienstetabellen. Die Änderungen werden erst beim Speichern übernommen.",
+              "ru": "Существующие записи сайтов, валют или HP пока находятся в устройствах. Перенесите их в новые таблицы служб; изменения применяются после сохранения.",
+              "pt": "Os sites, moedas ou HP existentes ainda estão em Dispositivos. Mova-os para as novas tabelas de serviços; as alterações são aplicadas ao guardar.",
+              "nl": "Bestaande websites, valuta of HP staan nog onder Apparaten. Verplaats ze naar de nieuwe dienstentabellen; pas bij opslaan worden wijzigingen toegepast.",
+              "fr": "Les sites, devises ou HP existants sont encore dans Appareils. Déplacez-les vers les nouvelles tables de services ; les modifications seront appliquées à l’enregistrement.",
+              "it": "I siti, le valute o HP esistenti sono ancora in Dispositivi. Spostarli nelle nuove tabelle dei servizi; le modifiche si applicano al salvataggio.",
+              "es": "Los sitios, divisas o HP existentes siguen en Dispositivos. Muévalos a las nuevas tablas de servicios; los cambios se aplican al guardar.",
+              "pl": "Istniejące witryny, waluty i HP nadal są w Urządzeniach. Przenieś je do nowych tabel usług; zmiany są stosowane przy zapisie.",
+              "uk": "Наявні сайти, валюти чи HP ще є у Пристроях. Перенесіть їх у нові таблиці служб; зміни застосуються при збереженні.",
+              "zh-cn": "现有网站、货币或 HP 设置仍在设备中。将其移至新的服务表，保存后才应用更改。"
+            }
+          },
+          "error": {
+            "invalid": {
+              "en": "Conversion not possible: check duplicate IDs, mixed MAC/Bluetooth service entries, invalid URLs or conflicting fields. No settings changed.",
+              "de": "Verschieben nicht möglich: Prüfe doppelte IDs, gemischte MAC-/Bluetooth-Diensteinträge, ungültige URLs oder widersprüchliche Felder. Keine Einstellungen geändert.",
+              "ru": "Перенос невозможен: проверьте дубликаты ID, смешанные записи MAC/Bluetooth, неверные URL или конфликт полей. Настройки не изменены.",
+              "pt": "Conversão impossível: verifique IDs duplicados, serviços mistos MAC/Bluetooth, URLs inválidas ou campos em conflito. Nenhuma alteração.",
+              "nl": "Conversie onmogelijk: controleer dubbele ID’s, gemengde MAC/Bluetooth-diensten, ongeldige URL’s of conflicterende velden. Niets gewijzigd.",
+              "fr": "Conversion impossible : vérifiez les ID en double, services mixtes MAC/Bluetooth, URL invalides ou champs en conflit. Aucun changement.",
+              "it": "Conversione impossibile: verificare ID duplicati, servizi misti MAC/Bluetooth, URL non validi o campi in conflitto. Nessuna modifica.",
+              "es": "Conversión imposible: compruebe ID duplicados, servicios mixtos MAC/Bluetooth, URLs inválidas o campos en conflicto. Sin cambios.",
+              "pl": "Konwersja niemożliwa: sprawdź duplikaty ID, mieszane usługi MAC/Bluetooth, błędne URL lub konflikty pól. Brak zmian.",
+              "uk": "Перенесення неможливе: перевірте дублікати ID, змішані служби MAC/Bluetooth, недійсні URL або конфліктні поля. Немає змін.",
+              "zh-cn": "无法迁移：检查重复 ID、混合 MAC/蓝牙服务、无效 URL 或冲突字段。未更改设置。"
+            }
+          }
+        },
+        "_deviceHelp": {
+          "type": "staticText",
+          "text": {
+            "en": "Enter host names or IP addresses, network MAC addresses or Bluetooth addresses. Separate multiple entries with commas. Existing special service entries remain supported.",
+            "de": "Hostnamen oder IP-Adressen, Netzwerk-MAC-Adressen oder Bluetooth-Adressen eingeben. Mehrere Einträge durch Kommas trennen. Bestehende Sonderdienst-Einträge werden weiterhin unterstützt.",
+            "ru": "Введите имена хостов или IP-адреса, сетевые MAC-адреса или Bluetooth-адреса. Разделяйте записи запятыми. Специальные сервисные записи поддерживаются.",
+            "pt": "Introduza nomes de host ou endereços IP, MAC de rede ou Bluetooth. Separe por vírgulas. As entradas de serviços especiais continuam disponíveis.",
+            "nl": "Voer hostnamen of IP-adressen, netwerk-MAC- of Bluetooth-adressen in. Scheid met komma’s. Speciale servicevermeldingen blijven ondersteund.",
+            "fr": "Saisissez des noms d’hôtes ou des adresses IP, MAC réseau ou Bluetooth. Séparez par des virgules. Les entrées de services spéciaux restent prises en charge.",
+            "it": "Inserire nomi host o indirizzi IP, MAC di rete o Bluetooth. Separare con virgole. Le voci dei servizi speciali restano supportate.",
+            "es": "Introduzca nombres de host o direcciones IP, MAC de red o Bluetooth. Separe con comas. Se mantienen los servicios especiales.",
+            "pl": "Wprowadź nazwy hostów lub adresy IP, MAC sieci albo Bluetooth. Oddziel przecinkami. Wpisy usług specjalnych są nadal obsługiwane.",
+            "uk": "Введіть імена хостів або IP-адреси, мережеві MAC-адреси чи Bluetooth-адреси. Розділяйте комами. Спеціальні службові записи підтримуються.",
+            "zh-cn": "输入主机名或 IP 地址、网络 MAC 地址或蓝牙地址。多个条目用逗号分隔。仍支持现有特殊服务条目。"
+          },
+          "xs": 12
+        },
+        "_discoveryDialog": {
+          "type": "custom",
+          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
+          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/Discovery",
+          "guiApi": 2,
+          "i18n": false,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "doNotSave": true
+        },
+        "_devicesEditor": {
+          "type": "custom",
+          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
+          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/DeviceEditor",
+          "guiApi": 2,
+          "i18n": false,
+          "xs": 12,
+          "doNotSave": true
+        },
+        "devices": {
+          "type": "table",
+          "xs": 12,
+          "compact": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "name",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": {
+                "en": "Name",
+                "de": "Name",
+                "ru": "Имя",
+                "pt": "Nome",
+                "nl": "Naam",
+                "fr": "Nom",
+                "it": "Nome",
+                "es": "Nombre",
+                "pl": "Nazwa",
+                "uk": "Назва",
+                "zh-cn": "名称"
+              },
+              "width": "22%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "ip",
+              "title": {
+                "en": "IP / hostname",
+                "de": "IP / Hostname",
+                "ru": "IP / имя хоста",
+                "pt": "IP / nome de host",
+                "nl": "IP / hostnaam",
+                "fr": "IP / nom d’hôte",
+                "it": "IP / nome host",
+                "es": "IP / nombre de host",
+                "pl": "IP / nazwa hosta",
+                "uk": "IP / ім’я хоста",
+                "zh-cn": "IP / 主机名"
+              },
+              "width": "28%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "macs",
+              "title": {
+                "en": "Network MAC",
+                "de": "Netzwerk-MAC",
+                "ru": "MAC сети",
+                "pt": "MAC de rede",
+                "nl": "Netwerk-MAC",
+                "fr": "MAC réseau",
+                "it": "MAC di rete",
+                "es": "MAC de red",
+                "pl": "MAC sieci",
+                "uk": "MAC мережі",
+                "zh-cn": "网络 MAC"
+              },
+              "width": "25%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "bluetooth",
+              "title": {
+                "en": "Bluetooth MAC",
+                "de": "Bluetooth-MAC",
+                "ru": "MAC Bluetooth",
+                "pt": "MAC Bluetooth",
+                "nl": "Bluetooth-MAC",
+                "fr": "MAC Bluetooth",
+                "it": "MAC Bluetooth",
+                "es": "MAC Bluetooth",
+                "pl": "MAC Bluetooth",
+                "uk": "MAC Bluetooth",
+                "zh-cn": "蓝牙 MAC"
+              },
+              "width": "25%",
+              "default": "",
+              "trim": false
+            }
+          ],
+          "hidden": true
+        },
+        "websites": {
+          "type": "table",
+          "xs": 12,
+          "compact": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "name",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": {
+                "en": "Name",
+                "de": "Name",
+                "ru": "Имя",
+                "pt": "Nome",
+                "nl": "Naam",
+                "fr": "Nom",
+                "it": "Nome",
+                "es": "Nombre",
+                "pl": "Nazwa",
+                "uk": "Назва",
+                "zh-cn": "名称"
+              },
+              "width": "25%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "url",
+              "title": {
+                "en": "HTTP(S) URL",
+                "de": "HTTP(S)-URL",
+                "ru": "HTTP(S) URL",
+                "pt": "URL HTTP(S)",
+                "nl": "HTTP(S)-URL",
+                "fr": "URL HTTP(S)",
+                "it": "URL HTTP(S)",
+                "es": "URL HTTP(S)",
+                "pl": "URL HTTP(S)",
+                "uk": "HTTP(S)-URL",
+                "zh-cn": "HTTP(S) URL"
+              },
+              "width": "50%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "enabled",
+              "title": {
+                "en": "Away delay (min)",
+                "de": "Ausfallzeit (min)",
+                "ru": "Задержка отказа (мин)",
+                "pt": "Atraso de falha (min)",
+                "nl": "Uitvalvertraging (min)",
+                "fr": "Délai d’arrêt (min)",
+                "it": "Ritardo guasto (min)",
+                "es": "Retraso de fallo (min)",
+                "pl": "Opóźnienie awarii (min)",
+                "uk": "Затримка відмови (хв)",
+                "zh-cn": "故障延迟（分钟）"
+              },
+              "width": "25%",
+              "default": -1,
+              "trim": false
+            }
+          ],
+          "hidden": true
+        },
+        "currencies": {
+          "type": "table",
+          "xs": 12,
+          "compact": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "name",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": {
+                "en": "Name",
+                "de": "Name",
+                "ru": "Имя",
+                "pt": "Nome",
+                "nl": "Naam",
+                "fr": "Nom",
+                "it": "Nome",
+                "es": "Nombre",
+                "pl": "Nazwa",
+                "uk": "Назва",
+                "zh-cn": "名称"
+              },
+              "width": "30%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "codes",
+              "title": {
+                "en": "Country / currency",
+                "de": "Land / Währung",
+                "ru": "Страна / валюта",
+                "pt": "País / moeda",
+                "nl": "Land / valuta",
+                "fr": "Pays / devise",
+                "it": "Paese / valuta",
+                "es": "País / divisa",
+                "pl": "Kraj / waluta",
+                "uk": "Країна / валюта",
+                "zh-cn": "国家 / 货币"
+              },
+              "width": "45%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "enabled",
+              "title": {
+                "en": "Enabled (-1) / off (0)",
+                "de": "Aktiv (-1) / aus (0)",
+                "ru": "Вкл. (-1) / выкл. (0)",
+                "pt": "Ativo (-1) / desligado (0)",
+                "nl": "Aan (-1) / uit (0)",
+                "fr": "Actif (-1) / arrêt (0)",
+                "it": "Attivo (-1) / spento (0)",
+                "es": "Activo (-1) / apagado (0)",
+                "pl": "Włączone (-1) / wył. (0)",
+                "uk": "Увімк. (-1) / вимк. (0)",
+                "zh-cn": "启用 (-1) / 禁用 (0)"
+              },
+              "width": "25%",
+              "default": -1,
+              "trim": false
+            }
+          ],
+          "hidden": true
+        },
+        "printers": {
+          "type": "table",
+          "xs": 12,
+          "compact": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "name",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": {
+                "en": "Name",
+                "de": "Name",
+                "ru": "Имя",
+                "pt": "Nome",
+                "nl": "Naam",
+                "fr": "Nom",
+                "it": "Nome",
+                "es": "Nombre",
+                "pl": "Nazwa",
+                "uk": "Назва",
+                "zh-cn": "名称"
+              },
+              "width": "30%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "address",
+              "title": {
+                "en": "Printer IP / hostname",
+                "de": "Drucker-IP / Hostname",
+                "ru": "IP / имя принтера",
+                "pt": "IP / nome da impressora",
+                "nl": "Printer-IP / hostnaam",
+                "fr": "IP / nom d’hôte imprimante",
+                "it": "IP / nome host stampante",
+                "es": "IP / nombre de impresora",
+                "pl": "IP / nazwa drukarki",
+                "uk": "IP / ім’я принтера",
+                "zh-cn": "打印机 IP / 主机名"
+              },
+              "width": "45%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "enabled",
+              "title": {
+                "en": "Enabled (-1) / off (0)",
+                "de": "Aktiv (-1) / aus (0)",
+                "ru": "Вкл. (-1) / выкл. (0)",
+                "pt": "Ativo (-1) / desligado (0)",
+                "nl": "Aan (-1) / uit (0)",
+                "fr": "Actif (-1) / arrêt (0)",
+                "it": "Attivo (-1) / spento (0)",
+                "es": "Activo (-1) / apagado (0)",
+                "pl": "Włączone (-1) / wył. (0)",
+                "uk": "Увімк. (-1) / вимк. (0)",
+                "zh-cn": "启用 (-1) / 禁用 (0)"
+              },
+              "width": "25%",
+              "default": -1,
+              "trim": false
+            }
+          ],
+          "hidden": true
+        }
+      }
+    },
+    "_network": {
+      "type": "panel",
+      "label": {
+        "en": "Network & Bluetooth",
+        "de": "Netzwerk & Bluetooth",
+        "ru": "Сеть и Bluetooth",
+        "pt": "Rede e Bluetooth",
+        "nl": "Netwerk & Bluetooth",
+        "fr": "Réseau et Bluetooth",
+        "it": "Rete e Bluetooth",
+        "es": "Red y Bluetooth",
+        "pl": "Sieć i Bluetooth",
+        "uk": "Мережа й Bluetooth",
+        "zh-cn": "网络与蓝牙"
+      },
+      "items": {
+        "_deviceRowsValidation": {
+          "type": "custom",
+          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
+          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/DeviceRowsValidation",
+          "guiApi": 2,
+          "i18n": false,
+          "xs": 12,
+          "doNotSave": true
+        },
+        "_networkHeader": {
+          "type": "header",
+          "text": {
+            "en": "Network",
+            "de": "Netzwerk",
+            "ru": "Сеть",
+            "pt": "Rede",
+            "nl": "Netwerk",
+            "fr": "Réseau",
+            "it": "Rete",
+            "es": "Red",
+            "pl": "Sieć",
+            "uk": "Мережа",
+            "zh-cn": "网络"
+          },
+          "size": 4,
+          "xs": 12
+        },
+        "arp_scan_cmd": {
+          "type": "text",
+          "label": {
+            "en": "ARP scan arguments",
+            "de": "ARP-Scan-Argumente",
+            "ru": "Аргументы ARP-сканирования",
+            "pt": "Argumentos ARP",
+            "nl": "ARP-scanargumenten",
+            "fr": "Arguments ARP",
+            "it": "Argomenti ARP",
+            "es": "Argumentos ARP",
+            "pl": "Argumenty ARP",
+            "uk": "Аргументи ARP",
+            "zh-cn": "ARP 扫描参数"
+          },
+          "help": {
+            "en": "Arp-Scan command line, need to be changed if default interface is not first",
+            "de": "arp-scan Kommandozeile, muss aber geändert werden falls das 1. Netwerkinterface nicht default ist.",
+            "ru": "ARP сканирование командной строки, должны быть изменены, если интерфейс по умолчанию не первый",
+            "pt": "Arp-Scan de linha de comando, precisa ser alterado se o padrão de interface não é, em primeiro",
+            "nl": "Arp-Scan command line, moeten worden gewijzigd als de standaard interface is het niet de eerste",
+            "fr": "Arp-Scan en ligne de commande, besoin d'être changé si par défaut de l'interface n'est pas la première",
+            "it": "Arp-Scan riga di comando, deve essere cambiato se di default l'interfaccia non è il primo",
+            "es": "Arp-Scan de la línea de comandos, necesita ser cambiado si predeterminado de la interfaz no es la primera",
+            "pl": "ARP skanowanie z wiersza polecenia, muszą być zmienione, jeśli domyślny interfejs nie pierwszy",
+            "zh-cn": "Arp扫描命令行，需要改变，如果默认接口不是第一个",
+            "uk": "Аргументи командного рядка ARP-сканування; змініть їх, якщо потрібний інший мережевий інтерфейс."
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "trim": false
+        },
+        "knownIPs": {
+          "type": "text",
+          "label": {
+            "en": "Known IP addresses",
+            "de": "Bekannte IP-Adressen",
+            "ru": "Известные IP-адреса",
+            "pt": "Endereços IP conhecidos",
+            "nl": "Bekende IP-adressen",
+            "fr": "Adresses IP connues",
+            "it": "Indirizzi IP noti",
+            "es": "Direcciones IP conocidas",
+            "pl": "Znane adresy IP",
+            "uk": "Відомі IP-адреси",
+            "zh-cn": "已知 IP 地址"
+          },
+          "help": {
+            "en": "Separate entries with commas.",
+            "de": "Einträge durch Kommas trennen.",
+            "ru": "Разделяйте записи запятыми.",
+            "pt": "Separe as entradas por vírgulas.",
+            "nl": "Scheid invoer met komma’s.",
+            "fr": "Séparez les entrées par des virgules.",
+            "it": "Separare le voci con virgole.",
+            "es": "Separe las entradas con comas.",
+            "pl": "Oddziel wpisy przecinkami.",
+            "uk": "Розділяйте записи комами.",
+            "zh-cn": "用逗号分隔条目。"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "trim": false
+        },
+        "suIP": {
+          "type": "checkbox",
+          "label": {
+            "en": "Save unknown IP devices",
+            "de": "Unbekannte IP-Geräte speichern",
+            "ru": "Сохранять неизвестные IP-устройства",
+            "pt": "Guardar dispositivos IP desconhecidos",
+            "nl": "Onbekende IP-apparaten opslaan",
+            "fr": "Enregistrer les appareils IP inconnus",
+            "it": "Salva dispositivi IP sconosciuti",
+            "es": "Guardar dispositivos IP desconocidos",
+            "pl": "Zapisuj nieznane urządzenia IP",
+            "uk": "Зберігати невідомі IP-пристрої",
+            "zh-cn": "保存未知 IP 设备"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4
+        },
+        "_btHeader": {
+          "type": "header",
+          "text": {
+            "en": "Bluetooth",
+            "de": "Bluetooth",
+            "ru": "Bluetooth",
+            "pt": "Bluetooth",
+            "nl": "Bluetooth",
+            "fr": "Bluetooth",
+            "it": "Bluetooth",
+            "es": "Bluetooth",
+            "pl": "Bluetooth",
+            "uk": "Bluetooth",
+            "zh-cn": "蓝牙"
+          },
+          "size": 4,
+          "xs": 12
+        },
+        "bluetoothMethod": {
+          "type": "text",
+          "hidden": true
+        },
+        "_controllerChoice": {
+          "type": "custom",
+          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
+          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/ControllerChoice",
+          "guiApi": 2,
+          "i18n": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8
+        },
+        "autoGatewayInstance": {
+          "type": "text",
+          "hidden": true
+        },
+        "btadapterid": {
+          "type": "text",
+          "hidden": true
+        },
+        "hcionly": {
+          "type": "checkbox",
+          "label": {
+            "en": "use hcitool lescan instead of 'Noble'",
+            "de": "hcitool lescan anstelle von 'Noble' verwenden",
+            "ru": "использовать Hcitool lescan вместо \"благородных\"",
+            "pt": "use Hcitool lescan em vez de 'Nobre'",
+            "nl": "gebruik Hcitool lescan in plaats van 'Nobele'",
+            "fr": "utilisation Hcitool lescan au lieu de \"Noble\"",
+            "it": "utilizzare Hcitool lescan invece di 'Nobile'",
+            "es": "uso Hcitool lescan en lugar de 'Noble'",
+            "pl": "używać Hcitool lescan zamiast \"szlachetnych\"",
+            "zh-cn": "使用Hcitool lescan而不是'贵族'",
+            "uk": "Використовувати hcitool lescan замість Noble"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "expertMode": true,
+          "hidden": "data.bluetoothMethod === 'auto'"
+        },
+        "blegateway": {
+          "type": "text",
+          "hidden": true
+        },
+        "suBT": {
+          "type": "checkbox",
+          "label": {
+            "en": "Save unknown Bluetooth devices",
+            "de": "Unbekannte Bluetooth-Geräte speichern",
+            "ru": "Сохранять неизвестные Bluetooth-устройства",
+            "pt": "Guardar dispositivos Bluetooth desconhecidos",
+            "nl": "Onbekende Bluetooth-apparaten opslaan",
+            "fr": "Enregistrer les appareils Bluetooth inconnus",
+            "it": "Salva dispositivi Bluetooth sconosciuti",
+            "es": "Guardar dispositivos Bluetooth desconocidos",
+            "pl": "Zapisuj nieznane urządzenia Bluetooth",
+            "uk": "Зберігати невідомі Bluetooth-пристрої",
+            "zh-cn": "保存未知蓝牙设备"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4
+        },
+        "knownBTs": {
+          "type": "text",
+          "label": {
+            "en": "Exclude Bluetooth addresses from unknown-device saving",
+            "de": "Bluetooth-Adressen vom Speichern unbekannter Geräte ausschließen",
+            "ru": "Исключить Bluetooth-адреса из сохранения неизвестных устройств",
+            "pt": "Excluir endereços Bluetooth ao guardar dispositivos desconhecidos",
+            "nl": "Bluetooth-adressen uitsluiten bij opslaan onbekende apparaten",
+            "fr": "Exclure les adresses Bluetooth de l’enregistrement des inconnus",
+            "it": "Escludi indirizzi Bluetooth dal salvataggio dei dispositivi sconosciuti",
+            "es": "Excluir direcciones Bluetooth al guardar dispositivos desconocidos",
+            "pl": "Wyklucz adresy Bluetooth z zapisywania nieznanych urządzeń",
+            "uk": "Виключити Bluetooth-адреси із збереження невідомих пристроїв",
+            "zh-cn": "保存未知设备时排除蓝牙地址"
+          },
+          "help": {
+            "en": "Separate with commas. Configured device monitoring is unaffected.",
+            "de": "Durch Kommas trennen. Die Überwachung konfigurierter Geräte bleibt unverändert.",
+            "ru": "Разделяйте запятыми. Мониторинг настроенных устройств не изменится.",
+            "pt": "Separe por vírgulas. A monitorização dos dispositivos configurados não muda.",
+            "nl": "Scheid met komma’s. Bewaking van ingestelde apparaten blijft ongewijzigd.",
+            "fr": "Séparez par des virgules. La surveillance des appareils configurés reste inchangée.",
+            "it": "Separare con virgole. Il monitoraggio dei dispositivi configurati non cambia.",
+            "es": "Separa por comas. La supervisión de dispositivos configurados no cambia.",
+            "pl": "Oddziel przecinkami. Monitorowanie skonfigurowanych urządzeń pozostaje bez zmian.",
+            "uk": "Розділяйте комами. Моніторинг налаштованих пристроїв не змінюється.",
+            "zh-cn": "以逗号分隔。已配置设备的监测不受影响。"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "trim": false,
+          "hidden": "!data.suBT"
+        }
+      }
+    },
+    "_intervals": {
+      "type": "panel",
+      "label": {
+        "en": "Scan intervals",
+        "de": "Abfrageintervalle",
+        "ru": "Интервалы сканирования",
+        "pt": "Intervalos de pesquisa",
+        "nl": "Scanintervallen",
+        "fr": "Intervalles de scan",
+        "it": "Intervalli scansione",
+        "es": "Intervalos de escaneo",
+        "pl": "Interwały skanowania",
+        "uk": "Інтервали сканування",
+        "zh-cn": "扫描间隔"
+      },
+      "items": {
+        "_deviceRowsValidation": {
+          "type": "custom",
+          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
+          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/DeviceRowsValidation",
+          "guiApi": 2,
+          "i18n": false,
+          "xs": 12,
+          "doNotSave": true
+        },
+        "scandelay": {
+          "type": "text",
+          "label": {
+            "en": "Scan interval (s)",
+            "de": "Scanintervall (s)",
+            "ru": "Интервал сканирования (с)",
+            "pt": "Intervalo de varrimento (s)",
+            "nl": "Scaninterval (s)",
+            "fr": "Intervalle de scan (s)",
+            "it": "Intervallo scansione (s)",
+            "es": "Intervalo de escaneo (s)",
+            "pl": "Interwał skanowania (s)",
+            "uk": "Інтервал сканування (с)",
+            "zh-cn": "扫描间隔（秒）"
+          },
+          "help": {
+            "en": "Seconds between scans (minimum 15).",
+            "de": "Sekunden zwischen Scans (mindestens 15).",
+            "ru": "Задержка в секундах между сканированиями (>=15): ",
+            "pt": "Atraso, em segundos, entre as varreduras (>=15): ",
+            "nl": "Vertraging in seconden tussen de scans (>=15): ",
+            "fr": "Délai en secondes entre les analyses (>=15): ",
+            "it": "Il ritardo in secondi tra le scansioni (>=15): ",
+            "es": "De retardo, en segundos, entre las exploraciones (>=15): ",
+            "pl": "Opóźnienie w sekundach pomiędzy skanami (>=15): ",
+            "zh-cn": "延迟秒之间的扫描(>=15): ",
+            "uk": "Інтервал сканування у секундах (не менше 15)."
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "trim": false
+        },
+        "delayaway": {
+          "type": "text",
+          "label": {
+            "en": "Away delay (min)",
+            "de": "Abwesenheitsverzögerung (min)",
+            "ru": "Задержка отсутствия (мин)",
+            "pt": "Atraso de ausência (min)",
+            "nl": "Afwezigheidsvertraging (min)",
+            "fr": "Délai d’absence (min)",
+            "it": "Ritardo assenza (min)",
+            "es": "Retraso de ausencia (min)",
+            "pl": "Opóźnienie nieobecności (min)",
+            "uk": "Затримка відсутності (хв)",
+            "zh-cn": "离开延迟（分钟）"
+          },
+          "help": {
+            "en": "Minutes without detection before marking a device away (minimum 1).",
+            "de": "Minuten ohne Erkennung, bis ein Gerät als abwesend gilt (mindestens 1).",
+            "ru": "Сколько времени (в минутах) должно быть устройство не обнаружено, прежде чем он будет помечен как далеко' (>=1): ",
+            "pt": "Quanto tempo (em minutos) deve ser um dispositivo não for detectado antes de ser marcada como (>=1): ",
+            "nl": "Hoe lang (in minuten) moet een apparaat niet wordt gedetecteerd voordat het gemarkeerd als 'verwijderd' (>=1): ",
+            "fr": "Combien de temps (en minutes) doit être un périphérique non détecté avant qu'il est marqué comme' (>=1): ",
+            "it": "Quanto tempo (in minuti) dovrebbe essere un dispositivo non viene rilevato prima è segnato come assente' (>=1): ",
+            "es": "Cuánto tiempo (en minutos) debe ser un dispositivo no se detecta antes de que sea marcado como en la distancia' (>=1): ",
+            "pl": "Ile czasu (w minutach) powinno być urządzenie nie zostanie wykryte, zanim zostanie on oznaczony jako daleko' (>=1): ",
+            "zh-cn": "如何长(在分钟)应该是设备没有检测到它面前的标记，作为走'(>=1): ",
+            "uk": "Час відсутності пристрою у хвилинах (не менше 1)."
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "trim": false
+        },
+        "_printerHeader": {
+          "type": "header",
+          "size": 4,
+          "text": {
+            "en": "HP ink monitoring (legacy)",
+            "de": "HP-Tintenstände (Legacy)",
+            "ru": "Чернила HP (устаревшее)",
+            "pt": "Níveis de tinta HP (legado)",
+            "nl": "HP-inktniveaus (legacy)",
+            "fr": "Niveaux d’encre HP (ancien)",
+            "it": "Livelli inchiostro HP (legacy)",
+            "es": "Niveles de tinta HP (heredado)",
+            "pl": "Tusz HP (starsza funkcja)",
+            "uk": "Рівні чорнил HP (застаріле)",
+            "zh-cn": "HP 墨水监控（旧版）"
+          },
+          "xs": 12
+        },
+        "printerdelay": {
+          "type": "text",
+          "label": {
+            "en": "Printer ink check",
+            "de": "Druckertinten-Abfrage",
+            "ru": "Проверка чернил",
+            "pt": "Verificação de tinta",
+            "nl": "Inktcontrole",
+            "fr": "Contrôle d’encre",
+            "it": "Controllo inchiostro",
+            "es": "Comprobación de tinta",
+            "pl": "Kontrola tuszu",
+            "uk": "Перевірка чорнила",
+            "zh-cn": "打印机墨水检查"
+          },
+          "help": {
+            "en": "Minutes; minimum 100",
+            "de": "Minuten; mindestens 100",
+            "ru": "Минуты; минимум 100",
+            "pt": "Minutos; mínimo 100",
+            "nl": "Minuten; minimaal 100",
+            "fr": "Minutes ; minimum 100",
+            "it": "Minuti; minimo 100",
+            "es": "Minutos; mínimo 100",
+            "pl": "Minuty; minimum 100",
+            "uk": "Хвилини; мінімум 100",
+            "zh-cn": "分钟；最少 100"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "trim": false
+        },
+        "_externalHeader": {
+          "type": "header",
+          "size": 4,
+          "text": {
+            "en": "External IP and weather warnings",
+            "de": "Externe IP und Unwetterwarnungen",
+            "ru": "Внешний IP и погода",
+            "pt": "IP externo e avisos meteorológicos",
+            "nl": "Extern IP en weerwaarschuwingen",
+            "fr": "IP externe et météo",
+            "it": "IP esterno e avvisi meteo",
+            "es": "IP externa y avisos meteorológicos",
+            "pl": "Zewnętrzne IP i pogoda",
+            "uk": "Зовнішній IP і погода",
+            "zh-cn": "外部 IP 和天气警报"
+          },
+          "xs": 12
+        },
+        "external": {
+          "type": "text",
+          "label": {
+            "en": "External IP / ECB interval",
+            "de": "Externe IP / EZB-Intervall",
+            "ru": "Интервал внешнего IP / ЕЦБ",
+            "pt": "Intervalo IP externo / BCE",
+            "nl": "Extern IP / ECB-interval",
+            "fr": "Intervalle IP externe / BCE",
+            "it": "Intervallo IP esterno / BCE",
+            "es": "Intervalo IP externa / BCE",
+            "pl": "Interwał zewnętrznego IP / EBC",
+            "uk": "Інтервал зовнішнього IP / ЄЦБ",
+            "zh-cn": "外部 IP / ECB 间隔"
+          },
+          "help": {
+            "en": "minutes; 0 = off",
+            "de": "Minuten; 0 = aus",
+            "ru": "минуты; 0 = выкл.",
+            "pt": "minutos; 0 = desligado",
+            "nl": "minuten; 0 = uit",
+            "fr": "minutes ; 0 = désactivé",
+            "it": "minuti; 0 = disattivato",
+            "es": "minutos; 0 = desactivado",
+            "pl": "minuty; 0 = wył.",
+            "uk": "хвилини; 0 = вимк.",
+            "zh-cn": "分钟；0 = 关闭"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "trim": false
+        },
+        "delayuwz": {
+          "type": "text",
+          "label": {
+            "en": "Weather warning check",
+            "de": "Unwetterwarnungs-Abfrage",
+            "ru": "Проверка предупреждений",
+            "pt": "Verificação de avisos meteorológicos",
+            "nl": "Weerwaarschuwingen",
+            "fr": "Alertes météo",
+            "it": "Avvisi meteo",
+            "es": "Avisos meteorológicos",
+            "pl": "Ostrzeżenia pogodowe",
+            "uk": "Метеопопередження",
+            "zh-cn": "天气警报检查"
+          },
+          "help": {
+            "en": "minutes; 0 = off",
+            "de": "Minuten; 0 = aus",
+            "ru": "минуты; 0 = выкл.",
+            "pt": "minutos; 0 = desligado",
+            "nl": "minuten; 0 = uit",
+            "fr": "minutes ; 0 = désactivé",
+            "it": "minuti; 0 = disattivato",
+            "es": "minutos; 0 = desactivado",
+            "pl": "minuty; 0 = wył.",
+            "uk": "хвилини; 0 = вимк.",
+            "zh-cn": "分钟；0 = 关闭"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "trim": false
+        },
+        "numuwz": {
+          "type": "text",
+          "label": {
+            "en": "Maximum weather warning entries",
+            "de": "Maximale Unwetterwarnungen",
+            "ru": "Сколько отдельных сообщений 0=все сообщения: ",
+            "pt": "Quantas separado mensagens 0=todas as mensagens: ",
+            "nl": "Hoeveel afzonderlijke berichten 0=alle berichten samen: ",
+            "fr": "Combien de séparer les messages 0=tous les messages: ",
+            "it": "Quante separata messaggi 0=tutti i messaggi insieme: ",
+            "es": "Cuántos separada de mensajes 0=todos los mensajes juntos: ",
+            "pl": "Ile poszczególnych wiadomości 0=wszystkie wiadomości: ",
+            "zh-cn": "有多少单独的消息0=的所有消息一起： ",
+            "uk": "Кількість окремих повідомлень (0 = усі разом)"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "trim": false,
+          "help": {
+            "en": "0 = all warnings in one entry",
+            "de": "0 = alle Warnungen in einem Eintrag",
+            "ru": "0 = все предупреждения в одной записи",
+            "pt": "0 = todos os avisos numa entrada",
+            "nl": "0 = alle waarschuwingen in één invoer",
+            "fr": "0 = tous les avertissements dans une entrée",
+            "it": "0 = tutti gli avvisi in una voce",
+            "es": "0 = todos los avisos en una entrada",
+            "pl": "0 = wszystkie ostrzeżenia w jednym wpisie",
+            "uk": "0 = усі попередження в одному записі",
+            "zh-cn": "0 = 所有警报合并为一条"
+          }
+        },
+        "longuwz": {
+          "type": "text",
+          "label": {
+            "en": "Long weather warning text",
+            "de": "Ausführliche Unwetterwarnungen",
+            "ru": "Использовать длинное смс с описанием для предупреждения: ",
+            "pt": "Uso a longo mensagem de texto com a descrição avisos: ",
+            "nl": "Gebruik lange tekst met beschrijving voor waarschuwingen: ",
+            "fr": "L'utilisation à long texte du message avec la description de mises en garde: ",
+            "it": "Uso a lungo messaggio di testo con la descrizione avvertenze: ",
+            "es": "El uso a largo mensaje de texto con la descripción de advertencias: ",
+            "pl": "Korzystać z długą sms z opisem dla ostrzeżenia: ",
+            "zh-cn": "使用长的信息的文本描述警告： ",
+            "uk": "Довгі тексти метеопопереджень з описом"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "trim": false
+        }
+      }
+    },
+    "_diagnose": {
+      "type": "panel",
+      "label": {
+        "en": "Diagnostics & permissions",
+        "de": "Diagnose & Berechtigungen",
+        "ru": "Диагностика и разрешения",
+        "pt": "Diagnóstico e permissões",
+        "nl": "Diagnose & rechten",
+        "fr": "Diagnostic et permissions",
+        "it": "Diagnostica e permessi",
+        "es": "Diagnóstico y permisos",
+        "pl": "Diagnostyka i uprawnienia",
+        "uk": "Діагностика й дозволи",
+        "zh-cn": "诊断与权限"
+      },
+      "items": {
+        "_deviceRowsValidation": {
+          "type": "custom",
+          "url": "discovery/8baaeb8a08720fd2e550/customComponents.js",
+          "name": "Radar2Discovery_8baaeb8a08720fd2e550/Components/DeviceRowsValidation",
+          "guiApi": 2,
+          "i18n": false,
+          "xs": 12,
+          "doNotSave": true
+        },
+        "debug": {
+          "type": "checkbox",
+          "label": {
+            "en": "Debug mode",
+            "de": "Debug-Modus",
+            "ru": "Включается режим отладки!",
+            "pt": "Parâmetros no modo de depuração!",
+            "nl": "Schakelaars op de debug mode!",
+            "fr": "Commute sur le mode de débogage!",
+            "it": "Passa in modalità di debug!",
+            "es": "Interruptores en modo de depuración!",
+            "pl": "Zostanie włączony tryb debugowania!",
+            "zh-cn": "开关在调试模式！",
+            "uk": "Увімкнути режим налагодження"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4
+        },
+        "_permissionHeader": {
+          "type": "header",
+          "text": {
+            "en": "System permissions",
+            "de": "Systemberechtigungen",
+            "ru": "Системные разрешения",
+            "pt": "Permissões do sistema",
+            "nl": "Systeemmachtigingen",
+            "fr": "Autorisations système",
+            "it": "Autorizzazioni di sistema",
+            "es": "Permisos del sistema",
+            "pl": "Uprawnienia systemowe",
+            "uk": "Системні дозволи",
+            "zh-cn": "系统权限"
+          },
+          "size": 4,
+          "xs": 12
+        },
+        "_permissionsHelp": {
+          "type": "staticText",
+          "text": {
+            "en": "Start the instance before checking permissions. Repair requires administrator access and is available only for a detected permission error.",
+            "de": "Zum Prüfen der Berechtigungen die Instanz starten. Eine Reparatur erfordert Administratorrechte und ist nur bei einem erkannten Berechtigungsfehler möglich.",
+            "ru": "Запустите экземпляр перед проверкой. Исправление требует прав администратора и обнаруженной ошибки.",
+            "pt": "Inicie a instância antes de verificar. A reparação exige acesso de administrador e um erro detetado.",
+            "nl": "Start de instantie vóór controle. Herstel vereist beheerderstoegang en een gedetecteerde fout.",
+            "fr": "Démarrez l’instance avant la vérification. La réparation nécessite les droits administrateur et une erreur détectée.",
+            "it": "Avviare l’istanza prima del controllo. La riparazione richiede i diritti di amministratore e un errore rilevato.",
+            "es": "Inicie la instancia antes de comprobar. La reparación requiere acceso de administrador y un error detectado.",
+            "pl": "Uruchom instancję przed sprawdzeniem. Naprawa wymaga uprawnień administratora i wykrytego błędu.",
+            "uk": "Запустіть екземпляр перед перевіркою. Виправлення потребує прав адміністратора й виявленої помилки.",
+            "zh-cn": "检查权限前先启动实例。修复需要管理员权限且必须检测到权限错误。"
+          },
+          "xs": 12
+        },
+        "_btHeader": {
+          "type": "header",
+          "text": {
+            "en": "Bluetooth permission",
+            "de": "Bluetooth-Berechtigung",
+            "ru": "Разрешение Bluetooth",
+            "pt": "Permissão Bluetooth",
+            "nl": "Bluetooth-machtiging",
+            "fr": "Autorisation Bluetooth",
+            "it": "Autorizzazione Bluetooth",
+            "es": "Permiso de Bluetooth",
+            "pl": "Uprawnienia Bluetooth",
+            "uk": "Дозвіл Bluetooth",
+            "zh-cn": "蓝牙权限"
+          },
+          "size": 4,
+          "xs": 12
+        },
+        "_btCheck": {
+          "type": "sendTo",
+          "label": {
+            "en": "Check permission",
+            "de": "Berechtigung prüfen",
+            "ru": "Проверить разрешение",
+            "pt": "Verificar permissão",
+            "nl": "Rechten controleren",
+            "fr": "Vérifier la permission",
+            "it": "Verifica permesso",
+            "es": "Comprobar permiso",
+            "pl": "Sprawdź uprawnienie",
+            "uk": "Перевірити дозвіл",
+            "zh-cn": "检查权限"
+          },
+          "command": "getBluetoothPermissionStatus",
+          "data": {},
+          "result": {
+            "missing": {
+              "en": "Classic Bluetooth permission is missing.",
+              "de": "Berechtigung für klassisches Bluetooth fehlt.",
+              "ru": "Нет разрешения для классического Bluetooth.",
+              "pt": "Falta a permissão para Bluetooth clássico.",
+              "nl": "Machtiging voor klassieke Bluetooth ontbreekt.",
+              "fr": "Autorisation Bluetooth classique manquante.",
+              "it": "Manca l’autorizzazione Bluetooth classico.",
+              "es": "Falta el permiso para Bluetooth clásico.",
+              "pl": "Brak uprawnień do klasycznego Bluetooth.",
+              "uk": "Немає дозволу для класичного Bluetooth.",
+              "zh-cn": "缺少经典蓝牙权限。"
+            },
+            "ok": {
+              "en": "No classic Bluetooth permission error detected.",
+              "de": "Kein Berechtigungsfehler für klassisches Bluetooth erkannt.",
+              "ru": "Ошибок разрешения Bluetooth не обнаружено.",
+              "pt": "Nenhum erro de permissão Bluetooth detetado.",
+              "nl": "Geen Bluetooth-machtigingsfout gevonden.",
+              "fr": "Aucune erreur d’autorisation Bluetooth détectée.",
+              "it": "Nessun errore di autorizzazione Bluetooth rilevato.",
+              "es": "No se detectó ningún error de permiso Bluetooth.",
+              "pl": "Nie wykryto błędu uprawnień Bluetooth.",
+              "uk": "Помилок дозволу Bluetooth не виявлено.",
+              "zh-cn": "未检测到蓝牙权限错误。"
+            }
+          },
+          "timeout": 20000,
+          "showProcess": true,
+          "variant": "outlined",
+          "xs": 12,
+          "sm": 6
+        },
+        "_btRepair": {
+          "type": "sendTo",
+          "label": {
+            "en": "Repair Bluetooth permission",
+            "de": "Bluetooth-Berechtigung herstellen",
+            "ru": "Исправить разрешение Bluetooth",
+            "pt": "Corrigir permissão Bluetooth",
+            "nl": "Bluetooth-machtiging herstellen",
+            "fr": "Réparer l’autorisation Bluetooth",
+            "it": "Ripristina autorizzazione Bluetooth",
+            "es": "Reparar permiso de Bluetooth",
+            "pl": "Napraw uprawnienia Bluetooth",
+            "uk": "Відновити дозвіл Bluetooth",
+            "zh-cn": "修复蓝牙权限"
+          },
+          "command": "repairL2pingPermission",
+          "jsonData": "\"confirm\"",
+          "confirm": {
+            "type": "warning",
+            "text": {
+              "en": "Allow the system l2ping executable to open raw sockets on this instance host? This changes a Linux file capability.",
+              "de": "Dem Systemprogramm l2ping auf dem Host dieser Instanz Raw-Sockets erlauben? Dadurch wird eine Linux-Dateiberechtigung geändert.",
+              "ru": "Разрешить системной программе l2ping открывать raw-сокеты на этом хосте?",
+              "pt": "Permitir sockets raw ao l2ping neste host?",
+              "nl": "Raw sockets toestaan aan l2ping op deze host?",
+              "fr": "Autoriser l2ping à ouvrir des sockets bruts sur cet hôte ?",
+              "it": "Consentire a l2ping di aprire socket raw su questo host?",
+              "es": "¿Permitir sockets sin procesar a l2ping en este host?",
+              "pl": "Zezwolić l2ping na otwieranie surowych gniazd na tym hoście?",
+              "uk": "Дозволити l2ping відкривати raw-сокети на цьому хості?",
+              "zh-cn": "允许此主机上的 l2ping 打开原始套接字？"
+            }
+          },
+          "result": {
+            "ok": {
+              "en": "Permission applied. Wait for the next scan to verify detection.",
+              "de": "Berechtigung gesetzt. Der nächste Scan prüft die Erkennung.",
+              "ru": "Разрешение установлено. Дождитесь следующего сканирования.",
+              "pt": "Permissão aplicada. Aguarde a próxima pesquisa.",
+              "nl": "Machtiging ingesteld. Wacht op de volgende scan.",
+              "fr": "Autorisation appliquée. Attendez la prochaine analyse.",
+              "it": "Autorizzazione applicata. Attendi la prossima scansione.",
+              "es": "Permiso aplicado. Espera al siguiente escaneo.",
+              "pl": "Nadano uprawnienie. Poczekaj na następne skanowanie.",
+              "uk": "Дозвіл надано. Дочекайтеся наступного сканування.",
+              "zh-cn": "权限已设置。等待下一次扫描验证。"
+            }
+          },
+          "error": {
+            "denied": {
+              "en": "Repair not authorized. Sign in as Admin; a controller supporting authenticated messages is required.",
+              "de": "Reparatur nicht autorisiert. Als Admin anmelden; ein Controller mit authentifizierten Nachrichten ist erforderlich.",
+              "ru": "Ремонт не разрешён. Войдите как администратор.",
+              "pt": "Reparação não autorizada. Entre como administrador.",
+              "nl": "Herstel niet toegestaan. Meld u aan als beheerder.",
+              "fr": "Réparation non autorisée. Connectez-vous comme administrateur.",
+              "it": "Riparazione non autorizzata. Accedi come amministratore.",
+              "es": "Reparación no autorizada. Inicia sesión como administrador.",
+              "pl": "Naprawa niedozwolona. Zaloguj się jako administrator.",
+              "uk": "Відновлення не дозволено. Увійдіть як адміністратор.",
+              "zh-cn": "未经授权。请以管理员身份登录。"
+            },
+            "failed": {
+              "en": "Repair failed. Check the adapter log and README for host requirements.",
+              "de": "Reparatur fehlgeschlagen. Adapterprotokoll und README zu den Host-Anforderungen prüfen.",
+              "ru": "Не удалось исправить. Проверьте журнал и README.",
+              "pt": "Falha na reparação. Consulte o registo e README.",
+              "nl": "Herstel mislukt. Controleer logboek en README.",
+              "fr": "Échec. Vérifiez le journal et README.",
+              "it": "Riparazione non riuscita. Consulta il log e README.",
+              "es": "Error de reparación. Consulta el registro y README.",
+              "pl": "Naprawa nie powiodła się. Sprawdź log i README.",
+              "uk": "Відновлення не вдалося. Перевірте журнал і README.",
+              "zh-cn": "修复失败。请检查日志和 README。"
+            }
+          },
+          "timeout": 20000,
+          "showProcess": true,
+          "variant": "outlined",
+          "xs": 12,
+          "sm": 6
+        },
+        "_hciHeader": {
+          "type": "header",
+          "text": {
+            "en": "hcitool BLE permission",
+            "de": "hcitool-BLE-Berechtigung",
+            "ru": "Разрешение BLE hcitool",
+            "pt": "Permissão BLE hcitool",
+            "nl": "hcitool BLE-machtiging",
+            "fr": "Autorisation BLE hcitool",
+            "it": "Autorizzazione BLE hcitool",
+            "es": "Permiso BLE de hcitool",
+            "pl": "Uprawnienia BLE hcitool",
+            "uk": "Дозвіл BLE hcitool",
+            "zh-cn": "hcitool BLE 权限"
+          },
+          "size": 4,
+          "xs": 12
+        },
+        "_hciCheck": {
+          "type": "sendTo",
+          "label": {
+            "en": "Check permission",
+            "de": "Berechtigung prüfen",
+            "ru": "Проверить разрешение",
+            "pt": "Verificar permissão",
+            "nl": "Rechten controleren",
+            "fr": "Vérifier la permission",
+            "it": "Verifica permesso",
+            "es": "Comprobar permiso",
+            "pl": "Sprawdź uprawnienie",
+            "uk": "Перевірити дозвіл",
+            "zh-cn": "检查权限"
+          },
+          "command": "getHcitoolPermissionStatus",
+          "data": {},
+          "result": {
+            "missing": {
+              "en": "hcitool BLE scan permission is missing.",
+              "de": "Berechtigung für hcitool-BLE-Scan fehlt.",
+              "ru": "Нет разрешения для BLE-сканирования hcitool.",
+              "pt": "Falta a permissão de pesquisa BLE hcitool.",
+              "nl": "Machtiging voor hcitool BLE-scan ontbreekt.",
+              "fr": "Autorisation de scan BLE hcitool manquante.",
+              "it": "Manca l’autorizzazione per la scansione BLE hcitool.",
+              "es": "Falta el permiso de escaneo BLE de hcitool.",
+              "pl": "Brak uprawnień do skanowania BLE hcitool.",
+              "uk": "Немає дозволу на BLE-сканування hcitool.",
+              "zh-cn": "缺少 hcitool BLE 扫描权限。"
+            },
+            "ok": {
+              "en": "No hcitool BLE permission error detected.",
+              "de": "Kein Berechtigungsfehler für hcitool-BLE erkannt.",
+              "ru": "Ошибок разрешения BLE hcitool не обнаружено.",
+              "pt": "Nenhum erro de permissão BLE hcitool detetado.",
+              "nl": "Geen hcitool BLE-machtigingsfout gevonden.",
+              "fr": "Aucune erreur d’autorisation BLE hcitool détectée.",
+              "it": "Nessun errore di autorizzazione BLE hcitool rilevato.",
+              "es": "No se detectó ningún error de permiso BLE de hcitool.",
+              "pl": "Nie wykryto błędu uprawnień BLE hcitool.",
+              "uk": "Помилок дозволу BLE hcitool не виявлено.",
+              "zh-cn": "未检测到 hcitool BLE 权限错误。"
+            }
+          },
+          "timeout": 20000,
+          "showProcess": true,
+          "variant": "outlined",
+          "xs": 12,
+          "sm": 6
+        },
+        "_hciRepair": {
+          "type": "sendTo",
+          "label": {
+            "en": "Repair hcitool permission",
+            "de": "hcitool-Berechtigung herstellen",
+            "ru": "Исправить разрешение hcitool",
+            "pt": "Corrigir permissão hcitool",
+            "nl": "hcitool-machtiging herstellen",
+            "fr": "Réparer l’autorisation hcitool",
+            "it": "Ripristina autorizzazione hcitool",
+            "es": "Reparar permiso de hcitool",
+            "pl": "Napraw uprawnienia hcitool",
+            "uk": "Відновити дозвіл hcitool",
+            "zh-cn": "修复 hcitool 权限"
+          },
+          "command": "repairHcitoolPermission",
+          "jsonData": "\"confirm\"",
+          "confirm": {
+            "type": "warning",
+            "text": {
+              "en": "Grant CAP_NET_ADMIN and CAP_NET_RAW to the system hcitool executable on this host? This changes Linux file capabilities.",
+              "de": "Dem Systemprogramm hcitool auf diesem Host CAP_NET_ADMIN und CAP_NET_RAW gewähren? Dadurch werden Linux-Dateiberechtigungen geändert.",
+              "ru": "Предоставить системной программе hcitool CAP_NET_ADMIN и CAP_NET_RAW на этом хосте?",
+              "pt": "Conceder CAP_NET_ADMIN e CAP_NET_RAW ao hcitool neste host?",
+              "nl": "CAP_NET_ADMIN en CAP_NET_RAW toekennen aan hcitool op deze host?",
+              "fr": "Accorder CAP_NET_ADMIN et CAP_NET_RAW à hcitool sur cet hôte ?",
+              "it": "Concedere CAP_NET_ADMIN e CAP_NET_RAW a hcitool su questo host?",
+              "es": "¿Conceder CAP_NET_ADMIN y CAP_NET_RAW a hcitool en este host?",
+              "pl": "Przyznać CAP_NET_ADMIN i CAP_NET_RAW programowi hcitool na tym hoście?",
+              "uk": "Надати CAP_NET_ADMIN і CAP_NET_RAW програмі hcitool на цьому хості?",
+              "zh-cn": "是否向此主机的 hcitool 授予 CAP_NET_ADMIN 和 CAP_NET_RAW？"
+            }
+          },
+          "result": {
+            "ok": {
+              "en": "Permission applied. Wait for the next scan to verify detection.",
+              "de": "Berechtigung gesetzt. Der nächste Scan prüft die Erkennung.",
+              "ru": "Разрешение установлено. Дождитесь следующего сканирования.",
+              "pt": "Permissão aplicada. Aguarde a próxima pesquisa.",
+              "nl": "Machtiging ingesteld. Wacht op de volgende scan.",
+              "fr": "Autorisation appliquée. Attendez la prochaine analyse.",
+              "it": "Autorizzazione applicata. Attendi la prossima scansione.",
+              "es": "Permiso aplicado. Espera al siguiente escaneo.",
+              "pl": "Nadano uprawnienie. Poczekaj na następne skanowanie.",
+              "uk": "Дозвіл надано. Дочекайтеся наступного сканування.",
+              "zh-cn": "权限已设置。等待下一次扫描验证。"
+            }
+          },
+          "error": {
+            "denied": {
+              "en": "Repair not authorized. Sign in as Admin; a controller supporting authenticated messages is required.",
+              "de": "Reparatur nicht autorisiert. Als Admin anmelden; ein Controller mit authentifizierten Nachrichten ist erforderlich.",
+              "ru": "Ремонт не разрешён. Войдите как администратор.",
+              "pt": "Reparação não autorizada. Entre como administrador.",
+              "nl": "Herstel niet toegestaan. Meld u aan als beheerder.",
+              "fr": "Réparation non autorisée. Connectez-vous comme administrateur.",
+              "it": "Riparazione non autorizzata. Accedi come amministratore.",
+              "es": "Reparación no autorizada. Inicia sesión como administrador.",
+              "pl": "Naprawa niedozwolona. Zaloguj się jako administrator.",
+              "uk": "Відновлення не дозволено. Увійдіть як адміністратор.",
+              "zh-cn": "未经授权。请以管理员身份登录。"
+            },
+            "failed": {
+              "en": "Repair failed. Check the adapter log and README for host requirements.",
+              "de": "Reparatur fehlgeschlagen. Adapterprotokoll und README zu den Host-Anforderungen prüfen.",
+              "ru": "Не удалось исправить. Проверьте журнал и README.",
+              "pt": "Falha na reparação. Consulte o registo e README.",
+              "nl": "Herstel mislukt. Controleer logboek en README.",
+              "fr": "Échec. Vérifiez le journal et README.",
+              "it": "Riparazione non riuscita. Consulta il log e README.",
+              "es": "Error de reparación. Consulta el registro y README.",
+              "pl": "Naprawa nie powiodła się. Sprawdź log i README.",
+              "uk": "Відновлення не вдалося. Перевірте журнал і README.",
+              "zh-cn": "修复失败。请检查日志和 README。"
+            }
+          },
+          "timeout": 20000,
+          "showProcess": true,
+          "variant": "outlined",
+          "xs": 12,
+          "sm": 6
+        },
+        "_arpHeader": {
+          "type": "header",
+          "text": {
+            "en": "ARP scan permission",
+            "de": "ARP-Scan-Berechtigung",
+            "ru": "Разрешение ARP-сканирования",
+            "pt": "Permissão de pesquisa ARP",
+            "nl": "ARP-scanmachtiging",
+            "fr": "Autorisation du scan ARP",
+            "it": "Autorizzazione scansione ARP",
+            "es": "Permiso de escaneo ARP",
+            "pl": "Uprawnienia skanowania ARP",
+            "uk": "Дозвіл сканування ARP",
+            "zh-cn": "ARP 扫描权限"
+          },
+          "size": 4,
+          "xs": 12
+        },
+        "_arpCheck": {
+          "type": "sendTo",
+          "label": {
+            "en": "Check permission",
+            "de": "Berechtigung prüfen",
+            "ru": "Проверить разрешение",
+            "pt": "Verificar permissão",
+            "nl": "Rechten controleren",
+            "fr": "Vérifier la permission",
+            "it": "Verifica permesso",
+            "es": "Comprobar permiso",
+            "pl": "Sprawdź uprawnienie",
+            "uk": "Перевірити дозвіл",
+            "zh-cn": "检查权限"
+          },
+          "command": "getArpScanPermissionStatus",
+          "data": {},
+          "result": {
+            "missing": {
+              "en": "ARP scan capture permission is missing.",
+              "de": "Berechtigung für den ARP-Scan fehlt.",
+              "ru": "Нет разрешения для ARP-сканирования.",
+              "pt": "Falta a permissão de pesquisa ARP.",
+              "nl": "Machtiging voor ARP-scan ontbreekt.",
+              "fr": "Autorisation ARP manquante.",
+              "it": "Manca l’autorizzazione ARP.",
+              "es": "Falta el permiso de escaneo ARP.",
+              "pl": "Brak uprawnień do skanowania ARP.",
+              "uk": "Немає дозволу сканування ARP.",
+              "zh-cn": "缺少 ARP 扫描权限。"
+            },
+            "ok": {
+              "en": "No ARP scan permission error detected.",
+              "de": "Kein Berechtigungsfehler für ARP-Scan erkannt.",
+              "ru": "Ошибок разрешения ARP не обнаружено.",
+              "pt": "Nenhum erro de permissão ARP detetado.",
+              "nl": "Geen ARP-machtigingsfout gevonden.",
+              "fr": "Aucune erreur d’autorisation ARP détectée.",
+              "it": "Nessun errore di autorizzazione ARP rilevato.",
+              "es": "No se detectó ningún error de permiso ARP.",
+              "pl": "Nie wykryto błędu uprawnień ARP.",
+              "uk": "Помилок дозволу ARP не виявлено.",
+              "zh-cn": "未检测到 ARP 权限错误。"
+            }
+          },
+          "timeout": 20000,
+          "showProcess": true,
+          "variant": "outlined",
+          "xs": 12,
+          "sm": 6
+        },
+        "_arpRepair": {
+          "type": "sendTo",
+          "label": {
+            "en": "Repair ARP scan permission",
+            "de": "ARP-Scan-Berechtigung herstellen",
+            "ru": "Исправить разрешение ARP",
+            "pt": "Corrigir permissão de pesquisa ARP",
+            "nl": "ARP-scanmachtiging herstellen",
+            "fr": "Réparer l’autorisation ARP",
+            "it": "Ripristina autorizzazione ARP",
+            "es": "Reparar permiso ARP",
+            "pl": "Napraw uprawnienia ARP",
+            "uk": "Відновити дозвіл ARP",
+            "zh-cn": "修复 ARP 扫描权限"
+          },
+          "command": "repairArpScanPermission",
+          "jsonData": "\"confirm\"",
+          "confirm": {
+            "type": "warning",
+            "text": {
+              "en": "Allow the system arp-scan executable on this instance host to open raw sockets? This changes a Linux file capability.",
+              "de": "Dem Systemprogramm arp-scan auf dem Host dieser Instanz Raw-Sockets erlauben? Dadurch wird eine Linux-Dateiberechtigung geändert.",
+              "ru": "Разрешить системной программе arp-scan открывать raw-сокеты?",
+              "pt": "Permitir sockets raw ao arp-scan neste host?",
+              "nl": "Raw sockets toestaan aan arp-scan op deze host?",
+              "fr": "Autoriser arp-scan à ouvrir des sockets bruts sur cet hôte ?",
+              "it": "Consentire ad arp-scan di aprire socket raw su questo host?",
+              "es": "¿Permitir sockets sin procesar a arp-scan en este host?",
+              "pl": "Zezwolić arp-scan na otwieranie surowych gniazd?",
+              "uk": "Дозволити arp-scan відкривати raw-сокети?",
+              "zh-cn": "允许此主机上的 arp-scan 打开原始套接字？"
+            }
+          },
+          "result": {
+            "ok": {
+              "en": "Permission applied. Wait for the next scan to verify detection.",
+              "de": "Berechtigung gesetzt. Der nächste Scan prüft die Erkennung.",
+              "ru": "Разрешение установлено. Дождитесь следующего сканирования.",
+              "pt": "Permissão aplicada. Aguarde a próxima pesquisa.",
+              "nl": "Machtiging ingesteld. Wacht op de volgende scan.",
+              "fr": "Autorisation appliquée. Attendez la prochaine analyse.",
+              "it": "Autorizzazione applicata. Attendi la prossima scansione.",
+              "es": "Permiso aplicado. Espera al siguiente escaneo.",
+              "pl": "Nadano uprawnienie. Poczekaj na następne skanowanie.",
+              "uk": "Дозвіл надано. Дочекайтеся наступного сканування.",
+              "zh-cn": "权限已设置。等待下一次扫描验证。"
+            }
+          },
+          "error": {
+            "denied": {
+              "en": "Repair not authorized. Sign in as Admin; a controller supporting authenticated messages is required.",
+              "de": "Reparatur nicht autorisiert. Als Admin anmelden; ein Controller mit authentifizierten Nachrichten ist erforderlich.",
+              "ru": "Ремонт не разрешён. Войдите как администратор.",
+              "pt": "Reparação não autorizada. Entre como administrador.",
+              "nl": "Herstel niet toegestaan. Meld u aan als beheerder.",
+              "fr": "Réparation non autorisée. Connectez-vous comme administrateur.",
+              "it": "Riparazione non autorizzata. Accedi come amministratore.",
+              "es": "Reparación no autorizada. Inicia sesión como administrador.",
+              "pl": "Naprawa niedozwolona. Zaloguj się jako administrator.",
+              "uk": "Відновлення не дозволено. Увійдіть як адміністратор.",
+              "zh-cn": "未经授权。请以管理员身份登录。"
+            },
+            "failed": {
+              "en": "Repair failed. Check the adapter log and README for host requirements.",
+              "de": "Reparatur fehlgeschlagen. Adapterprotokoll und README zu den Host-Anforderungen prüfen.",
+              "ru": "Не удалось исправить. Проверьте журнал и README.",
+              "pt": "Falha na reparação. Consulte o registo e README.",
+              "nl": "Herstel mislukt. Controleer logboek en README.",
+              "fr": "Échec. Vérifiez le journal et README.",
+              "it": "Riparazione non riuscita. Consulta il log e README.",
+              "es": "Error de reparación. Consulta el registro y README.",
+              "pl": "Naprawa nie powiodła się. Sprawdź log i README.",
+              "uk": "Відновлення не вдалося. Перевірте журнал і README.",
+              "zh-cn": "修复失败。请检查日志和 README。"
+            }
+          },
+          "timeout": 20000,
+          "showProcess": true,
+          "variant": "outlined",
+          "xs": 12,
+          "sm": 6
+        }
+      }
+    }
+  }
+}

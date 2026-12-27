@@ -817,10 +817,26 @@ class MyAdapter {
             return null;
         }
         if (existing) {
-            await adapter.extendObjectAsync(localId, { type: 'state', common: object.common, native: object.native });
+            if ((0, objectHierarchy_1.currencyRateUnit)(localId)) {
+                // Existing currency metadata is intentionally updated only by the narrow unit helper.
+                if (!(await (0, objectHierarchy_1.ensureCurrencyRateUnit)(adapter, localId, this.signal))) {
+                    return null;
+                }
+            }
+            else {
+                await adapter.extendObjectAsync(localId, {
+                    type: 'state',
+                    common: object.common,
+                    native: object.native,
+                });
+            }
         }
         else {
             await adapter.setObjectNotExistsAsync(localId, object);
+            // setObjectNotExists may have lost a race to a conflicting user-created object.
+            if ((0, objectHierarchy_1.currencyRateUnit)(localId) && !(await (0, objectHierarchy_1.ensureCurrencyRateUnit)(adapter, localId, this.signal))) {
+                return null;
+            }
         }
         addSState(id, fullId);
         createdStates[fullId] = id;
