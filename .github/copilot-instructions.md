@@ -46,8 +46,8 @@ You are working on an ioBroker adapter. ioBroker is an integration platform for 
 - **Primary Function**: Radar2 to find status of IP, Bluetooth, UWZ, ECB and HP-Printers-devices
 - **Repository**: iobroker-community-adapters/ioBroker.radar2
 - **Key Features**: Network device scanning via ARP/ping, Bluetooth device discovery, Weather warnings (UWZ), European Central Bank currency rates, HP printer status monitoring
-- **Main Dependencies**: @iobroker/adapter-core, axios, node-arp, node-ble, ping, xml2js
-- **Architecture**: Uses custom fjadapter-core.js framework built on top of @iobroker/adapter-core
+- **Main Dependencies**: @iobroker/adapter-core, axios, ping, xml2js
+- **Architecture**: Strict TypeScript backend in `src/`, with `src/fjadapter-core.ts` built on top of @iobroker/adapter-core; compile with `npm run build` to `build/`
 - **Scanning Methods**: ARP scan for IP devices, Bluetooth scanning for BT devices, HTTP APIs for external services
 - **Configuration**: Complex device list with IP addresses, MAC addresses, Bluetooth addresses per device entry
 
@@ -865,12 +865,12 @@ class MyAdapter extends utils.Adapter {
 }
 ```
 
-### Radar2-Specific Patterns (fjadapter-core.js Usage)
+### Radar2-Specific Patterns (TypeScript backend)
 The radar2 adapter uses a custom framework. When working with this adapter, understand:
 
-```javascript
-// fjadapter-core.js initialization pattern
-const A = require('./fjadapter-core.js');
+```typescript
+// fjadapter-core.ts initialization pattern
+import A = require('./fjadapter-core');
 
 A.init(module, {
     name: 'radar2',
@@ -881,16 +881,16 @@ A.init(module, {
 }, main);
 
 // Main function with adapter logic
-async function main(adapter) {
+async function main(adapter: ioBroker.Adapter) {
     // Access configuration through A.C
     const devices = A.C.devices;
     const scandelay = parseInt(A.C.scandelay);
     
     // Use A.D for debug logging
-    A.D('Adapter configuration: ' + A.O(devices));
+    A.D(`Configured devices: ${devices.length}`);
     
-    // Set states using A.setState
-    await A.setState('info.connection', true, true);
+    // Set states using A.makeState; ensure channels exist before creating nested states.
+    await A.makeState('info.connection', true, true);
 }
 ```
 

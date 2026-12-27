@@ -18,13 +18,21 @@ export default [
             'admin/admin.d.ts',
             'admin/blockly.js',
             '**/adapter-config.d.ts',
-            'lib/ble-gateway-client.js', // compiled copy from ioBroker.ble-gateway
+            'src/lib/ble-gateway-client.ts', // upstream source vendored verbatim from ioBroker.ble-gateway
         ],
     },
     {
         // you may disable some 'jsdoc' warnings - but using jsdoc is highly recommended
         // as this improves maintainability. jsdoc warnings will not block buiuld process.
         rules: {
+            // Strict TypeScript checks parameters and infers return types from implementations.
+            '@typescript-eslint/explicit-function-return-type': 'off',
+            '@typescript-eslint/explicit-module-boundary-types': 'off',
+            // These modules are loaded lazily or are legacy CommonJS packages.
+            '@typescript-eslint/no-require-imports': ['error', {
+                allowAsImport: true,
+                allow: ['^@iobroker/adapter-core$', '^xml2js$', '^ping$', '^net-ping$', '^@abandonware/noble$', '^@stoprocent/noble$', '^\.\./lib/vendors\.json$'],
+            }],
             // 'jsdoc/require-jsdoc': 'off',
             // 'jsdoc/require-param-description': 'off',
             // 'jsdoc/require-returns-description': 'off',

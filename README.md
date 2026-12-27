@@ -43,6 +43,8 @@ It works by:
 * The adapter works also without root rights but some configuration actions are required before installation
 * Each item can now configured with individual time before it goes away or it can be disabled as well.
 
+For existing installations, Radar2 retains ink-level monitoring for compatible HP printers. For dedicated printer monitoring across IPP-compatible brands and models, we recommend the [ioBroker.ipp adapter](https://github.com/Voodoo2man/ioBroker.ipp), which supports printer status, supplies and page counters where the printer exposes these attributes.
+
 If you put a `-` at the end of a name the device will not be counted in the _notHere or _isHere.
 
 If IP-address starts with 'http' radar2 will interpret it as an URL/web address and tries to read a page from the server, this can be used to test availability of web servers (like for example http://iobroker.net). In case of https it can happen that the server is not accessible if he does not have updated security keys!
@@ -55,46 +57,46 @@ European Central Bank currencies can be seen here: `https://www.ecb.europa.eu/st
 
 ### Bluetooth usage
 
-There are two different types of BT devices: BT-LE (V 4.x+) and normal BT (V<=3.x). The adapter has two different scan functions for each of the different device types.
+Radar2 supports Bluetooth Low Energy (BLE) and classic Bluetooth presence detection:
 
- 1) for BT-LE: Noble (Nodejs modile) and 'hcitool lescan' command
- 2) for normal BT: BT scan (Nodejs module) and 'l2ping' command
+- Direct BLE: Noble (optional native Node.js dependency) or the legacy Linux `hcitool lescan` command.
+- Classic Bluetooth: the Linux `l2ping` command.
 
-Each BT device can use only one of the two methods of the same time.
-
-Noble and BT scan are modules which are compiled on adapter installation with npm and the should work on linux and also most windows setups. 
-Hcitool and l2ping are installed with the bluetooth tools in the setup script and available only for linux..
-
-In the Adapter-config BT-LE macs schould be identified with a '!' before the mac-address to avoid scanning them with normal BT scans like l2ping.
-Usually Noble is a bit better than hcitool lescan identifying devices but it generates also more errors and might not install on all systems.
-Likewise l2ping is better finding normal BT devices but is not available on other platforms than linux.
-Therefore you can configure the usage separately in adapter config.
+Prefix a BLE-only MAC address with `!` in the device configuration to exclude it from classic Bluetooth scanning. Direct Noble support depends on the platform and compatible controller/driver; hcitool and l2ping require the legacy Linux tools. Configure only the scan method(s) needed for your installation.
 
 Alternatively BT-LE devices can be received through the [ble-gateway](https://github.com/ioBroker/ioBroker.ble-gateway) adapter: it owns the Bluetooth stick and shares it with other adapters (e.g. ble, wattcycle), so radar2 does not need a stick of its own. Enter its instance (e.g. `ble-gateway.0`) as *BLE gateway instance*; Noble and hcitool are not used then. Normal BT devices are still found with l2ping.
 
-If you use multiple BT devices you can specify the device number in config, the defailt is '-1' which uses the first available. A list of all available devices can be seen on linux with `lescan dev`.
+If you use multiple BT devices you can specify the device number in config, the defailt is '-1' which uses the first available. A list of available devices can be seen on Linux with `hcitool dev` when the legacy BlueZ tools are installed.
 In de same adapter you can use only one device, if you want to scan multiple devices you need to use differennt adapter(s or instances).
 
 ## Installation
 
-Before installing the adapter into ioBroker you need to install on linux `arp-scan` and `libcap2-bin` and some drivers which you can do by running below commands.
-On Debian (Raspi-Stretch, Ubuntu, ...) it looks like:
-```
-sudo apt-get install -y coreutils libcap2-bin arp-scan bluetooth bluez libbluetooth-dev libudev-dev net-tools
-```
-and below need to be run whenever you or the system updates nodejs, or any of the apps installed above!
-```
-sudo setcap cap_net_admin,cap_net_raw,cap_net_bind_service=+eip $(eval readlink -f `which arp-scan`)
-sudo setcap cap_net_admin,cap_net_raw,cap_net_bind_service=+eip $(eval readlink -f `which node`)
-sudo setcap cap_net_admin,cap_net_raw,cap_net_bind_service=+eip $(eval readlink -f `which arp`)
-sudo setcap cap_net_admin,cap_net_raw,cap_net_bind_service=+eip $(eval readlink -f `which hcitool`)
-sudo setcap cap_net_admin,cap_net_raw,cap_net_bind_service=+eip $(eval readlink -f `which hciconfig`)
-sudo setcap cap_net_admin,cap_net_raw,cap_net_bind_service=+eip $(eval readlink -f `which l2ping`)
+Radar2 uses the operating system's ping utility for IP presence detection (IPv4 and IPv6); no native Node.js raw-socket module is required. On Debian, Ubuntu and Raspberry Pi OS, ioBroker can install `iputils-ping` as a system dependency. If automatic installation is unavailable, install it with your distribution's package manager (on RPM-based systems the package is generally called `iputils`). Windows and macOS include their own ping utilities. Missing or unusable ping utilities are reported in the log and System Health when IP detection is configured.
+
+For the official [ioBroker Docker image](https://github.com/buanet/ioBroker.docker), add `iputils-ping` to the space-separated `PACKAGES` environment variable in the container configuration and recreate the container if needed. Keep any existing list of packages and the persistent ioBroker volume. Ping must be executable by the ioBroker service user. MAC discovery with arp-scan additionally requires appropriate network access to the local LAN; container networking can limit this independently of ping.
+
+Install only the optional Linux utilities needed for your configured detection methods. For example, on Debian/Ubuntu/Raspberry Pi OS:
+
+```bash
+# Optional IPv4 MAC discovery and file-capability management
+sudo apt-get install arp-scan libcap2-bin
+# Optional classic Bluetooth or legacy hcitool scanning
+sudo apt-get install bluez
 ```
 
-If first line installs everything but `readlink` or `hcitools` cannot be found a path is missing most probably, try to search for the path with `sudo find / -name readlink` (in my case it was `/usr/bin`) which was not included in $PATH! Edit then `.bashrc` and add a line with `export PATH=$PATH:/usr/bin`!
+System ping does not require adding file capabilities to Node.js or to the ARP neighbor-table utility. For direct Noble BLE scanning, the required privileges and native driver setup depend on the platform and selected Noble transport; consult the [Noble documentation](https://github.com/stoprocent/noble) and the host security policy. Do not blanket-grant Linux network-administration capabilities to Node.js. Alternatively, use the BLE gateway to share a controller. The adapter does not automatically grant privileges at startup.
 
-If you update node or some system tools the above should be executed again!
+For classic Bluetooth, Radar2 detects a missing socket permission from `l2ping` and reports it in the log and System Health (on Admin versions supporting adapter health). If this happens, open the Radar2 instance settings and click **Repair Bluetooth permission**. Confirm the change. The repair grants only `CAP_NET_RAW` to the root-owned system `l2ping` executable, on the host running that instance. It requires the authenticated built-in Admin user, js-controller 7.2.5 or newer with authenticated Admin messaging, Linux, and an existing non-interactive sudo permission. No rights are changed during startup. The next successful Bluetooth scan verifies whether the issue is resolved. Existing file capabilities are not overwritten. If the repair is unavailable (for example on a hardened or containerized installation), ask your host administrator to check the security policy. On a suitable Linux host, the administrator can manually grant the minimum capability only after verifying the root-owned, non-writable system executable and its parent directories and confirming that the file has no existing capabilities. For example, use the actual trusted absolute system path on that host:
+
+```bash
+getcap /usr/bin/l2ping
+# Only if the verified executable is here and getcap produces no output:
+sudo setcap cap_net_raw=ep /usr/bin/l2ping
+```
+
+When using the legacy BLE scanner (hcitool), a local privilege error is also reported in System Health as `hcitoolPermission`. In **System permissions**, select **Repair hcitool permission** and confirm. The same authenticated-admin, trusted-system-binary, existing-capabilities and non-interactive-sudo safeguards apply. The repair grants only `CAP_NET_ADMIN` and `CAP_NET_RAW` to hcitool, not to Node.js or hciconfig; no rights are changed during startup. The next positively started BLE scan verifies recovery. I/O errors or unavailable Bluetooth controllers are not treated as missing privileges. Noble and BLE gateway do not require this repair. Radar2 ends its native scans with SIGINT before stopping or restarting and no longer powers the Bluetooth controller down and up for each legacy BLE scan. Do not run independent raw-HCI scanners concurrently on the same controller. An I/O error after an interrupted scan is not a permission problem: first check for competing or stale scans. See [hcitool troubleshooting](docs/test-matrix.md#hcitool-troubleshooting-and-safe-recovery) for the verified recovery procedure.
+
+Classic Bluetooth detection may require this again after a BlueZ package update; BLE gateway and IP-only detection do not require it. If you update node or other system tools the relevant permissions above may need to be restored.
 
 On Windows (and maybe osx) there is no arp-scan which means that only ping will be used but no IP-mac addresses can be scanned!
 
@@ -103,6 +105,16 @@ On Osx also bluetooth may not work at all!
 After installation setup adapter config, you can remove the demo line items.
 
 ### Special information for arp-scan:
+
+When an enabled ARP scan reports that it cannot open a capture socket, the log and System Health show a missing permission. In the Radar2 settings, under **System permissions**, select **Repair ARP scan permission** and confirm. The same safeguards as the Bluetooth repair apply; arp-scan must be built with libcap support (as available in arp-scan 1.10.0 and newer). Radar2 grants only the permitted `CAP_NET_RAW` capability to the verified system binary. This allows arp-scan itself to enable the capability only while opening sockets. No existing file capabilities are overwritten. If the repair is unavailable, the host administrator can check the permission and, when no capability was previously set, use the [upstream documented capability](https://github.com/royhills/arp-scan/blob/master/NEWS.md) only on an administrator-verified, root-owned, non-writable system executable in trusted parent directories. The path is distribution-dependent; for example:
+
+```bash
+getcap /usr/sbin/arp-scan
+# Only if the verified executable is here and getcap produces no output:
+sudo setcap cap_net_raw=p /usr/sbin/arp-scan
+```
+
+A successful scan returning zero devices is not a permission error. Normal IP ping continues if ARP capture lacks permission.
 
 There is a standard command line `-lgq --retry=5 --timeout=400` defined which would scan on all IPv4 interfaces all 254 addresses if it won't answer within 400ms it would retry 5 times!
 If you need to scan s specific interface only you can add for example ` --interface=br0` but normally bridge interfaces are used now rightfully, but still in docker environments iot might be necessary.The repeat=5 can be changed to 6 or 7 for better detection, above 7 I did not find improvement! The same is with the timeout, above 500 I could not find any improvement. 
@@ -123,7 +135,7 @@ This methodology of moving settings is working also between systems but may not 
 
 ## Important/Wichtig
 
-* Adapter needs node >= v10.1! and npm >=6.4
+* The adapter requires Node.js >= 22.19.0, js-controller >= 7.2.5 and Admin >= 8.3.5.
 * Adapter may not be available to use bluetooth and arp-scan on osx, only ping ror ip which cannot detect IP mac adresses!
 * Adapter may have problems with bluetooth on windows as well, also arp-scan is not available on windows, will use only ping then which cannot detect IP mac adresses!.
 
@@ -146,14 +158,41 @@ If you do not want to get them listed as unknown put them into the respective kn
 
 Also new is that intervals for HP-Printer, ECB-, UWZ- and normal scans can be defined separately.
 
+## Breaking change: migration of states with child objects (next release)
+
+**Before upgrading, create an ioBroker backup and review scripts, aliases, visualization widgets, scenes, history settings and other integrations that reference the old parent states.** A state must be a leaf in the ioBroker object tree. Radar2 formerly stored both a value and children at the same object ID. The next release converts those parent objects into channels at the **same object IDs**, retaining the existing child IDs. The values previously stored directly at the parent IDs are now available at the following states. Direct reads and subscriptions to the former parent states **must be adapted**.
+
+| Former value-bearing state (example instance 0) | State to use after upgrading |
+| --- | --- |
+| `radar2.0.MyPhone` | `radar2.0.MyPhone._here` (already existed; identical presence flag) |
+| `radar2.0._ExternalNetwork` | `radar2.0._ExternalNetwork.ip` |
+| `radar2.0._uIPs` | `radar2.0._uIPs.list` |
+| `radar2.0._uBTs` | `radar2.0._uBTs.list` |
+| `radar2.0.ECB-Rates` | `radar2.0.ECB-Rates.date` |
+| `radar2.0.HP-Printer` | `radar2.0.HP-Printer.lastUpdate` |
+| `radar2.0.HP-Printer.ink` | `radar2.0.HP-Printer.ink.summary` |
+
+The actual device names depend on your configured device list. The existing `_lastHere`, `_here`, `_nHere`, `_whatHere`, `lastChanged`, individual unknown-IP/Bluetooth entries, currency and cartridge-state IDs, as well as `_allHere`, `_isHere`, `_notHere`, `_nHere` and weather-warning states, remain unchanged. The payload formats also remain unchanged. For example, replace `getState('radar2.0.MyPhone')` with `getState('radar2.0.MyPhone._here')` and update any subscriptions to the old value-bearing parent.
+
+On startup, Radar2 migrates recognized legacy parent objects in place, initializes a missing replacement state from the former value, and keeps any already existing replacement state and custom settings. Missing custom settings are copied only where permissions allow; conflicts are logged and the previous settings and value remain in the channel's native migration record. The channel's object permissions are limited to the intersection of its former object and state permissions to protect that record. A newly created replacement state inherits the former ACL; existing replacement-state permissions are never broadened. Migration is restart-safe and never recursively deletes a device or child object. Unrecognized or protected legacy objects and conflicting replacement objects are left for manual review; the affected scan category or device is skipped if its hierarchy cannot be prepared. Historical records stored by logging adapters under the former IDs are **not relocated** automatically. Scripts, aliases, VIS projects, scenes and history queries are **not rewritten** automatically. Check these references and logging settings before and after the upgrade, and update them yourself where necessary. When a device is removed from the saved configuration, Radar2 removes its recognized adapter-owned states and channels at the next startup. Disabled, temporarily unreachable and still-configured devices are retained. The adapter does not recursively remove unknown, manually maintained, protected or conflicting objects; these may leave a channel for manual review. Historical records and external references are not rewritten; check System Health for missing references after removing a device. Existing personalized object names are preserved, while former automatic IDs-as-names are replaced with meaningful names.
+
+## Development
+
+The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run build`, `npm run check`, `npm run lint` and `npm test` locally. Use `npm run test:integration` for tests in an isolated ioBroker controller. A build creates JavaScript in `build/`, which is used by ioBroker at runtime. Use `npm pack` after a successful build to generate a test installation archive. Real Bluetooth, printer and LAN tests require compatible hardware and a suitable test network. See the [validation and hardware test matrix](docs/test-matrix.md) for the development candidate, including the verified permission repair, restart behavior and remaining test coverage.
+
 
 ## Changelog
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-
 ### **WORK IN PROGRESS**
+- (Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy: former parent states are now channels, with their values moved to child states. References to the former parent states in scripts, aliases, VIS, scenes and history configurations must be updated; see the migration table above. Existing leaf IDs remain unchanged.
+- (Voodoo2man) Migrated the adapter backend to TypeScript and gave the data points meaningful localized names while preserving personalized names.
+- (Voodoo2man) Preserved existing child values, settings and legacy migration information, and safely removed adapter-owned objects of devices deleted from the configuration.
+- (Voodoo2man) Added System Health findings and administrator-triggered repairs for missing classic Bluetooth, legacy hcitool BLE and ARP scan socket permissions.
+- (Voodoo2man) Replaced the outdated native ping dependency with system ping and added diagnostics for missing or unusable ping utilities, including Docker setup guidance.
+- (Voodoo2man) Made network discovery more robust with bounded requests and non-overlapping scans, and updated vulnerable dependencies.
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 
@@ -181,6 +220,8 @@ Also new is that intervals for HP-Printer, ECB-, UWZ- and normal scans can be de
 ### 2.2.0 (2024-04-13)
 * (mcm1957) Adapter requires node.js 18 and js-controller >= 5 now
 * (mcm1957) Dependencies have been updated
+
+Older release notes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
 ## License
 

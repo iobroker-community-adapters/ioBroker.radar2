@@ -141,6 +141,8 @@
     "connectionType": "local",
     "dataSource": "push",
     "messagebox": true,
+    "supportedMessages": { "health": true },
+    "osDependencies": { "linux": ["iputils-ping"] },
     "adminUI": {
       "config": "materialize"
     },
@@ -257,7 +259,19 @@
       "type": "state",
       "common": {
         "role": "indicator.connected",
-        "name": "If connected to Meross Cloud",
+        "name": {
+          "en": "Adapter connected",
+          "de": "Adapter verbunden",
+          "ru": "Адаптер подключён",
+          "pt": "Adaptador ligado",
+          "nl": "Adapter verbonden",
+          "fr": "Adaptateur connecté",
+          "it": "Adattatore connesso",
+          "es": "Adaptador conectado",
+          "pl": "Adapter połączony",
+          "uk": "Адаптер підключено",
+          "zh-cn": "适配器已连接"
+        },
         "type": "boolean",
         "read": true,
         "write": false,
