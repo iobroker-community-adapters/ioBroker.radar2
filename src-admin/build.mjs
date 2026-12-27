@@ -57,6 +57,7 @@ const expected = new Map([
     ['DeviceRowsValidation', 2],
     ['KnownIpChips', 1],
     ['KnownBluetoothChips', 1],
+    ['PermissionDiagnostics', 1],
 ]);
 function update(node) {
     if (!node || typeof node !== 'object') return;

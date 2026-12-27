@@ -347,16 +347,19 @@ A.init(
             } else if (message.command === 'getBluetoothPermissionStatus') {
                 result = {
                     missing: bluetooth.l2pingPermissionMissing,
+                    platform: process.platform,
                     result: bluetooth.l2pingPermissionMissing ? 'missing' : 'ok',
                 };
             } else if (message.command === 'getArpScanPermissionStatus') {
                 result = {
                     missing: network.arpScanPermissionMissing,
+                    platform: process.platform,
                     result: network.arpScanPermissionMissing ? 'missing' : 'ok',
                 };
             } else if (message.command === 'getHcitoolPermissionStatus') {
                 result = {
                     missing: bluetooth.hcitoolPermissionMissing,
+                    platform: process.platform,
                     result: bluetooth.hcitoolPermissionMissing ? 'missing' : 'ok',
                 };
             } else {

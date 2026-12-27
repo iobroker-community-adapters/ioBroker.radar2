@@ -279,6 +279,16 @@ tests.integration(path.join(__dirname, '..'), {
                 await harness.enableSendTo();
                 const dm = (command, message) =>
                     new Promise((resolve) => harness.sendTo('radar2.0', `dm:${command}`, message, resolve));
+                for (const command of ['getBluetoothPermissionStatus', 'getHcitoolPermissionStatus', 'getArpScanPermissionStatus']) {
+                    const status = await new Promise(resolve => harness.sendTo('radar2.0', command, {}, resolve));
+                    assert.equal(status.platform, process.platform);
+                    assert.equal(typeof status.missing, 'boolean');
+                    assert.equal(status.result, status.missing ? 'missing' : 'ok');
+                }
+                // The test sender is not an authenticated Admin instance. No system
+                // repair may be executed, even with an explicit confirmation payload.
+                const denied = await new Promise(resolve => harness.sendTo('radar2.0', 'repairL2pingPermission', 'confirm', resolve));
+                assert.equal(denied.error, 'denied');
                 const dmInfo = await dm('instanceInfo', null);
                 assert.equal(dmInfo.apiVersion, 'v3');
                 assert.equal(dmInfo.smallCards, true);

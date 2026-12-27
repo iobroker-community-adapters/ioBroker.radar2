@@ -93,8 +93,8 @@
         },
         "_discoveryDialog": {
           "type": "custom",
-          "url": "discovery/439084f784acf10648ee/customComponents.js",
-          "name": "Radar2Discovery_439084f784acf10648ee/Components/Discovery",
+          "url": "discovery/099b17ce6e3d94f4e552/customComponents.js",
+          "name": "Radar2Discovery_099b17ce6e3d94f4e552/Components/Discovery",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -106,8 +106,8 @@
         },
         "_devicesEditor": {
           "type": "custom",
-          "url": "discovery/439084f784acf10648ee/customComponents.js",
-          "name": "Radar2Discovery_439084f784acf10648ee/Components/DeviceEditor",
+          "url": "discovery/099b17ce6e3d94f4e552/customComponents.js",
+          "name": "Radar2Discovery_099b17ce6e3d94f4e552/Components/DeviceEditor",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -485,8 +485,8 @@
       "items": {
         "_deviceRowsValidation": {
           "type": "custom",
-          "url": "discovery/439084f784acf10648ee/customComponents.js",
-          "name": "Radar2Discovery_439084f784acf10648ee/Components/DeviceRowsValidation",
+          "url": "discovery/099b17ce6e3d94f4e552/customComponents.js",
+          "name": "Radar2Discovery_099b17ce6e3d94f4e552/Components/DeviceRowsValidation",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -549,8 +549,8 @@
         },
         "_knownIPsChips": {
           "type": "custom",
-          "url": "discovery/439084f784acf10648ee/customComponents.js",
-          "name": "Radar2Discovery_439084f784acf10648ee/Components/KnownIpChips",
+          "url": "discovery/099b17ce6e3d94f4e552/customComponents.js",
+          "name": "Radar2Discovery_099b17ce6e3d94f4e552/Components/KnownIpChips",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -627,8 +627,8 @@
         },
         "_controllerChoice": {
           "type": "custom",
-          "url": "discovery/439084f784acf10648ee/customComponents.js",
-          "name": "Radar2Discovery_439084f784acf10648ee/Components/ControllerChoice",
+          "url": "discovery/099b17ce6e3d94f4e552/customComponents.js",
+          "name": "Radar2Discovery_099b17ce6e3d94f4e552/Components/ControllerChoice",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -694,8 +694,8 @@
         },
         "_knownBTsChips": {
           "type": "custom",
-          "url": "discovery/439084f784acf10648ee/customComponents.js",
-          "name": "Radar2Discovery_439084f784acf10648ee/Components/KnownBluetoothChips",
+          "url": "discovery/099b17ce6e3d94f4e552/customComponents.js",
+          "name": "Radar2Discovery_099b17ce6e3d94f4e552/Components/KnownBluetoothChips",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -750,8 +750,8 @@
       "items": {
         "_deviceRowsValidation": {
           "type": "custom",
-          "url": "discovery/439084f784acf10648ee/customComponents.js",
-          "name": "Radar2Discovery_439084f784acf10648ee/Components/DeviceRowsValidation",
+          "url": "discovery/099b17ce6e3d94f4e552/customComponents.js",
+          "name": "Radar2Discovery_099b17ce6e3d94f4e552/Components/DeviceRowsValidation",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -825,570 +825,14 @@
             "lineHeight": 1.5
           }
         },
-        "_btHeader": {
-          "type": "staticText",
-          "text": {
-            "en": "Bluetooth permission (l2ping)",
-            "de": "Bluetooth-Berechtigung (l2ping)",
-            "ru": "Разрешение Bluetooth (l2ping)",
-            "pt": "Permissão Bluetooth (l2ping)",
-            "nl": "Bluetooth-machtiging (l2ping)",
-            "fr": "Autorisation Bluetooth (l2ping)",
-            "it": "Autorizzazione Bluetooth (l2ping)",
-            "es": "Permiso de Bluetooth (l2ping)",
-            "pl": "Uprawnienia Bluetooth (l2ping)",
-            "uk": "Дозвіл Bluetooth (l2ping)",
-            "zh-cn": "蓝牙权限 (l2ping)"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 4,
-          "lg": 3,
-          "xl": 2,
-          "newLine": true,
-          "controlStyle": {
-            "display": "block",
-            "fontWeight": 600,
-            "fontSize": "0.95rem",
-            "padding": "8px 0",
-            "overflowWrap": "anywhere"
-          }
-        },
-        "_btCheck": {
-          "type": "sendTo",
-          "label": {
-            "en": "Check permission",
-            "de": "Berechtigung prüfen",
-            "ru": "Проверить разрешение",
-            "pt": "Verificar permissão",
-            "nl": "Rechten controleren",
-            "fr": "Vérifier la permission",
-            "it": "Verifica permesso",
-            "es": "Comprobar permiso",
-            "pl": "Sprawdź uprawnienie",
-            "uk": "Перевірити дозвіл",
-            "zh-cn": "检查权限"
-          },
-          "command": "getBluetoothPermissionStatus",
-          "data": {},
-          "result": {
-            "missing": {
-              "en": "Classic Bluetooth permission is missing.\n\nManual repair via SSH on the Linux instance host, only for a detected permission error. Verify the actual path (example), root ownership and that the system executable and its parent directories are not writable by other users. Run setcap only if getcap reports no existing capabilities.\n\nCheck:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nThen, only if getcap succeeds without output:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "de": "Berechtigung für klassisches Bluetooth fehlt.\n\nManuell per SSH auf dem Linux-Host als Admin, nur bei erkanntem Fehler. Tatsächlichen Pfad (Beispiel), Systemprogramm und Verzeichnisse prüfen: root, für andere nicht schreibbar.\n\nPrüfen:\n„namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping“\n\nNur wenn getcap erfolgreich und ohne Ausgabe ist:\n„sudo setcap cap_net_raw=ep /usr/bin/l2ping“",
-              "ru": "Нет разрешения для классического Bluetooth.\n\nРучное исправление по SSH на Linux-хосте экземпляра только при обнаруженной ошибке разрешений. Проверьте фактический путь (пример), владельца root и отсутствие прав записи у других пользователей для системной программы и родительских каталогов. Выполняйте setcap только если getcap не показывает существующих capabilities.\n\nПроверка:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nТолько если getcap выполнен успешно и ничего не вывел:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "pt": "Falta a permissão para Bluetooth clássico.\n\nReparação manual por SSH no host Linux da instância, apenas se houver erro de permissões. Verifique o caminho real (exemplo), a propriedade root e que o executável do sistema e os diretórios superiores não permitem escrita por outros utilizadores. Execute setcap apenas se getcap não indicar capabilities existentes.\n\nVerificar:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nSó se getcap terminar com sucesso e sem saída:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "nl": "Machtiging voor klassieke Bluetooth ontbreekt.\n\nHandmatig herstellen via SSH op de Linux-host van de instantie, alleen bij een gedetecteerde machtigingsfout. Controleer het werkelijke pad (voorbeeld), eigenaar root en of andere gebruikers geen schrijfrechten hebben op het systeembestand en de bovenliggende mappen. Voer setcap uitsluitend uit als getcap geen bestaande capabilities meldt.\n\nControleren:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nAlleen als getcap slaagt zonder uitvoer:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "fr": "Autorisation Bluetooth classique manquante.\n\nRéparation manuelle via SSH sur l’hôte Linux de l’instance, uniquement si une erreur de permission est détectée. Vérifiez le chemin réel (exemple), le propriétaire root et l’absence de droits d’écriture pour les autres utilisateurs sur le programme système et ses répertoires parents. Exécutez setcap uniquement si getcap n’indique aucune capability existante.\n\nVérifier :\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nUniquement si getcap réussit sans sortie :\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "it": "Manca l’autorizzazione Bluetooth classico.\n\nRiparazione manuale via SSH sul host Linux dell’istanza, solo se è stato rilevato un errore di autorizzazione. Verificare il percorso effettivo (esempio), il proprietario root e che il programma di sistema e le directory superiori non siano scrivibili da altri utenti. Eseguire setcap solo se getcap non indica capability esistenti.\n\nVerificare:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nSolo se getcap termina correttamente senza output:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "es": "Falta el permiso para Bluetooth clásico.\n\nReparación manual por SSH en el host Linux de la instancia, solo si se detectó un error de permisos. Compruebe la ruta real (ejemplo), el propietario root y que el programa del sistema y los directorios superiores no sean modificables por otros usuarios. Ejecute setcap solo si getcap no muestra capabilities existentes.\n\nComprobar:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nSolo si getcap termina correctamente sin salida:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "pl": "Brak uprawnień do klasycznego Bluetooth.\n\nRęczna naprawa przez SSH na hoście Linux instancji, tylko po wykryciu błędu uprawnień. Sprawdź rzeczywistą ścieżkę (przykład), właściciela root i brak uprawnień zapisu dla innych użytkowników do programu systemowego oraz katalogów nadrzędnych. Uruchom setcap tylko wtedy, gdy getcap nie zgłasza istniejących capabilities.\n\nSprawdź:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nTylko jeśli getcap zakończy się pomyślnie bez wyniku:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "uk": "Немає дозволу для класичного Bluetooth.\n\nРучне виправлення через SSH на Linux-хості екземпляра лише за виявленої помилки дозволів. Перевірте фактичний шлях (приклад), власника root і відсутність прав запису в інших користувачів для системної програми та батьківських каталогів. Виконуйте setcap лише якщо getcap не повідомляє про наявні capabilities.\n\nПеревірити:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nЛише якщо getcap виконано успішно без виводу:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "zh-cn": "缺少经典蓝牙权限。\n\n仅在检测到权限错误时，通过 SSH 在实例所在的 Linux 主机上手动修复。核实实际路径（示例）、root 所有权，以及系统可执行文件和上级目录不允许其他用户写入。仅当 getcap 未显示现有 capabilities 时才执行 setcap。\n\n检查：\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\n仅当 getcap 成功且无输出时：\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”"
-            },
-            "ok": {
-              "en": "No classic Bluetooth permission error detected.",
-              "de": "Kein Berechtigungsfehler für klassisches Bluetooth erkannt.",
-              "ru": "Ошибок разрешения Bluetooth не обнаружено.",
-              "pt": "Nenhum erro de permissão Bluetooth detetado.",
-              "nl": "Geen Bluetooth-machtigingsfout gevonden.",
-              "fr": "Aucune erreur d’autorisation Bluetooth détectée.",
-              "it": "Nessun errore di autorizzazione Bluetooth rilevato.",
-              "es": "No se detectó ningún error de permiso Bluetooth.",
-              "pl": "Nie wykryto błędu uprawnień Bluetooth.",
-              "uk": "Помилок дозволу Bluetooth не виявлено.",
-              "zh-cn": "未检测到蓝牙权限错误。"
-            }
-          },
-          "timeout": 20000,
-          "showProcess": true,
-          "variant": "outlined",
-          "xs": 5,
-          "sm": 5,
-          "color": "primary",
-          "md": 3,
-          "lg": 2,
-          "xl": 2,
-          "controlStyle": {
-            "textTransform": "none",
-            "minHeight": 40,
-            "lineHeight": 1.2,
-            "overflowWrap": "anywhere"
-          }
-        },
-        "_btRepair": {
-          "type": "sendTo",
-          "label": {
-            "en": "Repair Bluetooth permission",
-            "de": "Bluetooth-Berechtigung herstellen",
-            "ru": "Исправить разрешение Bluetooth",
-            "pt": "Corrigir permissão Bluetooth",
-            "nl": "Bluetooth-machtiging herstellen",
-            "fr": "Réparer l’autorisation Bluetooth",
-            "it": "Ripristina autorizzazione Bluetooth",
-            "es": "Reparar permiso de Bluetooth",
-            "pl": "Napraw uprawnienia Bluetooth",
-            "uk": "Відновити дозвіл Bluetooth",
-            "zh-cn": "修复蓝牙权限"
-          },
-          "command": "repairL2pingPermission",
-          "jsonData": "\"confirm\"",
-          "confirm": {
-            "type": "warning",
-            "text": {
-              "en": "Allow the system l2ping executable to open raw sockets on this instance host? This changes a Linux file capability.",
-              "de": "Dem Systemprogramm l2ping auf dem Host dieser Instanz Raw-Sockets erlauben? Dadurch wird eine Linux-Dateiberechtigung geändert.",
-              "ru": "Разрешить системной программе l2ping открывать raw-сокеты на этом хосте?",
-              "pt": "Permitir sockets raw ao l2ping neste host?",
-              "nl": "Raw sockets toestaan aan l2ping op deze host?",
-              "fr": "Autoriser l2ping à ouvrir des sockets bruts sur cet hôte ?",
-              "it": "Consentire a l2ping di aprire socket raw su questo host?",
-              "es": "¿Permitir sockets sin procesar a l2ping en este host?",
-              "pl": "Zezwolić l2ping na otwieranie surowych gniazd na tym hoście?",
-              "uk": "Дозволити l2ping відкривати raw-сокети на цьому хості?",
-              "zh-cn": "允许此主机上的 l2ping 打开原始套接字？"
-            }
-          },
-          "result": {
-            "ok": {
-              "en": "Permission applied. Wait for the next scan to verify detection.",
-              "de": "Berechtigung gesetzt. Der nächste Scan prüft die Erkennung.",
-              "ru": "Разрешение установлено. Дождитесь следующего сканирования.",
-              "pt": "Permissão aplicada. Aguarde a próxima pesquisa.",
-              "nl": "Machtiging ingesteld. Wacht op de volgende scan.",
-              "fr": "Autorisation appliquée. Attendez la prochaine analyse.",
-              "it": "Autorizzazione applicata. Attendi la prossima scansione.",
-              "es": "Permiso aplicado. Espera al siguiente escaneo.",
-              "pl": "Nadano uprawnienie. Poczekaj na następne skanowanie.",
-              "uk": "Дозвіл надано. Дочекайтеся наступного сканування.",
-              "zh-cn": "权限已设置。等待下一次扫描验证。"
-            }
-          },
-          "error": {
-            "denied": {
-              "en": "Repair not available. Automatic repair requires a detected permission error, the signed-in built-in Admin user, a compatible controller and no other repair in progress.\n\nManual repair via SSH on the Linux instance host, only for a detected permission error. Verify the actual path (example), root ownership and that the system executable and its parent directories are not writable by other users. Run setcap only if getcap reports no existing capabilities.\n\nCheck:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nThen, only if getcap succeeds without output:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "de": "Automatische Reparatur nicht möglich. Erfordert Anmeldung als Admin, kompatiblen Controller, erkannten Fehler und keine laufende Reparatur.\n\nManuell per SSH auf dem Linux-Host als Admin, nur bei erkanntem Fehler. Tatsächlichen Pfad (Beispiel), Systemprogramm und Verzeichnisse prüfen: root, für andere nicht schreibbar.\n\nPrüfen:\n„namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping“\n\nNur wenn getcap erfolgreich und ohne Ausgabe ist:\n„sudo setcap cap_net_raw=ep /usr/bin/l2ping“",
-              "ru": "Исправление недоступно. Для автоматического исправления нужны обнаруженная ошибка, вход встроенного администратора, совместимый контроллер и отсутствие другой активной процедуры исправления.\n\nРучное исправление по SSH на Linux-хосте экземпляра только при обнаруженной ошибке разрешений. Проверьте фактический путь (пример), владельца root и отсутствие прав записи у других пользователей для системной программы и родительских каталогов. Выполняйте setcap только если getcap не показывает существующих capabilities.\n\nПроверка:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nТолько если getcap выполнен успешно и ничего не вывел:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "pt": "Reparação indisponível. A reparação automática exige um erro detetado, sessão iniciada como Admin, um controlador compatível e nenhuma outra reparação em curso.\n\nReparação manual por SSH no host Linux da instância, apenas se houver erro de permissões. Verifique o caminho real (exemplo), a propriedade root e que o executável do sistema e os diretórios superiores não permitem escrita por outros utilizadores. Execute setcap apenas se getcap não indicar capabilities existentes.\n\nVerificar:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nSó se getcap terminar com sucesso e sem saída:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "nl": "Herstel niet beschikbaar. Automatisch herstellen vereist een gedetecteerde fout, aanmelding als ingebouwde Admin, een compatibele controller en geen andere lopende reparatie.\n\nHandmatig herstellen via SSH op de Linux-host van de instantie, alleen bij een gedetecteerde machtigingsfout. Controleer het werkelijke pad (voorbeeld), eigenaar root en of andere gebruikers geen schrijfrechten hebben op het systeembestand en de bovenliggende mappen. Voer setcap uitsluitend uit als getcap geen bestaande capabilities meldt.\n\nControleren:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nAlleen als getcap slaagt zonder uitvoer:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "fr": "Réparation indisponible. La réparation automatique nécessite une erreur détectée, une connexion en tant qu’Admin intégré, un contrôleur compatible et aucune autre réparation en cours.\n\nRéparation manuelle via SSH sur l’hôte Linux de l’instance, uniquement si une erreur de permission est détectée. Vérifiez le chemin réel (exemple), le propriétaire root et l’absence de droits d’écriture pour les autres utilisateurs sur le programme système et ses répertoires parents. Exécutez setcap uniquement si getcap n’indique aucune capability existante.\n\nVérifier :\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nUniquement si getcap réussit sans sortie :\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "it": "Riparazione non disponibile. La riparazione automatica richiede un errore rilevato, accesso come Admin integrato, controller compatibile e nessun’altra riparazione in corso.\n\nRiparazione manuale via SSH sul host Linux dell’istanza, solo se è stato rilevato un errore di autorizzazione. Verificare il percorso effettivo (esempio), il proprietario root e che il programma di sistema e le directory superiori non siano scrivibili da altri utenti. Eseguire setcap solo se getcap non indica capability esistenti.\n\nVerificare:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nSolo se getcap termina correttamente senza output:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "es": "Reparación no disponible. La reparación automática requiere un error detectado, sesión iniciada como Admin integrado, un controlador compatible y ninguna otra reparación en curso.\n\nReparación manual por SSH en el host Linux de la instancia, solo si se detectó un error de permisos. Compruebe la ruta real (ejemplo), el propietario root y que el programa del sistema y los directorios superiores no sean modificables por otros usuarios. Ejecute setcap solo si getcap no muestra capabilities existentes.\n\nComprobar:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nSolo si getcap termina correctamente sin salida:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "pl": "Naprawa niedostępna. Automatyczna naprawa wymaga wykrytego błędu, zalogowanego wbudowanego administratora, zgodnego kontrolera i braku innej trwającej naprawy.\n\nRęczna naprawa przez SSH na hoście Linux instancji, tylko po wykryciu błędu uprawnień. Sprawdź rzeczywistą ścieżkę (przykład), właściciela root i brak uprawnień zapisu dla innych użytkowników do programu systemowego oraz katalogów nadrzędnych. Uruchom setcap tylko wtedy, gdy getcap nie zgłasza istniejących capabilities.\n\nSprawdź:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nTylko jeśli getcap zakończy się pomyślnie bez wyniku:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "uk": "Виправлення недоступне. Для автоматичного виправлення потрібні виявлена помилка, вхід вбудованого адміністратора, сумісний контролер і відсутність іншого поточного виправлення.\n\nРучне виправлення через SSH на Linux-хості екземпляра лише за виявленої помилки дозволів. Перевірте фактичний шлях (приклад), власника root і відсутність прав запису в інших користувачів для системної програми та батьківських каталогів. Виконуйте setcap лише якщо getcap не повідомляє про наявні capabilities.\n\nПеревірити:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nЛише якщо getcap виконано успішно без виводу:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "zh-cn": "无法修复。自动修复要求检测到权限错误、使用内置管理员登录、兼容的控制器，且没有其他正在进行的修复。\n\n仅在检测到权限错误时，通过 SSH 在实例所在的 Linux 主机上手动修复。核实实际路径（示例）、root 所有权，以及系统可执行文件和上级目录不允许其他用户写入。仅当 getcap 未显示现有 capabilities 时才执行 setcap。\n\n检查：\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\n仅当 getcap 成功且无输出时：\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”"
-            },
-            "failed": {
-              "en": "Repair failed. Check the adapter log and README for host requirements.\n\nManual repair via SSH on the Linux instance host, only for a detected permission error. Verify the actual path (example), root ownership and that the system executable and its parent directories are not writable by other users. Run setcap only if getcap reports no existing capabilities.\n\nCheck:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nThen, only if getcap succeeds without output:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "de": "Reparatur fehlgeschlagen. Adapterprotokoll und README zu den Host-Anforderungen prüfen.\n\nManuell per SSH auf dem Linux-Host als Admin, nur bei erkanntem Fehler. Tatsächlichen Pfad (Beispiel), Systemprogramm und Verzeichnisse prüfen: root, für andere nicht schreibbar.\n\nPrüfen:\n„namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping“\n\nNur wenn getcap erfolgreich und ohne Ausgabe ist:\n„sudo setcap cap_net_raw=ep /usr/bin/l2ping“",
-              "ru": "Не удалось исправить. Проверьте журнал и README.\n\nРучное исправление по SSH на Linux-хосте экземпляра только при обнаруженной ошибке разрешений. Проверьте фактический путь (пример), владельца root и отсутствие прав записи у других пользователей для системной программы и родительских каталогов. Выполняйте setcap только если getcap не показывает существующих capabilities.\n\nПроверка:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nТолько если getcap выполнен успешно и ничего не вывел:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "pt": "Falha na reparação. Consulte o registo e README.\n\nReparação manual por SSH no host Linux da instância, apenas se houver erro de permissões. Verifique o caminho real (exemplo), a propriedade root e que o executável do sistema e os diretórios superiores não permitem escrita por outros utilizadores. Execute setcap apenas se getcap não indicar capabilities existentes.\n\nVerificar:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nSó se getcap terminar com sucesso e sem saída:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "nl": "Herstel mislukt. Controleer logboek en README.\n\nHandmatig herstellen via SSH op de Linux-host van de instantie, alleen bij een gedetecteerde machtigingsfout. Controleer het werkelijke pad (voorbeeld), eigenaar root en of andere gebruikers geen schrijfrechten hebben op het systeembestand en de bovenliggende mappen. Voer setcap uitsluitend uit als getcap geen bestaande capabilities meldt.\n\nControleren:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nAlleen als getcap slaagt zonder uitvoer:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "fr": "Échec. Vérifiez le journal et README.\n\nRéparation manuelle via SSH sur l’hôte Linux de l’instance, uniquement si une erreur de permission est détectée. Vérifiez le chemin réel (exemple), le propriétaire root et l’absence de droits d’écriture pour les autres utilisateurs sur le programme système et ses répertoires parents. Exécutez setcap uniquement si getcap n’indique aucune capability existante.\n\nVérifier :\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nUniquement si getcap réussit sans sortie :\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "it": "Riparazione non riuscita. Consulta il log e README.\n\nRiparazione manuale via SSH sul host Linux dell’istanza, solo se è stato rilevato un errore di autorizzazione. Verificare il percorso effettivo (esempio), il proprietario root e che il programma di sistema e le directory superiori non siano scrivibili da altri utenti. Eseguire setcap solo se getcap non indica capability esistenti.\n\nVerificare:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nSolo se getcap termina correttamente senza output:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "es": "Error de reparación. Consulta el registro y README.\n\nReparación manual por SSH en el host Linux de la instancia, solo si se detectó un error de permisos. Compruebe la ruta real (ejemplo), el propietario root y que el programa del sistema y los directorios superiores no sean modificables por otros usuarios. Ejecute setcap solo si getcap no muestra capabilities existentes.\n\nComprobar:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nSolo si getcap termina correctamente sin salida:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "pl": "Naprawa nie powiodła się. Sprawdź log i README.\n\nRęczna naprawa przez SSH na hoście Linux instancji, tylko po wykryciu błędu uprawnień. Sprawdź rzeczywistą ścieżkę (przykład), właściciela root i brak uprawnień zapisu dla innych użytkowników do programu systemowego oraz katalogów nadrzędnych. Uruchom setcap tylko wtedy, gdy getcap nie zgłasza istniejących capabilities.\n\nSprawdź:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nTylko jeśli getcap zakończy się pomyślnie bez wyniku:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "uk": "Відновлення не вдалося. Перевірте журнал і README.\n\nРучне виправлення через SSH на Linux-хості екземпляра лише за виявленої помилки дозволів. Перевірте фактичний шлях (приклад), власника root і відсутність прав запису в інших користувачів для системної програми та батьківських каталогів. Виконуйте setcap лише якщо getcap не повідомляє про наявні capabilities.\n\nПеревірити:\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\nЛише якщо getcap виконано успішно без виводу:\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”",
-              "zh-cn": "修复失败。请检查日志和 README。\n\n仅在检测到权限错误时，通过 SSH 在实例所在的 Linux 主机上手动修复。核实实际路径（示例）、root 所有权，以及系统可执行文件和上级目录不允许其他用户写入。仅当 getcap 未显示现有 capabilities 时才执行 setcap。\n\n检查：\n“namei -l /usr/bin/l2ping; getcap /usr/bin/l2ping”\n\n仅当 getcap 成功且无输出时：\n“sudo setcap cap_net_raw=ep /usr/bin/l2ping”"
-            }
-          },
-          "timeout": 20000,
-          "showProcess": true,
-          "variant": "outlined",
-          "xs": 7,
-          "sm": 7,
-          "md": 5,
-          "lg": 3,
-          "xl": 2,
-          "controlStyle": {
-            "textTransform": "none",
-            "minHeight": 40,
-            "lineHeight": 1.2,
-            "overflowWrap": "anywhere"
-          }
-        },
-        "_btDivider": {
-          "type": "divider",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 8,
-          "xl": 6,
-          "newLine": true,
-          "color": "rgba(127,127,127,0.35)",
-          "height": 2
-        },
-        "_hciHeader": {
-          "type": "staticText",
-          "text": {
-            "en": "hcitool BLE permission",
-            "de": "hcitool-BLE-Berechtigung",
-            "ru": "Разрешение BLE hcitool",
-            "pt": "Permissão BLE hcitool",
-            "nl": "hcitool BLE-machtiging",
-            "fr": "Autorisation BLE hcitool",
-            "it": "Autorizzazione BLE hcitool",
-            "es": "Permiso BLE de hcitool",
-            "pl": "Uprawnienia BLE hcitool",
-            "uk": "Дозвіл BLE hcitool",
-            "zh-cn": "hcitool BLE 权限"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 4,
-          "lg": 3,
-          "xl": 2,
-          "newLine": true,
-          "controlStyle": {
-            "display": "block",
-            "fontWeight": 600,
-            "fontSize": "0.95rem",
-            "padding": "8px 0",
-            "overflowWrap": "anywhere"
-          }
-        },
-        "_hciCheck": {
-          "type": "sendTo",
-          "label": {
-            "en": "Check permission",
-            "de": "Berechtigung prüfen",
-            "ru": "Проверить разрешение",
-            "pt": "Verificar permissão",
-            "nl": "Rechten controleren",
-            "fr": "Vérifier la permission",
-            "it": "Verifica permesso",
-            "es": "Comprobar permiso",
-            "pl": "Sprawdź uprawnienie",
-            "uk": "Перевірити дозвіл",
-            "zh-cn": "检查权限"
-          },
-          "command": "getHcitoolPermissionStatus",
-          "data": {},
-          "result": {
-            "missing": {
-              "en": "hcitool BLE scan permission is missing.\n\nManual repair via SSH on the Linux instance host, only for a detected permission error. Verify the actual path (example), root ownership and that the system executable and its parent directories are not writable by other users. Run setcap only if getcap reports no existing capabilities.\n\nCheck:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nThen, only if getcap succeeds without output:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "de": "Berechtigung für hcitool-BLE-Scan fehlt.\n\nManuell per SSH auf dem Linux-Host als Admin, nur bei erkanntem Fehler. Tatsächlichen Pfad (Beispiel), Systemprogramm und Verzeichnisse prüfen: root, für andere nicht schreibbar.\n\nPrüfen:\n„namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool“\n\nNur wenn getcap erfolgreich und ohne Ausgabe ist:\n„sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool“",
-              "ru": "Нет разрешения для BLE-сканирования hcitool.\n\nРучное исправление по SSH на Linux-хосте экземпляра только при обнаруженной ошибке разрешений. Проверьте фактический путь (пример), владельца root и отсутствие прав записи у других пользователей для системной программы и родительских каталогов. Выполняйте setcap только если getcap не показывает существующих capabilities.\n\nПроверка:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nТолько если getcap выполнен успешно и ничего не вывел:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "pt": "Falta a permissão de pesquisa BLE hcitool.\n\nReparação manual por SSH no host Linux da instância, apenas se houver erro de permissões. Verifique o caminho real (exemplo), a propriedade root e que o executável do sistema e os diretórios superiores não permitem escrita por outros utilizadores. Execute setcap apenas se getcap não indicar capabilities existentes.\n\nVerificar:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nSó se getcap terminar com sucesso e sem saída:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "nl": "Machtiging voor hcitool BLE-scan ontbreekt.\n\nHandmatig herstellen via SSH op de Linux-host van de instantie, alleen bij een gedetecteerde machtigingsfout. Controleer het werkelijke pad (voorbeeld), eigenaar root en of andere gebruikers geen schrijfrechten hebben op het systeembestand en de bovenliggende mappen. Voer setcap uitsluitend uit als getcap geen bestaande capabilities meldt.\n\nControleren:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nAlleen als getcap slaagt zonder uitvoer:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "fr": "Autorisation de scan BLE hcitool manquante.\n\nRéparation manuelle via SSH sur l’hôte Linux de l’instance, uniquement si une erreur de permission est détectée. Vérifiez le chemin réel (exemple), le propriétaire root et l’absence de droits d’écriture pour les autres utilisateurs sur le programme système et ses répertoires parents. Exécutez setcap uniquement si getcap n’indique aucune capability existante.\n\nVérifier :\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nUniquement si getcap réussit sans sortie :\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "it": "Manca l’autorizzazione per la scansione BLE hcitool.\n\nRiparazione manuale via SSH sul host Linux dell’istanza, solo se è stato rilevato un errore di autorizzazione. Verificare il percorso effettivo (esempio), il proprietario root e che il programma di sistema e le directory superiori non siano scrivibili da altri utenti. Eseguire setcap solo se getcap non indica capability esistenti.\n\nVerificare:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nSolo se getcap termina correttamente senza output:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "es": "Falta el permiso de escaneo BLE de hcitool.\n\nReparación manual por SSH en el host Linux de la instancia, solo si se detectó un error de permisos. Compruebe la ruta real (ejemplo), el propietario root y que el programa del sistema y los directorios superiores no sean modificables por otros usuarios. Ejecute setcap solo si getcap no muestra capabilities existentes.\n\nComprobar:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nSolo si getcap termina correctamente sin salida:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "pl": "Brak uprawnień do skanowania BLE hcitool.\n\nRęczna naprawa przez SSH na hoście Linux instancji, tylko po wykryciu błędu uprawnień. Sprawdź rzeczywistą ścieżkę (przykład), właściciela root i brak uprawnień zapisu dla innych użytkowników do programu systemowego oraz katalogów nadrzędnych. Uruchom setcap tylko wtedy, gdy getcap nie zgłasza istniejących capabilities.\n\nSprawdź:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nTylko jeśli getcap zakończy się pomyślnie bez wyniku:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "uk": "Немає дозволу на BLE-сканування hcitool.\n\nРучне виправлення через SSH на Linux-хості екземпляра лише за виявленої помилки дозволів. Перевірте фактичний шлях (приклад), власника root і відсутність прав запису в інших користувачів для системної програми та батьківських каталогів. Виконуйте setcap лише якщо getcap не повідомляє про наявні capabilities.\n\nПеревірити:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nЛише якщо getcap виконано успішно без виводу:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "zh-cn": "缺少 hcitool BLE 扫描权限。\n\n仅在检测到权限错误时，通过 SSH 在实例所在的 Linux 主机上手动修复。核实实际路径（示例）、root 所有权，以及系统可执行文件和上级目录不允许其他用户写入。仅当 getcap 未显示现有 capabilities 时才执行 setcap。\n\n检查：\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\n仅当 getcap 成功且无输出时：\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”"
-            },
-            "ok": {
-              "en": "No hcitool BLE permission error detected.",
-              "de": "Kein Berechtigungsfehler für hcitool-BLE erkannt.",
-              "ru": "Ошибок разрешения BLE hcitool не обнаружено.",
-              "pt": "Nenhum erro de permissão BLE hcitool detetado.",
-              "nl": "Geen hcitool BLE-machtigingsfout gevonden.",
-              "fr": "Aucune erreur d’autorisation BLE hcitool détectée.",
-              "it": "Nessun errore di autorizzazione BLE hcitool rilevato.",
-              "es": "No se detectó ningún error de permiso BLE de hcitool.",
-              "pl": "Nie wykryto błędu uprawnień BLE hcitool.",
-              "uk": "Помилок дозволу BLE hcitool не виявлено.",
-              "zh-cn": "未检测到 hcitool BLE 权限错误。"
-            }
-          },
-          "timeout": 20000,
-          "showProcess": true,
-          "variant": "outlined",
-          "xs": 5,
-          "sm": 5,
-          "color": "primary",
-          "md": 3,
-          "lg": 2,
-          "xl": 2,
-          "controlStyle": {
-            "textTransform": "none",
-            "minHeight": 40,
-            "lineHeight": 1.2,
-            "overflowWrap": "anywhere"
-          }
-        },
-        "_hciRepair": {
-          "type": "sendTo",
-          "label": {
-            "en": "Repair hcitool permission",
-            "de": "hcitool-Berechtigung herstellen",
-            "ru": "Исправить разрешение hcitool",
-            "pt": "Corrigir permissão hcitool",
-            "nl": "hcitool-machtiging herstellen",
-            "fr": "Réparer l’autorisation hcitool",
-            "it": "Ripristina autorizzazione hcitool",
-            "es": "Reparar permiso de hcitool",
-            "pl": "Napraw uprawnienia hcitool",
-            "uk": "Відновити дозвіл hcitool",
-            "zh-cn": "修复 hcitool 权限"
-          },
-          "command": "repairHcitoolPermission",
-          "jsonData": "\"confirm\"",
-          "confirm": {
-            "type": "warning",
-            "text": {
-              "en": "Grant CAP_NET_ADMIN and CAP_NET_RAW to the system hcitool executable on this host? This changes Linux file capabilities.",
-              "de": "Dem Systemprogramm hcitool auf diesem Host CAP_NET_ADMIN und CAP_NET_RAW gewähren? Dadurch werden Linux-Dateiberechtigungen geändert.",
-              "ru": "Предоставить системной программе hcitool CAP_NET_ADMIN и CAP_NET_RAW на этом хосте?",
-              "pt": "Conceder CAP_NET_ADMIN e CAP_NET_RAW ao hcitool neste host?",
-              "nl": "CAP_NET_ADMIN en CAP_NET_RAW toekennen aan hcitool op deze host?",
-              "fr": "Accorder CAP_NET_ADMIN et CAP_NET_RAW à hcitool sur cet hôte ?",
-              "it": "Concedere CAP_NET_ADMIN e CAP_NET_RAW a hcitool su questo host?",
-              "es": "¿Conceder CAP_NET_ADMIN y CAP_NET_RAW a hcitool en este host?",
-              "pl": "Przyznać CAP_NET_ADMIN i CAP_NET_RAW programowi hcitool na tym hoście?",
-              "uk": "Надати CAP_NET_ADMIN і CAP_NET_RAW програмі hcitool на цьому хості?",
-              "zh-cn": "是否向此主机的 hcitool 授予 CAP_NET_ADMIN 和 CAP_NET_RAW？"
-            }
-          },
-          "result": {
-            "ok": {
-              "en": "Permission applied. Wait for the next scan to verify detection.",
-              "de": "Berechtigung gesetzt. Der nächste Scan prüft die Erkennung.",
-              "ru": "Разрешение установлено. Дождитесь следующего сканирования.",
-              "pt": "Permissão aplicada. Aguarde a próxima pesquisa.",
-              "nl": "Machtiging ingesteld. Wacht op de volgende scan.",
-              "fr": "Autorisation appliquée. Attendez la prochaine analyse.",
-              "it": "Autorizzazione applicata. Attendi la prossima scansione.",
-              "es": "Permiso aplicado. Espera al siguiente escaneo.",
-              "pl": "Nadano uprawnienie. Poczekaj na następne skanowanie.",
-              "uk": "Дозвіл надано. Дочекайтеся наступного сканування.",
-              "zh-cn": "权限已设置。等待下一次扫描验证。"
-            }
-          },
-          "error": {
-            "denied": {
-              "en": "Repair not available. Automatic repair requires a detected permission error, the signed-in built-in Admin user, a compatible controller and no other repair in progress.\n\nManual repair via SSH on the Linux instance host, only for a detected permission error. Verify the actual path (example), root ownership and that the system executable and its parent directories are not writable by other users. Run setcap only if getcap reports no existing capabilities.\n\nCheck:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nThen, only if getcap succeeds without output:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "de": "Automatische Reparatur nicht möglich. Erfordert Anmeldung als Admin, kompatiblen Controller, erkannten Fehler und keine laufende Reparatur.\n\nManuell per SSH auf dem Linux-Host als Admin, nur bei erkanntem Fehler. Tatsächlichen Pfad (Beispiel), Systemprogramm und Verzeichnisse prüfen: root, für andere nicht schreibbar.\n\nPrüfen:\n„namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool“\n\nNur wenn getcap erfolgreich und ohne Ausgabe ist:\n„sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool“",
-              "ru": "Исправление недоступно. Для автоматического исправления нужны обнаруженная ошибка, вход встроенного администратора, совместимый контроллер и отсутствие другой активной процедуры исправления.\n\nРучное исправление по SSH на Linux-хосте экземпляра только при обнаруженной ошибке разрешений. Проверьте фактический путь (пример), владельца root и отсутствие прав записи у других пользователей для системной программы и родительских каталогов. Выполняйте setcap только если getcap не показывает существующих capabilities.\n\nПроверка:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nТолько если getcap выполнен успешно и ничего не вывел:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "pt": "Reparação indisponível. A reparação automática exige um erro detetado, sessão iniciada como Admin, um controlador compatível e nenhuma outra reparação em curso.\n\nReparação manual por SSH no host Linux da instância, apenas se houver erro de permissões. Verifique o caminho real (exemplo), a propriedade root e que o executável do sistema e os diretórios superiores não permitem escrita por outros utilizadores. Execute setcap apenas se getcap não indicar capabilities existentes.\n\nVerificar:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nSó se getcap terminar com sucesso e sem saída:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "nl": "Herstel niet beschikbaar. Automatisch herstellen vereist een gedetecteerde fout, aanmelding als ingebouwde Admin, een compatibele controller en geen andere lopende reparatie.\n\nHandmatig herstellen via SSH op de Linux-host van de instantie, alleen bij een gedetecteerde machtigingsfout. Controleer het werkelijke pad (voorbeeld), eigenaar root en of andere gebruikers geen schrijfrechten hebben op het systeembestand en de bovenliggende mappen. Voer setcap uitsluitend uit als getcap geen bestaande capabilities meldt.\n\nControleren:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nAlleen als getcap slaagt zonder uitvoer:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "fr": "Réparation indisponible. La réparation automatique nécessite une erreur détectée, une connexion en tant qu’Admin intégré, un contrôleur compatible et aucune autre réparation en cours.\n\nRéparation manuelle via SSH sur l’hôte Linux de l’instance, uniquement si une erreur de permission est détectée. Vérifiez le chemin réel (exemple), le propriétaire root et l’absence de droits d’écriture pour les autres utilisateurs sur le programme système et ses répertoires parents. Exécutez setcap uniquement si getcap n’indique aucune capability existante.\n\nVérifier :\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nUniquement si getcap réussit sans sortie :\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "it": "Riparazione non disponibile. La riparazione automatica richiede un errore rilevato, accesso come Admin integrato, controller compatibile e nessun’altra riparazione in corso.\n\nRiparazione manuale via SSH sul host Linux dell’istanza, solo se è stato rilevato un errore di autorizzazione. Verificare il percorso effettivo (esempio), il proprietario root e che il programma di sistema e le directory superiori non siano scrivibili da altri utenti. Eseguire setcap solo se getcap non indica capability esistenti.\n\nVerificare:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nSolo se getcap termina correttamente senza output:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "es": "Reparación no disponible. La reparación automática requiere un error detectado, sesión iniciada como Admin integrado, un controlador compatible y ninguna otra reparación en curso.\n\nReparación manual por SSH en el host Linux de la instancia, solo si se detectó un error de permisos. Compruebe la ruta real (ejemplo), el propietario root y que el programa del sistema y los directorios superiores no sean modificables por otros usuarios. Ejecute setcap solo si getcap no muestra capabilities existentes.\n\nComprobar:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nSolo si getcap termina correctamente sin salida:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "pl": "Naprawa niedostępna. Automatyczna naprawa wymaga wykrytego błędu, zalogowanego wbudowanego administratora, zgodnego kontrolera i braku innej trwającej naprawy.\n\nRęczna naprawa przez SSH na hoście Linux instancji, tylko po wykryciu błędu uprawnień. Sprawdź rzeczywistą ścieżkę (przykład), właściciela root i brak uprawnień zapisu dla innych użytkowników do programu systemowego oraz katalogów nadrzędnych. Uruchom setcap tylko wtedy, gdy getcap nie zgłasza istniejących capabilities.\n\nSprawdź:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nTylko jeśli getcap zakończy się pomyślnie bez wyniku:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "uk": "Виправлення недоступне. Для автоматичного виправлення потрібні виявлена помилка, вхід вбудованого адміністратора, сумісний контролер і відсутність іншого поточного виправлення.\n\nРучне виправлення через SSH на Linux-хості екземпляра лише за виявленої помилки дозволів. Перевірте фактичний шлях (приклад), власника root і відсутність прав запису в інших користувачів для системної програми та батьківських каталогів. Виконуйте setcap лише якщо getcap не повідомляє про наявні capabilities.\n\nПеревірити:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nЛише якщо getcap виконано успішно без виводу:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "zh-cn": "无法修复。自动修复要求检测到权限错误、使用内置管理员登录、兼容的控制器，且没有其他正在进行的修复。\n\n仅在检测到权限错误时，通过 SSH 在实例所在的 Linux 主机上手动修复。核实实际路径（示例）、root 所有权，以及系统可执行文件和上级目录不允许其他用户写入。仅当 getcap 未显示现有 capabilities 时才执行 setcap。\n\n检查：\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\n仅当 getcap 成功且无输出时：\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”"
-            },
-            "failed": {
-              "en": "Repair failed. Check the adapter log and README for host requirements.\n\nManual repair via SSH on the Linux instance host, only for a detected permission error. Verify the actual path (example), root ownership and that the system executable and its parent directories are not writable by other users. Run setcap only if getcap reports no existing capabilities.\n\nCheck:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nThen, only if getcap succeeds without output:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "de": "Reparatur fehlgeschlagen. Adapterprotokoll und README zu den Host-Anforderungen prüfen.\n\nManuell per SSH auf dem Linux-Host als Admin, nur bei erkanntem Fehler. Tatsächlichen Pfad (Beispiel), Systemprogramm und Verzeichnisse prüfen: root, für andere nicht schreibbar.\n\nPrüfen:\n„namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool“\n\nNur wenn getcap erfolgreich und ohne Ausgabe ist:\n„sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool“",
-              "ru": "Не удалось исправить. Проверьте журнал и README.\n\nРучное исправление по SSH на Linux-хосте экземпляра только при обнаруженной ошибке разрешений. Проверьте фактический путь (пример), владельца root и отсутствие прав записи у других пользователей для системной программы и родительских каталогов. Выполняйте setcap только если getcap не показывает существующих capabilities.\n\nПроверка:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nТолько если getcap выполнен успешно и ничего не вывел:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "pt": "Falha na reparação. Consulte o registo e README.\n\nReparação manual por SSH no host Linux da instância, apenas se houver erro de permissões. Verifique o caminho real (exemplo), a propriedade root e que o executável do sistema e os diretórios superiores não permitem escrita por outros utilizadores. Execute setcap apenas se getcap não indicar capabilities existentes.\n\nVerificar:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nSó se getcap terminar com sucesso e sem saída:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "nl": "Herstel mislukt. Controleer logboek en README.\n\nHandmatig herstellen via SSH op de Linux-host van de instantie, alleen bij een gedetecteerde machtigingsfout. Controleer het werkelijke pad (voorbeeld), eigenaar root en of andere gebruikers geen schrijfrechten hebben op het systeembestand en de bovenliggende mappen. Voer setcap uitsluitend uit als getcap geen bestaande capabilities meldt.\n\nControleren:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nAlleen als getcap slaagt zonder uitvoer:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "fr": "Échec. Vérifiez le journal et README.\n\nRéparation manuelle via SSH sur l’hôte Linux de l’instance, uniquement si une erreur de permission est détectée. Vérifiez le chemin réel (exemple), le propriétaire root et l’absence de droits d’écriture pour les autres utilisateurs sur le programme système et ses répertoires parents. Exécutez setcap uniquement si getcap n’indique aucune capability existante.\n\nVérifier :\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nUniquement si getcap réussit sans sortie :\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "it": "Riparazione non riuscita. Consulta il log e README.\n\nRiparazione manuale via SSH sul host Linux dell’istanza, solo se è stato rilevato un errore di autorizzazione. Verificare il percorso effettivo (esempio), il proprietario root e che il programma di sistema e le directory superiori non siano scrivibili da altri utenti. Eseguire setcap solo se getcap non indica capability esistenti.\n\nVerificare:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nSolo se getcap termina correttamente senza output:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "es": "Error de reparación. Consulta el registro y README.\n\nReparación manual por SSH en el host Linux de la instancia, solo si se detectó un error de permisos. Compruebe la ruta real (ejemplo), el propietario root y que el programa del sistema y los directorios superiores no sean modificables por otros usuarios. Ejecute setcap solo si getcap no muestra capabilities existentes.\n\nComprobar:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nSolo si getcap termina correctamente sin salida:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "pl": "Naprawa nie powiodła się. Sprawdź log i README.\n\nRęczna naprawa przez SSH na hoście Linux instancji, tylko po wykryciu błędu uprawnień. Sprawdź rzeczywistą ścieżkę (przykład), właściciela root i brak uprawnień zapisu dla innych użytkowników do programu systemowego oraz katalogów nadrzędnych. Uruchom setcap tylko wtedy, gdy getcap nie zgłasza istniejących capabilities.\n\nSprawdź:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nTylko jeśli getcap zakończy się pomyślnie bez wyniku:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "uk": "Відновлення не вдалося. Перевірте журнал і README.\n\nРучне виправлення через SSH на Linux-хості екземпляра лише за виявленої помилки дозволів. Перевірте фактичний шлях (приклад), власника root і відсутність прав запису в інших користувачів для системної програми та батьківських каталогів. Виконуйте setcap лише якщо getcap не повідомляє про наявні capabilities.\n\nПеревірити:\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\nЛише якщо getcap виконано успішно без виводу:\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”",
-              "zh-cn": "修复失败。请检查日志和 README。\n\n仅在检测到权限错误时，通过 SSH 在实例所在的 Linux 主机上手动修复。核实实际路径（示例）、root 所有权，以及系统可执行文件和上级目录不允许其他用户写入。仅当 getcap 未显示现有 capabilities 时才执行 setcap。\n\n检查：\n“namei -l /usr/bin/hcitool; getcap /usr/bin/hcitool”\n\n仅当 getcap 成功且无输出时：\n“sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool”"
-            }
-          },
-          "timeout": 20000,
-          "showProcess": true,
-          "variant": "outlined",
-          "xs": 7,
-          "sm": 7,
-          "md": 5,
-          "lg": 3,
-          "xl": 2,
-          "controlStyle": {
-            "textTransform": "none",
-            "minHeight": 40,
-            "lineHeight": 1.2,
-            "overflowWrap": "anywhere"
-          }
-        },
-        "_hciDivider": {
-          "type": "divider",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 8,
-          "xl": 6,
-          "newLine": true,
-          "color": "rgba(127,127,127,0.35)",
-          "height": 2
-        },
-        "_arpHeader": {
-          "type": "staticText",
-          "text": {
-            "en": "ARP scan permission",
-            "de": "ARP-Scan-Berechtigung",
-            "ru": "Разрешение ARP-сканирования",
-            "pt": "Permissão de pesquisa ARP",
-            "nl": "ARP-scanmachtiging",
-            "fr": "Autorisation du scan ARP",
-            "it": "Autorizzazione scansione ARP",
-            "es": "Permiso de escaneo ARP",
-            "pl": "Uprawnienia skanowania ARP",
-            "uk": "Дозвіл сканування ARP",
-            "zh-cn": "ARP 扫描权限"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 4,
-          "lg": 3,
-          "xl": 2,
-          "newLine": true,
-          "controlStyle": {
-            "display": "block",
-            "fontWeight": 600,
-            "fontSize": "0.95rem",
-            "padding": "8px 0",
-            "overflowWrap": "anywhere"
-          }
-        },
-        "_arpCheck": {
-          "type": "sendTo",
-          "label": {
-            "en": "Check permission",
-            "de": "Berechtigung prüfen",
-            "ru": "Проверить разрешение",
-            "pt": "Verificar permissão",
-            "nl": "Rechten controleren",
-            "fr": "Vérifier la permission",
-            "it": "Verifica permesso",
-            "es": "Comprobar permiso",
-            "pl": "Sprawdź uprawnienie",
-            "uk": "Перевірити дозвіл",
-            "zh-cn": "检查权限"
-          },
-          "command": "getArpScanPermissionStatus",
-          "data": {},
-          "result": {
-            "missing": {
-              "en": "ARP scan capture permission is missing.\n\nManual repair via SSH on the Linux instance host, only for a detected permission error. Verify the actual path (example), root ownership and that the system executable and its parent directories are not writable by other users. Run setcap only if getcap reports no existing capabilities. arp-scan must support libcap.\n\nCheck:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nThen, only if getcap succeeds without output:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "de": "Berechtigung für den ARP-Scan fehlt.\n\nManuell per SSH auf dem Linux-Host als Admin, nur bei erkanntem Fehler. Tatsächlichen Pfad (Beispiel), Systemprogramm und Verzeichnisse prüfen: root, für andere nicht schreibbar. arp-scan muss libcap unterstützen.\n\nPrüfen:\n„namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan“\n\nNur wenn getcap erfolgreich und ohne Ausgabe ist:\n„sudo setcap cap_net_raw=p /usr/sbin/arp-scan“",
-              "ru": "Нет разрешения для ARP-сканирования.\n\nРучное исправление по SSH на Linux-хосте экземпляра только при обнаруженной ошибке разрешений. Проверьте фактический путь (пример), владельца root и отсутствие прав записи у других пользователей для системной программы и родительских каталогов. Выполняйте setcap только если getcap не показывает существующих capabilities. arp-scan должен поддерживать libcap.\n\nПроверка:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nТолько если getcap выполнен успешно и ничего не вывел:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "pt": "Falta a permissão de pesquisa ARP.\n\nReparação manual por SSH no host Linux da instância, apenas se houver erro de permissões. Verifique o caminho real (exemplo), a propriedade root e que o executável do sistema e os diretórios superiores não permitem escrita por outros utilizadores. Execute setcap apenas se getcap não indicar capabilities existentes. arp-scan deve suportar libcap.\n\nVerificar:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nSó se getcap terminar com sucesso e sem saída:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "nl": "Machtiging voor ARP-scan ontbreekt.\n\nHandmatig herstellen via SSH op de Linux-host van de instantie, alleen bij een gedetecteerde machtigingsfout. Controleer het werkelijke pad (voorbeeld), eigenaar root en of andere gebruikers geen schrijfrechten hebben op het systeembestand en de bovenliggende mappen. Voer setcap uitsluitend uit als getcap geen bestaande capabilities meldt. arp-scan moet libcap ondersteunen.\n\nControleren:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nAlleen als getcap slaagt zonder uitvoer:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "fr": "Autorisation ARP manquante.\n\nRéparation manuelle via SSH sur l’hôte Linux de l’instance, uniquement si une erreur de permission est détectée. Vérifiez le chemin réel (exemple), le propriétaire root et l’absence de droits d’écriture pour les autres utilisateurs sur le programme système et ses répertoires parents. Exécutez setcap uniquement si getcap n’indique aucune capability existante. arp-scan doit prendre en charge libcap.\n\nVérifier :\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nUniquement si getcap réussit sans sortie :\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "it": "Manca l’autorizzazione ARP.\n\nRiparazione manuale via SSH sul host Linux dell’istanza, solo se è stato rilevato un errore di autorizzazione. Verificare il percorso effettivo (esempio), il proprietario root e che il programma di sistema e le directory superiori non siano scrivibili da altri utenti. Eseguire setcap solo se getcap non indica capability esistenti. arp-scan deve supportare libcap.\n\nVerificare:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nSolo se getcap termina correttamente senza output:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "es": "Falta el permiso de escaneo ARP.\n\nReparación manual por SSH en el host Linux de la instancia, solo si se detectó un error de permisos. Compruebe la ruta real (ejemplo), el propietario root y que el programa del sistema y los directorios superiores no sean modificables por otros usuarios. Ejecute setcap solo si getcap no muestra capabilities existentes. arp-scan debe admitir libcap.\n\nComprobar:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nSolo si getcap termina correctamente sin salida:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "pl": "Brak uprawnień do skanowania ARP.\n\nRęczna naprawa przez SSH na hoście Linux instancji, tylko po wykryciu błędu uprawnień. Sprawdź rzeczywistą ścieżkę (przykład), właściciela root i brak uprawnień zapisu dla innych użytkowników do programu systemowego oraz katalogów nadrzędnych. Uruchom setcap tylko wtedy, gdy getcap nie zgłasza istniejących capabilities. arp-scan musi obsługiwać libcap.\n\nSprawdź:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nTylko jeśli getcap zakończy się pomyślnie bez wyniku:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "uk": "Немає дозволу сканування ARP.\n\nРучне виправлення через SSH на Linux-хості екземпляра лише за виявленої помилки дозволів. Перевірте фактичний шлях (приклад), власника root і відсутність прав запису в інших користувачів для системної програми та батьківських каталогів. Виконуйте setcap лише якщо getcap не повідомляє про наявні capabilities. arp-scan має підтримувати libcap.\n\nПеревірити:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nЛише якщо getcap виконано успішно без виводу:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "zh-cn": "缺少 ARP 扫描权限。\n\n仅在检测到权限错误时，通过 SSH 在实例所在的 Linux 主机上手动修复。核实实际路径（示例）、root 所有权，以及系统可执行文件和上级目录不允许其他用户写入。仅当 getcap 未显示现有 capabilities 时才执行 setcap。 arp-scan 必须支持 libcap。\n\n检查：\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\n仅当 getcap 成功且无输出时：\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”"
-            },
-            "ok": {
-              "en": "No ARP scan permission error detected.",
-              "de": "Kein Berechtigungsfehler für ARP-Scan erkannt.",
-              "ru": "Ошибок разрешения ARP не обнаружено.",
-              "pt": "Nenhum erro de permissão ARP detetado.",
-              "nl": "Geen ARP-machtigingsfout gevonden.",
-              "fr": "Aucune erreur d’autorisation ARP détectée.",
-              "it": "Nessun errore di autorizzazione ARP rilevato.",
-              "es": "No se detectó ningún error de permiso ARP.",
-              "pl": "Nie wykryto błędu uprawnień ARP.",
-              "uk": "Помилок дозволу ARP не виявлено.",
-              "zh-cn": "未检测到 ARP 权限错误。"
-            }
-          },
-          "timeout": 20000,
-          "showProcess": true,
-          "variant": "outlined",
-          "xs": 5,
-          "sm": 5,
-          "color": "primary",
-          "md": 3,
-          "lg": 2,
-          "xl": 2,
-          "controlStyle": {
-            "textTransform": "none",
-            "minHeight": 40,
-            "lineHeight": 1.2,
-            "overflowWrap": "anywhere"
-          }
-        },
-        "_arpRepair": {
-          "type": "sendTo",
-          "label": {
-            "en": "Repair ARP scan permission",
-            "de": "ARP-Scan-Berechtigung herstellen",
-            "ru": "Исправить разрешение ARP",
-            "pt": "Corrigir permissão de pesquisa ARP",
-            "nl": "ARP-scanmachtiging herstellen",
-            "fr": "Réparer l’autorisation ARP",
-            "it": "Ripristina autorizzazione ARP",
-            "es": "Reparar permiso ARP",
-            "pl": "Napraw uprawnienia ARP",
-            "uk": "Відновити дозвіл ARP",
-            "zh-cn": "修复 ARP 扫描权限"
-          },
-          "command": "repairArpScanPermission",
-          "jsonData": "\"confirm\"",
-          "confirm": {
-            "type": "warning",
-            "text": {
-              "en": "Allow the system arp-scan executable on this instance host to open raw sockets? This changes a Linux file capability.",
-              "de": "Dem Systemprogramm arp-scan auf dem Host dieser Instanz Raw-Sockets erlauben? Dadurch wird eine Linux-Dateiberechtigung geändert.",
-              "ru": "Разрешить системной программе arp-scan открывать raw-сокеты?",
-              "pt": "Permitir sockets raw ao arp-scan neste host?",
-              "nl": "Raw sockets toestaan aan arp-scan op deze host?",
-              "fr": "Autoriser arp-scan à ouvrir des sockets bruts sur cet hôte ?",
-              "it": "Consentire ad arp-scan di aprire socket raw su questo host?",
-              "es": "¿Permitir sockets sin procesar a arp-scan en este host?",
-              "pl": "Zezwolić arp-scan na otwieranie surowych gniazd?",
-              "uk": "Дозволити arp-scan відкривати raw-сокети?",
-              "zh-cn": "允许此主机上的 arp-scan 打开原始套接字？"
-            }
-          },
-          "result": {
-            "ok": {
-              "en": "Permission applied. Wait for the next scan to verify detection.",
-              "de": "Berechtigung gesetzt. Der nächste Scan prüft die Erkennung.",
-              "ru": "Разрешение установлено. Дождитесь следующего сканирования.",
-              "pt": "Permissão aplicada. Aguarde a próxima pesquisa.",
-              "nl": "Machtiging ingesteld. Wacht op de volgende scan.",
-              "fr": "Autorisation appliquée. Attendez la prochaine analyse.",
-              "it": "Autorizzazione applicata. Attendi la prossima scansione.",
-              "es": "Permiso aplicado. Espera al siguiente escaneo.",
-              "pl": "Nadano uprawnienie. Poczekaj na następne skanowanie.",
-              "uk": "Дозвіл надано. Дочекайтеся наступного сканування.",
-              "zh-cn": "权限已设置。等待下一次扫描验证。"
-            }
-          },
-          "error": {
-            "denied": {
-              "en": "Repair not available. Automatic repair requires a detected permission error, the signed-in built-in Admin user, a compatible controller and no other repair in progress.\n\nManual repair via SSH on the Linux instance host, only for a detected permission error. Verify the actual path (example), root ownership and that the system executable and its parent directories are not writable by other users. Run setcap only if getcap reports no existing capabilities. arp-scan must support libcap.\n\nCheck:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nThen, only if getcap succeeds without output:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "de": "Automatische Reparatur nicht möglich. Erfordert Anmeldung als Admin, kompatiblen Controller, erkannten Fehler und keine laufende Reparatur.\n\nManuell per SSH auf dem Linux-Host als Admin, nur bei erkanntem Fehler. Tatsächlichen Pfad (Beispiel), Systemprogramm und Verzeichnisse prüfen: root, für andere nicht schreibbar. arp-scan muss libcap unterstützen.\n\nPrüfen:\n„namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan“\n\nNur wenn getcap erfolgreich und ohne Ausgabe ist:\n„sudo setcap cap_net_raw=p /usr/sbin/arp-scan“",
-              "ru": "Исправление недоступно. Для автоматического исправления нужны обнаруженная ошибка, вход встроенного администратора, совместимый контроллер и отсутствие другой активной процедуры исправления.\n\nРучное исправление по SSH на Linux-хосте экземпляра только при обнаруженной ошибке разрешений. Проверьте фактический путь (пример), владельца root и отсутствие прав записи у других пользователей для системной программы и родительских каталогов. Выполняйте setcap только если getcap не показывает существующих capabilities. arp-scan должен поддерживать libcap.\n\nПроверка:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nТолько если getcap выполнен успешно и ничего не вывел:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "pt": "Reparação indisponível. A reparação automática exige um erro detetado, sessão iniciada como Admin, um controlador compatível e nenhuma outra reparação em curso.\n\nReparação manual por SSH no host Linux da instância, apenas se houver erro de permissões. Verifique o caminho real (exemplo), a propriedade root e que o executável do sistema e os diretórios superiores não permitem escrita por outros utilizadores. Execute setcap apenas se getcap não indicar capabilities existentes. arp-scan deve suportar libcap.\n\nVerificar:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nSó se getcap terminar com sucesso e sem saída:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "nl": "Herstel niet beschikbaar. Automatisch herstellen vereist een gedetecteerde fout, aanmelding als ingebouwde Admin, een compatibele controller en geen andere lopende reparatie.\n\nHandmatig herstellen via SSH op de Linux-host van de instantie, alleen bij een gedetecteerde machtigingsfout. Controleer het werkelijke pad (voorbeeld), eigenaar root en of andere gebruikers geen schrijfrechten hebben op het systeembestand en de bovenliggende mappen. Voer setcap uitsluitend uit als getcap geen bestaande capabilities meldt. arp-scan moet libcap ondersteunen.\n\nControleren:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nAlleen als getcap slaagt zonder uitvoer:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "fr": "Réparation indisponible. La réparation automatique nécessite une erreur détectée, une connexion en tant qu’Admin intégré, un contrôleur compatible et aucune autre réparation en cours.\n\nRéparation manuelle via SSH sur l’hôte Linux de l’instance, uniquement si une erreur de permission est détectée. Vérifiez le chemin réel (exemple), le propriétaire root et l’absence de droits d’écriture pour les autres utilisateurs sur le programme système et ses répertoires parents. Exécutez setcap uniquement si getcap n’indique aucune capability existante. arp-scan doit prendre en charge libcap.\n\nVérifier :\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nUniquement si getcap réussit sans sortie :\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "it": "Riparazione non disponibile. La riparazione automatica richiede un errore rilevato, accesso come Admin integrato, controller compatibile e nessun’altra riparazione in corso.\n\nRiparazione manuale via SSH sul host Linux dell’istanza, solo se è stato rilevato un errore di autorizzazione. Verificare il percorso effettivo (esempio), il proprietario root e che il programma di sistema e le directory superiori non siano scrivibili da altri utenti. Eseguire setcap solo se getcap non indica capability esistenti. arp-scan deve supportare libcap.\n\nVerificare:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nSolo se getcap termina correttamente senza output:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "es": "Reparación no disponible. La reparación automática requiere un error detectado, sesión iniciada como Admin integrado, un controlador compatible y ninguna otra reparación en curso.\n\nReparación manual por SSH en el host Linux de la instancia, solo si se detectó un error de permisos. Compruebe la ruta real (ejemplo), el propietario root y que el programa del sistema y los directorios superiores no sean modificables por otros usuarios. Ejecute setcap solo si getcap no muestra capabilities existentes. arp-scan debe admitir libcap.\n\nComprobar:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nSolo si getcap termina correctamente sin salida:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "pl": "Naprawa niedostępna. Automatyczna naprawa wymaga wykrytego błędu, zalogowanego wbudowanego administratora, zgodnego kontrolera i braku innej trwającej naprawy.\n\nRęczna naprawa przez SSH na hoście Linux instancji, tylko po wykryciu błędu uprawnień. Sprawdź rzeczywistą ścieżkę (przykład), właściciela root i brak uprawnień zapisu dla innych użytkowników do programu systemowego oraz katalogów nadrzędnych. Uruchom setcap tylko wtedy, gdy getcap nie zgłasza istniejących capabilities. arp-scan musi obsługiwać libcap.\n\nSprawdź:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nTylko jeśli getcap zakończy się pomyślnie bez wyniku:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "uk": "Виправлення недоступне. Для автоматичного виправлення потрібні виявлена помилка, вхід вбудованого адміністратора, сумісний контролер і відсутність іншого поточного виправлення.\n\nРучне виправлення через SSH на Linux-хості екземпляра лише за виявленої помилки дозволів. Перевірте фактичний шлях (приклад), власника root і відсутність прав запису в інших користувачів для системної програми та батьківських каталогів. Виконуйте setcap лише якщо getcap не повідомляє про наявні capabilities. arp-scan має підтримувати libcap.\n\nПеревірити:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nЛише якщо getcap виконано успішно без виводу:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "zh-cn": "无法修复。自动修复要求检测到权限错误、使用内置管理员登录、兼容的控制器，且没有其他正在进行的修复。\n\n仅在检测到权限错误时，通过 SSH 在实例所在的 Linux 主机上手动修复。核实实际路径（示例）、root 所有权，以及系统可执行文件和上级目录不允许其他用户写入。仅当 getcap 未显示现有 capabilities 时才执行 setcap。 arp-scan 必须支持 libcap。\n\n检查：\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\n仅当 getcap 成功且无输出时：\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”"
-            },
-            "failed": {
-              "en": "Repair failed. Check the adapter log and README for host requirements.\n\nManual repair via SSH on the Linux instance host, only for a detected permission error. Verify the actual path (example), root ownership and that the system executable and its parent directories are not writable by other users. Run setcap only if getcap reports no existing capabilities. arp-scan must support libcap.\n\nCheck:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nThen, only if getcap succeeds without output:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "de": "Reparatur fehlgeschlagen. Adapterprotokoll und README zu den Host-Anforderungen prüfen.\n\nManuell per SSH auf dem Linux-Host als Admin, nur bei erkanntem Fehler. Tatsächlichen Pfad (Beispiel), Systemprogramm und Verzeichnisse prüfen: root, für andere nicht schreibbar. arp-scan muss libcap unterstützen.\n\nPrüfen:\n„namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan“\n\nNur wenn getcap erfolgreich und ohne Ausgabe ist:\n„sudo setcap cap_net_raw=p /usr/sbin/arp-scan“",
-              "ru": "Не удалось исправить. Проверьте журнал и README.\n\nРучное исправление по SSH на Linux-хосте экземпляра только при обнаруженной ошибке разрешений. Проверьте фактический путь (пример), владельца root и отсутствие прав записи у других пользователей для системной программы и родительских каталогов. Выполняйте setcap только если getcap не показывает существующих capabilities. arp-scan должен поддерживать libcap.\n\nПроверка:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nТолько если getcap выполнен успешно и ничего не вывел:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "pt": "Falha na reparação. Consulte o registo e README.\n\nReparação manual por SSH no host Linux da instância, apenas se houver erro de permissões. Verifique o caminho real (exemplo), a propriedade root e que o executável do sistema e os diretórios superiores não permitem escrita por outros utilizadores. Execute setcap apenas se getcap não indicar capabilities existentes. arp-scan deve suportar libcap.\n\nVerificar:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nSó se getcap terminar com sucesso e sem saída:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "nl": "Herstel mislukt. Controleer logboek en README.\n\nHandmatig herstellen via SSH op de Linux-host van de instantie, alleen bij een gedetecteerde machtigingsfout. Controleer het werkelijke pad (voorbeeld), eigenaar root en of andere gebruikers geen schrijfrechten hebben op het systeembestand en de bovenliggende mappen. Voer setcap uitsluitend uit als getcap geen bestaande capabilities meldt. arp-scan moet libcap ondersteunen.\n\nControleren:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nAlleen als getcap slaagt zonder uitvoer:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "fr": "Échec. Vérifiez le journal et README.\n\nRéparation manuelle via SSH sur l’hôte Linux de l’instance, uniquement si une erreur de permission est détectée. Vérifiez le chemin réel (exemple), le propriétaire root et l’absence de droits d’écriture pour les autres utilisateurs sur le programme système et ses répertoires parents. Exécutez setcap uniquement si getcap n’indique aucune capability existante. arp-scan doit prendre en charge libcap.\n\nVérifier :\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nUniquement si getcap réussit sans sortie :\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "it": "Riparazione non riuscita. Consulta il log e README.\n\nRiparazione manuale via SSH sul host Linux dell’istanza, solo se è stato rilevato un errore di autorizzazione. Verificare il percorso effettivo (esempio), il proprietario root e che il programma di sistema e le directory superiori non siano scrivibili da altri utenti. Eseguire setcap solo se getcap non indica capability esistenti. arp-scan deve supportare libcap.\n\nVerificare:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nSolo se getcap termina correttamente senza output:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "es": "Error de reparación. Consulta el registro y README.\n\nReparación manual por SSH en el host Linux de la instancia, solo si se detectó un error de permisos. Compruebe la ruta real (ejemplo), el propietario root y que el programa del sistema y los directorios superiores no sean modificables por otros usuarios. Ejecute setcap solo si getcap no muestra capabilities existentes. arp-scan debe admitir libcap.\n\nComprobar:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nSolo si getcap termina correctamente sin salida:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "pl": "Naprawa nie powiodła się. Sprawdź log i README.\n\nRęczna naprawa przez SSH na hoście Linux instancji, tylko po wykryciu błędu uprawnień. Sprawdź rzeczywistą ścieżkę (przykład), właściciela root i brak uprawnień zapisu dla innych użytkowników do programu systemowego oraz katalogów nadrzędnych. Uruchom setcap tylko wtedy, gdy getcap nie zgłasza istniejących capabilities. arp-scan musi obsługiwać libcap.\n\nSprawdź:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nTylko jeśli getcap zakończy się pomyślnie bez wyniku:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "uk": "Відновлення не вдалося. Перевірте журнал і README.\n\nРучне виправлення через SSH на Linux-хості екземпляра лише за виявленої помилки дозволів. Перевірте фактичний шлях (приклад), власника root і відсутність прав запису в інших користувачів для системної програми та батьківських каталогів. Виконуйте setcap лише якщо getcap не повідомляє про наявні capabilities. arp-scan має підтримувати libcap.\n\nПеревірити:\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\nЛише якщо getcap виконано успішно без виводу:\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”",
-              "zh-cn": "修复失败。请检查日志和 README。\n\n仅在检测到权限错误时，通过 SSH 在实例所在的 Linux 主机上手动修复。核实实际路径（示例）、root 所有权，以及系统可执行文件和上级目录不允许其他用户写入。仅当 getcap 未显示现有 capabilities 时才执行 setcap。 arp-scan 必须支持 libcap。\n\n检查：\n“namei -l /usr/sbin/arp-scan; getcap /usr/sbin/arp-scan”\n\n仅当 getcap 成功且无输出时：\n“sudo setcap cap_net_raw=p /usr/sbin/arp-scan”"
-            }
-          },
-          "timeout": 20000,
-          "showProcess": true,
-          "variant": "outlined",
-          "xs": 7,
-          "sm": 7,
-          "md": 5,
-          "lg": 3,
-          "xl": 2,
-          "controlStyle": {
-            "textTransform": "none",
-            "minHeight": 40,
-            "lineHeight": 1.2,
-            "overflowWrap": "anywhere"
-          }
+        "_permissions": {
+          "type": "custom",
+          "url": "discovery/099b17ce6e3d94f4e552/customComponents.js",
+          "name": "Radar2Discovery_099b17ce6e3d94f4e552/Components/PermissionDiagnostics",
+          "guiApi": 2,
+          "i18n": false,
+          "doNotSave": true,
+          "xs": 12
         }
       }
     }

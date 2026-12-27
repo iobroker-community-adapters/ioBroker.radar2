@@ -87,7 +87,7 @@ describe('Native Admin JSONConfig', () => {
         const match = dialog.url.match(/^discovery\/([a-f0-9]{20})\/customComponents\.js$/);
         assert.ok(match);
         const remote = 'Radar2Discovery_' + match[1];
-        for (const [component, schema] of [['Discovery', dialog], ['DeviceEditor', fields._devicesEditor], ['ControllerChoice', fields._controllerChoice], ['KnownIpChips', fields._knownIPsChips], ['KnownBluetoothChips', fields._knownBTsChips]]) {
+        for (const [component, schema] of [['Discovery', dialog], ['DeviceEditor', fields._devicesEditor], ['ControllerChoice', fields._controllerChoice], ['KnownIpChips', fields._knownIPsChips], ['KnownBluetoothChips', fields._knownBTsChips], ['PermissionDiagnostics', fields._permissions]]) {
             assert.equal(schema.url, dialog.url);
             assert.equal(schema.name, remote + '/Components/' + component);
         }
@@ -119,8 +119,11 @@ describe('Native Admin JSONConfig', () => {
     });
 
     it('only exposes narrowly scoped, explicitly confirmed repairs and bounded read-only checks', () => {
-        const buttons = Object.values(fields).filter(field => field.type === 'sendTo');
-        assert.equal(buttons.length, 7);
+        const buttons = require('../src-admin/src/permissionDefinitions.json').flatMap(row => [row.check, row.repair]);
+        assert.equal(buttons.length, 6);
+        assert.equal(fields._permissions.type, 'custom');
+        assert.equal(fields._permissions.doNotSave, true);
+        assert.equal(fields._permissions.guiApi, 2);
         for (const suffix of ['L2ping', 'ArpScan', 'Hcitool']) {
             const check = buttons.find(button => button.command === (suffix === 'L2ping'
                 ? 'getBluetoothPermissionStatus' : 'get' + suffix + 'PermissionStatus'));
@@ -140,26 +143,21 @@ describe('Native Admin JSONConfig', () => {
         }
     });
 
-    it('shows the specific manual SSH guidance only for missing or unsuccessful permission repairs', () => {
-        for (const [prefix, executable, capability] of [
-            ['bt', '/usr/bin/l2ping', 'cap_net_raw=ep'],
-            ['hci', '/usr/bin/hcitool', 'cap_net_admin,cap_net_raw=ep'],
-            ['arp', '/usr/sbin/arp-scan', 'cap_net_raw=p'],
+    it('offers only the exact capability for each supported manual repair', () => {
+        const { permissionManualCommand } = require('../src-admin/src/permissionManualCommand.ts');
+        for (const [utility, capability] of [
+            ['l2ping', 'cap_net_raw=ep'],
+            ['hcitool', 'cap_net_admin,cap_net_raw=ep'],
+            ['arp-scan', 'cap_net_raw=p'],
         ]) {
-            const check = config.items._diagnose.items['_' + prefix + 'Check'];
-            const repair = config.items._diagnose.items['_' + prefix + 'Repair'];
-            for (const language of Object.keys(check.result.missing)) {
-                for (const message of [check.result.missing[language], repair.error.denied[language], repair.error.failed[language]]) {
-                    assert.ok(message.includes('namei -l ' + executable));
-                    assert.ok(message.includes('getcap ' + executable));
-                    assert.ok(message.includes('sudo setcap ' + capability + ' ' + executable));
-                    assert.ok(message.includes('root'));
-                    if (prefix === 'arp') assert.ok(message.includes('libcap'));
-                }
-                assert.ok(!check.result.ok[language].includes('sudo setcap'));
-                assert.ok(!repair.result.ok[language].includes('sudo setcap'));
-            }
+            const command = permissionManualCommand(utility);
+            assert.ok(command.includes('trusted ' + utility));
+            assert.ok(command.includes('"$set" ' + capability + ' "$p"'));
+            assert.ok(command.includes('[ -z "$existing" ] || fail'));
+            assert.ok(command.includes('Linux'));
+            if (utility === 'arp-scan') assert.ok(command.includes('libcap'));
         }
+        assert.throws(() => permissionManualCommand('node'), /Unsupported utility/);
     });
 
     it('shows service editors alongside devices and keeps native service settings hidden', () => {
@@ -211,5 +209,6 @@ describe('Native Admin JSONConfig', () => {
             }
         }
         validateLabels(config);
+        validateLabels(require('../src-admin/src/permissionDefinitions.json'));
     });
 });
