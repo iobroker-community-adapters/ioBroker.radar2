@@ -140,6 +140,28 @@ describe('Native Admin JSONConfig', () => {
         }
     });
 
+    it('shows the specific manual SSH guidance only for missing or unsuccessful permission repairs', () => {
+        for (const [prefix, executable, capability] of [
+            ['bt', '/usr/bin/l2ping', 'cap_net_raw=ep'],
+            ['hci', '/usr/bin/hcitool', 'cap_net_admin,cap_net_raw=ep'],
+            ['arp', '/usr/sbin/arp-scan', 'cap_net_raw=p'],
+        ]) {
+            const check = config.items._diagnose.items['_' + prefix + 'Check'];
+            const repair = config.items._diagnose.items['_' + prefix + 'Repair'];
+            for (const language of Object.keys(check.result.missing)) {
+                for (const message of [check.result.missing[language], repair.error.denied[language], repair.error.failed[language]]) {
+                    assert.ok(message.includes('namei -l ' + executable));
+                    assert.ok(message.includes('getcap ' + executable));
+                    assert.ok(message.includes('sudo setcap ' + capability + ' ' + executable));
+                    assert.ok(message.includes('root'));
+                    if (prefix === 'arp') assert.ok(message.includes('libcap'));
+                }
+                assert.ok(!check.result.ok[language].includes('sudo setcap'));
+                assert.ok(!repair.result.ok[language].includes('sudo setcap'));
+            }
+        }
+    });
+
     it('shows service editors alongside devices and keeps native service settings hidden', () => {
         const services = config.items._devices.items;
         assert.deepEqual(services.websites.items.map(item => item.attr), ['name', 'url', 'enabled']);

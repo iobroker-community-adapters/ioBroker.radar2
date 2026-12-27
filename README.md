@@ -94,7 +94,7 @@ sudo apt-get install bluez
 
 System ping does not require adding file capabilities to Node.js or to the ARP neighbor-table utility. For direct Noble BLE scanning, the required privileges and native driver setup depend on the platform and selected Noble transport; consult the [Noble documentation](https://github.com/stoprocent/noble) and the host security policy. Do not blanket-grant Linux network-administration capabilities to Node.js. Alternatively, use the BLE gateway to share a controller. The adapter does not automatically grant privileges at startup.
 
-The instance settings use the native Admin interface, with three tabs for configured devices and additional services, network and Bluetooth, and diagnostics and permissions. Existing device lists and address formats remain compatible. In Diagnostics & permissions, the three permission categories are displayed in clearly separated rows, with a check and a repair action for each. Use **Check permission** to display the last detected permission status and **Repair … permission** only if a repair is required. The instance must be running; repair still requires explicit confirmation.
+The instance settings use the native Admin interface, with three tabs for configured devices and additional services, network and Bluetooth, and diagnostics and permissions. Existing device lists and address formats remain compatible. In Diagnostics & permissions, the three permission categories are displayed in clearly separated rows, with a check and a repair action for each. Use **Check permission** to display the last detected permission status and **Repair … permission** only if a repair is required. The instance must be running; repair still requires explicit confirmation. If the check reports a missing permission or the automatic repair is unavailable, the dialog also shows the corresponding manual SSH commands for a Linux host administrator. Verify the trusted system executable, directories and existing capabilities first; the commands are examples and are not executed automatically.
 
 For classic Bluetooth, Radar2 detects a missing socket permission from `l2ping` and reports it in the log and System Health (on Admin versions supporting adapter health). If this happens, open the Radar2 instance settings and click **Repair Bluetooth permission**. Confirm the change. The repair grants only `CAP_NET_RAW` to the root-owned system `l2ping` executable, on the host running that instance. It requires the authenticated built-in Admin user, js-controller 7.2.5 or newer with authenticated Admin messaging, Linux, and an existing non-interactive sudo permission. No rights are changed during startup. The next successful Bluetooth scan verifies whether the issue is resolved. Existing file capabilities are not overwritten. If the repair is unavailable (for example on a hardened or containerized installation), ask your host administrator to check the security policy. On a suitable Linux host, the administrator can manually grant the minimum capability only after verifying the root-owned, non-writable system executable and its parent directories and confirming that the file has no existing capabilities. For example, use the actual trusted absolute system path on that host:
 
@@ -105,6 +105,14 @@ sudo setcap cap_net_raw=ep /usr/bin/l2ping
 ```
 
 When using the legacy BLE scanner (hcitool), a local privilege error is also reported in System Health as `hcitoolPermission`. In **Diagnostics & permissions**, under System permissions, select **Repair hcitool permission** and confirm. The same authenticated-admin, trusted-system-binary, existing-capabilities and non-interactive-sudo safeguards apply. The repair grants only `CAP_NET_ADMIN` and `CAP_NET_RAW` to hcitool, not to Node.js or hciconfig; no rights are changed during startup. The next positively started BLE scan verifies recovery. I/O errors or unavailable Bluetooth controllers are not treated as missing privileges. Noble and BLE gateway do not require this repair. Radar2 ends its native scans with SIGINT before stopping or restarting and no longer powers the Bluetooth controller down and up for each legacy BLE scan. Do not run independent raw-HCI scanners concurrently on the same controller. An I/O error after an interrupted scan is not a permission problem: first check for competing or stale scans. See [hcitool troubleshooting](docs/test-matrix.md#hcitool-troubleshooting-and-safe-recovery) for the verified recovery procedure.
+
+If a verified legacy hcitool permission error requires manual repair, use the actual trusted absolute path on the Linux host and verify it as described above:
+
+```bash
+getcap /usr/bin/hcitool
+# Only if the verified executable is here and getcap produces no output:
+sudo setcap cap_net_admin,cap_net_raw=ep /usr/bin/hcitool
+```
 
 Classic Bluetooth detection may require this again after a BlueZ package update; BLE gateway and IP-only detection do not require it. If you update node or other system tools the relevant permissions above may need to be restored.
 
@@ -208,7 +216,7 @@ The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run bui
 -->
 ### **WORK IN PROGRESS**
 - (@Voodoo2man) Restored per-device monitoring and configurable away delays in seconds, including when adding discovered devices.
-- (@Voodoo2man) Consolidated device and service settings, added individual service polling intervals, and improved responsive discovery and permission layouts.
+- (@Voodoo2man) Consolidated device and service settings, added individual service polling intervals, and improved responsive discovery and permission layouts, including manual SSH repair guidance.
 - (@Voodoo2man) Replaced the weather warning text flag with a Short/Detailed selector and corrected the interpretation of legacy string and boolean settings.
 - (@Voodoo2man) Displayed known IP and Bluetooth addresses as editable chips with validated multi-address paste and preserved existing configuration formats.
 - (@Voodoo2man) Simplified Bluetooth source selection with an automatic mode, detected local controllers and BLE Gateway instances while preserving existing configurations.
