@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { DeviceDiscovery, mayReadDiscovery, inventoryOnlyObservation, explicitArpArguments, DiscoveryScanLock, discoveryStatusText } = require('../build/deviceDiscovery');
+const { DeviceDiscovery, mayReadDiscovery, hasAuthenticatedAdminInstance, inventoryOnlyObservation, explicitArpArguments, DiscoveryScanLock, discoveryStatusText } = require('../build/deviceDiscovery');
 const {appendDiscoverySelection}=require('../build/discoverySelection');
 const now = Date.now();
 const one = '02:00:00:00:00:01';
@@ -67,9 +67,32 @@ describe('device discovery', () => {
         assert.equal(explicitArpArguments('--localnet --interface=wlan0'),'--localnet --interface=wlan0');
         for (const arg of ['',undefined,'-l; ls','-l $(ls)','-l | ls','-l\nls','-l `ls`']) assert.equal(explicitArpArguments(arg),'');
     });
-    it('restricts reading and refreshing to authenticated Admin settings', () => {
-        assert.equal(mayReadDiscovery({from:'system.adapter.admin.1',user:'system.user.admin'}), true);
-        for (const msg of [{from:'system.adapter.javascript.0', user:'system.user.admin'}, {from:'system.adapter.admin.0'}, {from:'system.adapter.admin.0',user:'system.user.guest'}]) assert.equal(mayReadDiscovery(msg), false);
+    it('respects the Admin sender, administrator membership and explicitly configured no-login defaults', () => {
+        const from = 'system.adapter.admin.1';
+        const user = {_id:'system.user.fixture',type:'user',common:{enabled:true}};
+        const group = {_id:'system.group.administrator',type:'group',common:{members:[user._id]}};
+        const instance = {_id:from,type:'instance',common:{enabled:true,name:'admin'},native:{auth:false,defaultUser:'fixture',accessLimit:false}};
+        assert.equal(mayReadDiscovery({from,user:'system.user.admin'}),true);
+        assert.equal(mayReadDiscovery({from,user:user._id},null,user,group),true);
+        assert.equal(mayReadDiscovery({from},instance,user,group),true);
+        assert.equal(mayReadDiscovery({from},{...instance,native:{...instance.native,defaultUser:'admin'}}),true);
+        assert.equal(mayReadDiscovery({from},{...instance,native:{...instance.native,defaultUser:user._id}},user,group),true);
+        for (const msg of [{from:'system.adapter.javascript.0', user:'system.user.admin'}, {from}, {from,user:'system.user.guest'}]) {
+            assert.equal(mayReadDiscovery(msg), false);
+        }
+        // An explicitly named guest never falls back to the configured administrator.
+        assert.equal(mayReadDiscovery({from,user:'system.user.guest'},instance,user,group),false);
+        for (const native of [{auth:true},{defaultUser:'guest'},{defaultUser:undefined},{accessLimit:true},{accessLimit:undefined},{accessApplyRights:true},{whiteListEnabled:true},{whiteListSettings:{default:{}}}]) {
+            assert.equal(mayReadDiscovery({from},{...instance,native:{...instance.native,...native}},user,group),false);
+        }
+        assert.equal(mayReadDiscovery({from},{...instance,_id:'system.adapter.admin.2'},user,group),false);
+        assert.equal(mayReadDiscovery({from},{...instance,common:{...instance.common,enabled:false}},user,group),false);
+        assert.equal(mayReadDiscovery({from},instance,{...user,common:{enabled:false}},group),false);
+        assert.equal(mayReadDiscovery({from},instance,user,{...group,common:{members:[]}}),false);
+        assert.equal(mayReadDiscovery({from},instance,user,{...group,common:{...group.common,enabled:false}}),false);
+        assert.equal(mayReadDiscovery({from},instance,user,null),false);
+        assert.equal(hasAuthenticatedAdminInstance(from,instance),false);
+        assert.equal(hasAuthenticatedAdminInstance(from,{...instance,native:{...instance.native,auth:true}}),true);
     });
     it('only adds explicit selections, preserves unsaved rows, avoids duplicates and names collisions', () => {
         const d = new DeviceDiscovery();

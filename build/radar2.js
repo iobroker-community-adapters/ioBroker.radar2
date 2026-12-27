@@ -48,6 +48,33 @@ const blockedParents = new Set();
 const pendingObservations = new Set();
 let repairingSystemPermission = false;
 let pingHealthCheck;
+// Read the actual sender's configuration on each fallback request; no cached
+// authorization can outlive a change to the Admin authentication settings.
+async function adminInstance(from) {
+    if (!(0, deviceDiscovery_1.isAdminMessageSender)(from)) {
+        return null;
+    }
+    const object = await A.adapter.getForeignObjectAsync(from).catch(() => null);
+    return object?.type === 'instance' ? object : null;
+}
+async function mayReadAdminDiscovery(message) {
+    if (!(0, deviceDiscovery_1.isAdminMessageSender)(message.from)) {
+        return false;
+    }
+    const instance = message.user === undefined ? await adminInstance(message.from) : null;
+    const principal = (0, deviceDiscovery_1.discoveryPrincipal)(message, instance);
+    if (!principal) {
+        return false;
+    }
+    if (principal === 'system.user.admin') {
+        return true;
+    }
+    const [user, group] = await Promise.all([
+        A.adapter.getForeignObjectAsync(principal).catch(() => null),
+        A.adapter.getForeignObjectAsync('system.group.administrator').catch(() => null),
+    ]);
+    return (0, deviceDiscovery_1.mayReadDiscovery)(message, instance, user?.type === 'user' ? user : null, group?.type === 'group' ? group : null);
+}
 async function unavailablePingFamilies() {
     if (!pingHealthCheck) {
         const families = new Set();
@@ -163,14 +190,20 @@ A.init(module, {
         else if (['repairL2pingPermission', 'repairArpScanPermission', 'repairHcitoolPermission'].includes(message.command)) {
             const arp = message.command === 'repairArpScanPermission';
             const hci = message.command === 'repairHcitoolPermission';
-            const missing = arp
+            const missing = () => arp
                 ? network.arpScanPermissionMissing
                 : hci
                     ? bluetooth.hcitoolPermissionMissing
                     : bluetooth.l2pingPermissionMissing;
             const repair = arp ? bluetoothPermission_1.repairArpScanPermission : hci ? bluetoothPermission_1.repairHcitoolPermission : bluetoothPermission_1.repairL2pingPermission;
             const program = arp ? 'ARP scan' : hci ? 'hcitool' : 'Bluetooth';
-            if (!(0, bluetoothPermission_1.mayRepairBluetooth)(message) || repairingSystemPermission || !missing) {
+            if (!(0, bluetoothPermission_1.mayRepairBluetooth)(message) ||
+                repairingSystemPermission ||
+                !missing() ||
+                !(0, deviceDiscovery_1.hasAuthenticatedAdminInstance)(message.from, await adminInstance(message.from)) ||
+                repairingSystemPermission ||
+                !missing() ||
+                A.signal.aborted) {
                 result = { status: 'denied', error: 'denied' };
             }
             else {
@@ -189,12 +222,12 @@ A.init(module, {
             }
         }
         else if (message.command === 'getBluetoothControllers') {
-            result = (0, deviceDiscovery_1.mayReadDiscovery)(message)
+            result = (await mayReadAdminDiscovery(message))
                 ? await (0, bluetoothControllers_1.listBluetoothControllers)()
                 : { status: 'unavailable', ids: [] };
         }
         else if (message.command === 'getDiscoveredDevices') {
-            if ((0, deviceDiscovery_1.mayReadDiscovery)(message)) {
+            if (await mayReadAdminDiscovery(message)) {
                 await discovery.enrichNetworkNames(A.signal);
                 result = discovery.options();
             }
@@ -204,13 +237,13 @@ A.init(module, {
         }
         else if (message.command === 'refreshDiscoveredDevices') {
             result =
-                (0, deviceDiscovery_1.mayReadDiscovery)(message) && (0, deviceDiscovery_1.isDiscoveryKind)(message.message)
+                (await mayReadAdminDiscovery(message)) && (0, deviceDiscovery_1.isDiscoveryKind)(message.message)
                     ? await refreshDiscovery(message.message)
                     : { error: 'denied' };
         }
         else if (message.command === 'addSelectedDiscovery') {
             result =
-                (0, deviceDiscovery_1.mayReadDiscovery)(message) && (0, deviceDiscovery_1.isDiscoveryKind)(message.message)
+                (await mayReadAdminDiscovery(message)) && (0, deviceDiscovery_1.isDiscoveryKind)(message.message)
                     ? {
                         native: {
                             [message.message === 'network' ? '_addNetwork' : '_addBluetooth']: (lastDiscoveryAdd =
@@ -220,7 +253,7 @@ A.init(module, {
                     : { error: 'denied' };
         }
         else if (message.command === 'migrateLegacyServices') {
-            const migrated = (0, deviceDiscovery_1.mayReadDiscovery)(message) ? (0, serviceConfig_1.migrateLegacyServices)(message.message) : null;
+            const migrated = (await mayReadAdminDiscovery(message)) ? (0, serviceConfig_1.migrateLegacyServices)(message.message) : null;
             result = migrated ? { native: migrated } : { error: 'invalid' };
         }
         else if (message.command === 'getBluetoothPermissionStatus') {
@@ -694,7 +727,7 @@ async function refreshDiscovery(kind) {
                     }));
                 }
                 else if (bluetooth.gateway) {
-                    status.push('BLE Gateway (cached observations)');
+                    status.push(bluetooth.gatewayAlive ? 'BLE Gateway (cached observations)' : 'BLE Gateway unavailable');
                 }
                 else if (!automaticBluetoothUnavailable && (scanBt || bluetooth.hasNoble)) {
                     const previous = bluetooth.scanTime;

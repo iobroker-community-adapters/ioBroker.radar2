@@ -368,6 +368,10 @@ class Bluetooth extends node_events_1.EventEmitter {
     get gateway() {
         return this._client ? this._gateway : '';
     }
+    /** Whether the selected BLE Gateway is currently running. */
+    get gatewayAlive() {
+        return this._client?.isGatewayAlive() === true;
+    }
     get device() {
         return this._device;
     }

@@ -270,6 +270,19 @@ const words: Record<string, string[]> = {
     ],
 };
 
+const deniedText: Record<string, string> = {
+    en: 'Device search requires administrator rights. Sign in as an administrator or check the Admin instance’s configured user.',
+    de: 'Die Gerätesuche benötigt Administratorrechte. Melde dich als Administrator an oder prüfe den eingestellten Benutzer der Admin-Instanz.',
+    ru: 'Поиск доступен только администратору. Войдите как Admin или используйте Admin без входа и ограничений.',
+    pt: 'A pesquisa só está disponível para Admin. Inicie sessão como Admin ou utilize uma instância sem autenticação e sem restrições.',
+    nl: 'Apparaten zoeken is alleen beschikbaar voor Admin. Meld u aan als Admin of gebruik een Admin-instantie zonder aanmelding en beperkingen.',
+    fr: 'La recherche est réservée à Admin. Connectez-vous comme Admin ou utilisez une instance Admin sans connexion ni restrictions.',
+    it: 'La ricerca è disponibile solo per Admin. Accedi come Admin o usa un’istanza Admin senza accesso e restrizioni.',
+    es: 'La búsqueda solo está disponible para Admin. Inicia sesión como Admin o usa una instancia Admin sin inicio de sesión ni restricciones.',
+    pl: 'Wyszukiwanie jest dostępne tylko dla Admin. Zaloguj się jako Admin lub użyj instancji bez logowania i ograniczeń.',
+    uk: 'Пошук доступний лише адміністратору. Увійдіть як Admin або використовуйте Admin без входу й обмежень.',
+    'zh-cn': '只有 Admin 可以搜索设备。请以 Admin 登录，或使用已配置为无需登录且不受限制的 Admin 实例。',
+};
 const expiredText: Record<string, string> = {
     en: 'Selected results are no longer available. Search again.',
     de: 'Ausgewählte Ergebnisse sind nicht mehr verfügbar. Erneut suchen.',
@@ -298,7 +311,7 @@ export default function Discovery(props: ConfigGenericProps) {
     const [filter, setFilter] = useState('');
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState('');
-    const [error, setError] = useState(false);
+    const [error, setError] = useState<string>('');
     const [delay, setDelay] = useState(() => initialDelayDraft(-1));
     const generation = useRef(0);
     const mounted = useRef(true);
@@ -334,7 +347,7 @@ export default function Discovery(props: ConfigGenericProps) {
         setRows([]);
         setSelected(new Set());
         setStatus('');
-        setError(false);
+        setError('');
         setFilter('');
         try {
             const response = (await Promise.race([
@@ -352,13 +365,13 @@ export default function Discovery(props: ConfigGenericProps) {
             const prefix = target === 'network' ? 'Network' : 'Bluetooth';
             const results = response?.native?.[`_discovered${prefix}`];
             if (!Array.isArray(results) || response.error) {
-                setError(true);
+                setError(response?.error === 'denied' ? deniedText[I18n.getLanguage()] || deniedText.en : t[14]);
                 return;
             }
             setRows(results.filter(isResult));
             setStatus(String(response.native?.[`_discovery${prefix}Status`] || ''));
         } catch {
-            if (mounted.current && sequence === generation.current) setError(true);
+            if (mounted.current && sequence === generation.current) setError(t[14]);
         } finally {
             clearTimeout(timer);
             if (mounted.current && sequence === generation.current) setLoading(false);
@@ -376,7 +389,7 @@ export default function Discovery(props: ConfigGenericProps) {
         setRows([]);
         setSelected(new Set());
         setLoading(false);
-        setError(false);
+        setError('');
         setStatus('');
     };
     const add = () => {
@@ -540,7 +553,7 @@ export default function Discovery(props: ConfigGenericProps) {
                                 <Typography>{t[12]}</Typography>
                             </Stack>
                         ) : error ? (
-                            <Alert severity="error">{t[14]}</Alert>
+                            <Alert severity="error">{error}</Alert>
                         ) : (
                             <Typography role="status" variant="body2">
                                 {status || `${rows.length} ${t[18]}`}

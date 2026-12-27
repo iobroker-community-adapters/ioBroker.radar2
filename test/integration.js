@@ -22,6 +22,45 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.ok(harness.hasLog('Discovery-only mode ready; no scheduled scans.'));
                 assert.ok(harness.isAdapterRunning());
                 assert.equal(harness.hasLog('first scan took'), false);
+                // Emulate messages from a disposable Admin instance through the isolated
+                // controller, not through a real network or a running Admin server.
+                const admin = 'system.adapter.admin.99';
+                const user = 'system.user.discoveryfixture';
+                const adminObject = {_id:admin,type:'instance',common:{name:'admin',enabled:true},native:{auth:false,defaultUser:user,accessLimit:false}};
+                await harness.objects.setObjectAsync(admin,adminObject);
+                await harness.objects.setObjectAsync(user,{_id:user,type:'user',common:{name:'Fixture',enabled:true},native:{}});
+                const groupId = 'system.group.administrator';
+                const previousGroup = await harness.objects.getObjectAsync(groupId);
+                await harness.objects.setObjectAsync(groupId,{...previousGroup,_id:groupId,type:'group',common:{...previousGroup?.common,name:'Administrators',members:[...(previousGroup?.common?.members || []),user]},native:previousGroup?.native || {}});
+                // @iobroker/testing's own sendTo uses this exact DB transport, but
+                // its public method has a fixed non-Admin sender. Use only in isolation.
+                harness.dbConnection.subscribeMessage(admin);
+                await new Promise(resolve=>setTimeout(resolve,200));
+                let id = 100;
+                const fromAdmin = (command,message,principal) => new Promise((resolve,reject)=>{
+                    const callbackId=id++;
+                    const handler=(stateId,response)=>{
+                        if(stateId!=='messagebox.'+admin || response?.callback?.id!==callbackId)return;
+                        clearTimeout(timer);harness.removeListener('stateChange',handler);resolve(response.message);
+                    };
+                    const timer=setTimeout(()=>{harness.removeListener('stateChange',handler);reject(new Error('Admin test reply timed out'));},5000);
+                    harness.on('stateChange',handler);
+                    harness.dbConnection.pushMessage('system.adapter.radar2.0',{command,message,from:admin,...(principal===undefined?{}:{user:principal}),callback:{message,id:callbackId,ack:false,time:Date.now()}},err=>{if(err){clearTimeout(timer);harness.removeListener('stateChange',handler);reject(err);}});
+                });
+                try {
+                    const selections=await fromAdmin('addSelectedDiscovery','network');
+                    assert.ok(selections.native._addNetwork);
+                    assert.ok((await fromAdmin('addSelectedDiscovery','bluetooth',user)).native._addBluetooth);
+                    assert.equal((await fromAdmin('addSelectedDiscovery','network','system.user.guest')).error,'denied');
+                    await harness.objects.setObjectAsync(admin,{...adminObject,native:{...adminObject.native,auth:true}});
+                    assert.equal((await fromAdmin('addSelectedDiscovery','network')).error,'denied');
+                    await harness.objects.setObjectAsync(admin,adminObject);
+                    assert.equal((await fromAdmin('repairL2pingPermission','confirm','system.user.admin')).error,'denied');
+                } finally {
+                    if(previousGroup)await harness.objects.setObjectAsync(groupId,previousGroup);
+                    await harness.objects.delObjectAsync(admin);
+                    await harness.objects.delObjectAsync(user);
+                }
                 assert.equal(harness.getLogs('error').length, 0);
             });
         });
