@@ -207,7 +207,8 @@ The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run bui
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-- (@Voodoo2man) Restored per-device monitoring and configurable away delays in seconds, including when adding discovered devices; simplified website and HP printer monitoring choices and added individual service polling intervals, consolidated defaults, weather and external IP into the device settings table.
+- (@Voodoo2man) Restored per-device monitoring and configurable away delays in seconds, including when adding discovered devices.
+- (@Voodoo2man) Consolidated device and service settings, added individual service polling intervals, and improved responsive discovery and permission layouts.
 - (@Voodoo2man) Replaced the weather warning text flag with a Short/Detailed selector and corrected the interpretation of legacy string and boolean settings.
 - (@Voodoo2man) Displayed known IP and Bluetooth addresses as editable chips with validated multi-address paste and preserved existing configuration formats.
 - (@Voodoo2man) Simplified Bluetooth source selection with an automatic mode, detected local controllers and BLE Gateway instances while preserving existing configurations.
