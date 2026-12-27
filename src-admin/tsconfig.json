@@ -15,7 +15,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    "types": ["@iobroker/types"]
+    "types": ["@iobroker/types", "node"]
   },
   "include": ["src", "vite.config.ts"]
 }

@@ -12,6 +12,7 @@
     "@module-federation/runtime": "^2.9.7",
     "@module-federation/vite": "^1.26.2",
     "@mui/material": "^9.2.0",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.4.0",
