@@ -416,7 +416,7 @@ export default function Discovery(props: ConfigGenericProps) {
                     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
                     gap: 1,
                     width: '100%',
-                    '@media (max-width: 379px)': { gridTemplateColumns: '1fr' },
+                    '@media (max-width: 319px)': { gridTemplateColumns: '1fr' },
                 }}
             >
                 <Button
@@ -428,7 +428,13 @@ export default function Discovery(props: ConfigGenericProps) {
                             <path d="M4 10h16v6H4zM7 16h2v3H7zm8 0h2v3h-2zM11 5h2v5h-2zM8 3h8v3H8zM1 18h6v2H1zm16 0h6v2h-6zM9 18h6v2H9z" />
                         </SvgIcon>
                     }
-                    sx={{ minWidth: 0, minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+                    sx={{
+                        minWidth: 0,
+                        minHeight: 44,
+                        whiteSpace: 'normal',
+                        overflowWrap: 'anywhere',
+                        '@media (max-width:600px)': { fontSize: '0.75rem', px: 1, lineHeight: 1.2 },
+                    }}
                     disabled={!props.alive || props.disabled || !validDraft}
                     onClick={() => open('network')}
                 >
@@ -443,7 +449,13 @@ export default function Discovery(props: ConfigGenericProps) {
                             <path d="M12 2v8.24L6.76 5 5.34 6.42 10.93 12l-5.59 5.59L6.76 19 12 13.76V22l6-6-4-4 4-4-6-6Zm2 4.83L15.17 8 14 9.17V6.83Zm0 8L15.17 16 14 17.17v-2.34Z" />
                         </SvgIcon>
                     }
-                    sx={{ minWidth: 0, minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+                    sx={{
+                        minWidth: 0,
+                        minHeight: 44,
+                        whiteSpace: 'normal',
+                        overflowWrap: 'anywhere',
+                        '@media (max-width:600px)': { fontSize: '0.75rem', px: 1, lineHeight: 1.2 },
+                    }}
                     disabled={!props.alive || props.disabled || !validDraft}
                     onClick={() => open('bluetooth')}
                 >

@@ -106,12 +106,15 @@
             "uk": "Введіть імена хостів або IP-адреси, мережеві MAC-адреси чи Bluetooth-адреси. Розділяйте комами. Спеціальні службові записи підтримуються.",
             "zh-cn": "输入主机名或 IP 地址、网络 MAC 地址或蓝牙地址。多个条目用逗号分隔。仍支持现有特殊服务条目。"
           },
-          "xs": 12
+          "xs": 12,
+          "style": {
+            "fontSize": "clamp(0.8125rem, 1.7vw, 1rem)"
+          }
         },
         "_discoveryDialog": {
           "type": "custom",
-          "url": "discovery/3101cd737b7e2a1159a0/customComponents.js",
-          "name": "Radar2Discovery_3101cd737b7e2a1159a0/Components/Discovery",
+          "url": "discovery/28213be3a337647e0781/customComponents.js",
+          "name": "Radar2Discovery_28213be3a337647e0781/Components/Discovery",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -123,8 +126,8 @@
         },
         "_devicesEditor": {
           "type": "custom",
-          "url": "discovery/3101cd737b7e2a1159a0/customComponents.js",
-          "name": "Radar2Discovery_3101cd737b7e2a1159a0/Components/DeviceEditor",
+          "url": "discovery/28213be3a337647e0781/customComponents.js",
+          "name": "Radar2Discovery_28213be3a337647e0781/Components/DeviceEditor",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -441,6 +444,42 @@
             }
           ],
           "hidden": true
+        },
+        "scandelay": {
+          "type": "text",
+          "hidden": true
+        },
+        "delayaway": {
+          "type": "text",
+          "hidden": true
+        },
+        "printerdelay": {
+          "type": "text",
+          "hidden": true
+        },
+        "external": {
+          "type": "text",
+          "hidden": true
+        },
+        "delayuwz": {
+          "type": "text",
+          "hidden": true
+        },
+        "numuwz": {
+          "type": "text",
+          "hidden": true
+        },
+        "longuwz": {
+          "type": "text",
+          "hidden": true
+        },
+        "websiteIntervalMinutes": {
+          "type": "text",
+          "hidden": true
+        },
+        "currencyIntervalMinutes": {
+          "type": "text",
+          "hidden": true
         }
       }
     },
@@ -462,8 +501,8 @@
       "items": {
         "_deviceRowsValidation": {
           "type": "custom",
-          "url": "discovery/3101cd737b7e2a1159a0/customComponents.js",
-          "name": "Radar2Discovery_3101cd737b7e2a1159a0/Components/DeviceRowsValidation",
+          "url": "discovery/28213be3a337647e0781/customComponents.js",
+          "name": "Radar2Discovery_28213be3a337647e0781/Components/DeviceRowsValidation",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -526,8 +565,8 @@
         },
         "_knownIPsChips": {
           "type": "custom",
-          "url": "discovery/3101cd737b7e2a1159a0/customComponents.js",
-          "name": "Radar2Discovery_3101cd737b7e2a1159a0/Components/KnownIpChips",
+          "url": "discovery/28213be3a337647e0781/customComponents.js",
+          "name": "Radar2Discovery_28213be3a337647e0781/Components/KnownIpChips",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -604,8 +643,8 @@
         },
         "_controllerChoice": {
           "type": "custom",
-          "url": "discovery/3101cd737b7e2a1159a0/customComponents.js",
-          "name": "Radar2Discovery_3101cd737b7e2a1159a0/Components/ControllerChoice",
+          "url": "discovery/28213be3a337647e0781/customComponents.js",
+          "name": "Radar2Discovery_28213be3a337647e0781/Components/ControllerChoice",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -671,8 +710,8 @@
         },
         "_knownBTsChips": {
           "type": "custom",
-          "url": "discovery/3101cd737b7e2a1159a0/customComponents.js",
-          "name": "Radar2Discovery_3101cd737b7e2a1159a0/Components/KnownBluetoothChips",
+          "url": "discovery/28213be3a337647e0781/customComponents.js",
+          "name": "Radar2Discovery_28213be3a337647e0781/Components/KnownBluetoothChips",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -709,282 +748,6 @@
         }
       }
     },
-    "_intervals": {
-      "type": "panel",
-      "label": {
-        "en": "Scan intervals",
-        "de": "Abfrageintervalle",
-        "ru": "Интервалы сканирования",
-        "pt": "Intervalos de pesquisa",
-        "nl": "Scanintervallen",
-        "fr": "Intervalles de scan",
-        "it": "Intervalli scansione",
-        "es": "Intervalos de escaneo",
-        "pl": "Interwały skanowania",
-        "uk": "Інтервали сканування",
-        "zh-cn": "扫描间隔"
-      },
-      "items": {
-        "_deviceRowsValidation": {
-          "type": "custom",
-          "url": "discovery/3101cd737b7e2a1159a0/customComponents.js",
-          "name": "Radar2Discovery_3101cd737b7e2a1159a0/Components/DeviceRowsValidation",
-          "guiApi": 2,
-          "i18n": false,
-          "xs": 12,
-          "doNotSave": true
-        },
-        "scandelay": {
-          "type": "text",
-          "label": {
-            "en": "Scan interval (s)",
-            "de": "Scanintervall (s)",
-            "ru": "Интервал сканирования (с)",
-            "pt": "Intervalo de varrimento (s)",
-            "nl": "Scaninterval (s)",
-            "fr": "Intervalle de scan (s)",
-            "it": "Intervallo scansione (s)",
-            "es": "Intervalo de escaneo (s)",
-            "pl": "Interwał skanowania (s)",
-            "uk": "Інтервал сканування (с)",
-            "zh-cn": "扫描间隔（秒）"
-          },
-          "help": {
-            "en": "Seconds between scans (minimum 15).",
-            "de": "Sekunden zwischen Scans (mindestens 15).",
-            "ru": "Задержка в секундах между сканированиями (>=15): ",
-            "pt": "Atraso, em segundos, entre as varreduras (>=15): ",
-            "nl": "Vertraging in seconden tussen de scans (>=15): ",
-            "fr": "Délai en secondes entre les analyses (>=15): ",
-            "it": "Il ritardo in secondi tra le scansioni (>=15): ",
-            "es": "De retardo, en segundos, entre las exploraciones (>=15): ",
-            "pl": "Opóźnienie w sekundach pomiędzy skanami (>=15): ",
-            "zh-cn": "延迟秒之间的扫描(>=15): ",
-            "uk": "Інтервал сканування у секундах (не менше 15)."
-          },
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "trim": false
-        },
-        "delayaway": {
-          "type": "text",
-          "label": {
-            "en": "Away delay (min)",
-            "de": "Abwesenheitsverzögerung (min)",
-            "ru": "Задержка отсутствия (мин)",
-            "pt": "Atraso de ausência (min)",
-            "nl": "Afwezigheidsvertraging (min)",
-            "fr": "Délai d’absence (min)",
-            "it": "Ritardo assenza (min)",
-            "es": "Retraso de ausencia (min)",
-            "pl": "Opóźnienie nieobecności (min)",
-            "uk": "Затримка відсутності (хв)",
-            "zh-cn": "离开延迟（分钟）"
-          },
-          "help": {
-            "en": "Minutes without detection before marking a device away (minimum 1).",
-            "de": "Minuten ohne Erkennung, bis ein Gerät als abwesend gilt (mindestens 1).",
-            "ru": "Сколько времени (в минутах) должно быть устройство не обнаружено, прежде чем он будет помечен как далеко' (>=1): ",
-            "pt": "Quanto tempo (em minutos) deve ser um dispositivo não for detectado antes de ser marcada como (>=1): ",
-            "nl": "Hoe lang (in minuten) moet een apparaat niet wordt gedetecteerd voordat het gemarkeerd als 'verwijderd' (>=1): ",
-            "fr": "Combien de temps (en minutes) doit être un périphérique non détecté avant qu'il est marqué comme' (>=1): ",
-            "it": "Quanto tempo (in minuti) dovrebbe essere un dispositivo non viene rilevato prima è segnato come assente' (>=1): ",
-            "es": "Cuánto tiempo (en minutos) debe ser un dispositivo no se detecta antes de que sea marcado como en la distancia' (>=1): ",
-            "pl": "Ile czasu (w minutach) powinno być urządzenie nie zostanie wykryte, zanim zostanie on oznaczony jako daleko' (>=1): ",
-            "zh-cn": "如何长(在分钟)应该是设备没有检测到它面前的标记，作为走'(>=1): ",
-            "uk": "Час відсутності пристрою у хвилинах (не менше 1)."
-          },
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "trim": false
-        },
-        "_printerHeader": {
-          "type": "header",
-          "size": 4,
-          "text": {
-            "en": "HP ink monitoring (legacy)",
-            "de": "HP-Tintenstände (Legacy)",
-            "ru": "Чернила HP (устаревшее)",
-            "pt": "Níveis de tinta HP (legado)",
-            "nl": "HP-inktniveaus (legacy)",
-            "fr": "Niveaux d’encre HP (ancien)",
-            "it": "Livelli inchiostro HP (legacy)",
-            "es": "Niveles de tinta HP (heredado)",
-            "pl": "Tusz HP (starsza funkcja)",
-            "uk": "Рівні чорнил HP (застаріле)",
-            "zh-cn": "HP 墨水监控（旧版）"
-          },
-          "xs": 12
-        },
-        "printerdelay": {
-          "type": "text",
-          "label": {
-            "en": "Printer ink check",
-            "de": "Druckertinten-Abfrage",
-            "ru": "Проверка чернил",
-            "pt": "Verificação de tinta",
-            "nl": "Inktcontrole",
-            "fr": "Contrôle d’encre",
-            "it": "Controllo inchiostro",
-            "es": "Comprobación de tinta",
-            "pl": "Kontrola tuszu",
-            "uk": "Перевірка чорнила",
-            "zh-cn": "打印机墨水检查"
-          },
-          "help": {
-            "en": "Minutes; minimum 100",
-            "de": "Minuten; mindestens 100",
-            "ru": "Минуты; минимум 100",
-            "pt": "Minutos; mínimo 100",
-            "nl": "Minuten; minimaal 100",
-            "fr": "Minutes ; minimum 100",
-            "it": "Minuti; minimo 100",
-            "es": "Minutos; mínimo 100",
-            "pl": "Minuty; minimum 100",
-            "uk": "Хвилини; мінімум 100",
-            "zh-cn": "分钟；最少 100"
-          },
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "trim": false
-        },
-        "_externalHeader": {
-          "type": "header",
-          "size": 4,
-          "text": {
-            "en": "External IP and weather warnings",
-            "de": "Externe IP und Unwetterwarnungen",
-            "ru": "Внешний IP и погода",
-            "pt": "IP externo e avisos meteorológicos",
-            "nl": "Extern IP en weerwaarschuwingen",
-            "fr": "IP externe et météo",
-            "it": "IP esterno e avvisi meteo",
-            "es": "IP externa y avisos meteorológicos",
-            "pl": "Zewnętrzne IP i pogoda",
-            "uk": "Зовнішній IP і погода",
-            "zh-cn": "外部 IP 和天气警报"
-          },
-          "xs": 12
-        },
-        "external": {
-          "type": "text",
-          "label": {
-            "en": "External IP / ECB interval",
-            "de": "Externe IP / EZB-Intervall",
-            "ru": "Интервал внешнего IP / ЕЦБ",
-            "pt": "Intervalo IP externo / BCE",
-            "nl": "Extern IP / ECB-interval",
-            "fr": "Intervalle IP externe / BCE",
-            "it": "Intervallo IP esterno / BCE",
-            "es": "Intervalo IP externa / BCE",
-            "pl": "Interwał zewnętrznego IP / EBC",
-            "uk": "Інтервал зовнішнього IP / ЄЦБ",
-            "zh-cn": "外部 IP / ECB 间隔"
-          },
-          "help": {
-            "en": "minutes; 0 = off",
-            "de": "Minuten; 0 = aus",
-            "ru": "минуты; 0 = выкл.",
-            "pt": "minutos; 0 = desligado",
-            "nl": "minuten; 0 = uit",
-            "fr": "minutes ; 0 = désactivé",
-            "it": "minuti; 0 = disattivato",
-            "es": "minutos; 0 = desactivado",
-            "pl": "minuty; 0 = wył.",
-            "uk": "хвилини; 0 = вимк.",
-            "zh-cn": "分钟；0 = 关闭"
-          },
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "trim": false
-        },
-        "delayuwz": {
-          "type": "text",
-          "label": {
-            "en": "Weather warning check",
-            "de": "Unwetterwarnungs-Abfrage",
-            "ru": "Проверка предупреждений",
-            "pt": "Verificação de avisos meteorológicos",
-            "nl": "Weerwaarschuwingen",
-            "fr": "Alertes météo",
-            "it": "Avvisi meteo",
-            "es": "Avisos meteorológicos",
-            "pl": "Ostrzeżenia pogodowe",
-            "uk": "Метеопопередження",
-            "zh-cn": "天气警报检查"
-          },
-          "help": {
-            "en": "minutes; 0 = off",
-            "de": "Minuten; 0 = aus",
-            "ru": "минуты; 0 = выкл.",
-            "pt": "minutos; 0 = desligado",
-            "nl": "minuten; 0 = uit",
-            "fr": "minutes ; 0 = désactivé",
-            "it": "minuti; 0 = disattivato",
-            "es": "minutos; 0 = desactivado",
-            "pl": "minuty; 0 = wył.",
-            "uk": "хвилини; 0 = вимк.",
-            "zh-cn": "分钟；0 = 关闭"
-          },
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "trim": false
-        },
-        "numuwz": {
-          "type": "text",
-          "label": {
-            "en": "Maximum weather warning entries",
-            "de": "Maximale Unwetterwarnungen",
-            "ru": "Сколько отдельных сообщений 0=все сообщения: ",
-            "pt": "Quantas separado mensagens 0=todas as mensagens: ",
-            "nl": "Hoeveel afzonderlijke berichten 0=alle berichten samen: ",
-            "fr": "Combien de séparer les messages 0=tous les messages: ",
-            "it": "Quante separata messaggi 0=tutti i messaggi insieme: ",
-            "es": "Cuántos separada de mensajes 0=todos los mensajes juntos: ",
-            "pl": "Ile poszczególnych wiadomości 0=wszystkie wiadomości: ",
-            "zh-cn": "有多少单独的消息0=的所有消息一起： ",
-            "uk": "Кількість окремих повідомлень (0 = усі разом)"
-          },
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "trim": false,
-          "help": {
-            "en": "0 = all warnings in one entry",
-            "de": "0 = alle Warnungen in einem Eintrag",
-            "ru": "0 = все предупреждения в одной записи",
-            "pt": "0 = todos os avisos numa entrada",
-            "nl": "0 = alle waarschuwingen in één invoer",
-            "fr": "0 = tous les avertissements dans une entrée",
-            "it": "0 = tutti gli avvisi in una voce",
-            "es": "0 = todos los avisos en una entrada",
-            "pl": "0 = wszystkie ostrzeżenia w jednym wpisie",
-            "uk": "0 = усі попередження в одному записі",
-            "zh-cn": "0 = 所有警报合并为一条"
-          }
-        },
-        "longuwz": {
-          "type": "text",
-          "hidden": true
-        },
-        "_warningDetailSelect": {
-          "type": "custom",
-          "url": "discovery/3101cd737b7e2a1159a0/customComponents.js",
-          "name": "Radar2Discovery_3101cd737b7e2a1159a0/Components/WarningDetailSelect",
-          "guiApi": 2,
-          "i18n": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 6,
-          "md": 4
-        }
-      }
-    },
     "_diagnose": {
       "type": "panel",
       "label": {
@@ -1003,8 +766,8 @@
       "items": {
         "_deviceRowsValidation": {
           "type": "custom",
-          "url": "discovery/3101cd737b7e2a1159a0/customComponents.js",
-          "name": "Radar2Discovery_3101cd737b7e2a1159a0/Components/DeviceRowsValidation",
+          "url": "discovery/28213be3a337647e0781/customComponents.js",
+          "name": "Radar2Discovery_28213be3a337647e0781/Components/DeviceRowsValidation",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,

@@ -100,6 +100,48 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.equal(harness.getLogs('error').length, 0);
             });
         });
+        suite('Independent service polling in an isolated controller', (getHarness) => {
+            it('schedules per-service intervals and keeps website, currency and ink state families distinct', async function () {
+                this.timeout(60000);
+                const fs = require('node:fs');
+                const os = require('node:os');
+                const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'radar2-service-test-'));
+                const trace = path.join(dir,'requests.log');
+                const harness = getHarness();
+                try {
+                    const instance = await harness.getAdapterConfig('radar2');
+                    instance.native = {...instance.native, devices: [], knownIPs: [], knownBTs: [], external: '0', currencyIntervalMinutes: null, websiteIntervalMinutes: null, delayuwz: '0', printerdelay: '720', scandelay: '15', suIP:false, suBT:false, hcionly:true, blegateway:'',
+                        websites:[{name:'Web15',url:'https://good.example.invalid/',enabled:0.25,pollIntervalMinutes:1},{name:'Web30',url:'https://other.example.invalid/',enabled:-1,pollIntervalMinutes:2},{name:'WebOff',url:'https://off.example.invalid/',enabled:0,pollIntervalMinutes:1}],
+                        currencies:[{name:'Rates60',codes:['USD'],enabled:-1,pollIntervalMinutes:60},{name:'Rates120',codes:['CHF'],enabled:-1,pollIntervalMinutes:120},{name:'RatesLegacy',codes:['USD'],enabled:-1}],
+                        printers:[{name:'First',address:'printer-one.invalid',enabled:-1,inkIntervalMinutes:100},{name:'Second',address:'printer-two.invalid',enabled:42,inkIntervalMinutes:150}]};
+                    await harness.objects.setObjectAsync(instance._id,instance);
+                    await harness.startAdapterAndWait(false,{DEBUG:'testing:radar2',RADAR2_SERVICE_TRACE:trace,NODE_OPTIONS:`--require=${JSON.stringify(path.join(__dirname,'fixtures','isolatedServiceHttp.cjs'))}`});
+                    const deadline=Date.now()+15000;
+                    let lines=[];
+                    while(Date.now()<deadline){
+                        lines=fs.existsSync(trace)?fs.readFileSync(trace,'utf8').trim().split('\n'):[];
+                        if(harness.hasLog('Adapter initialization finished!')&&lines.filter(l=>l==='HTTP https://good.example.invalid/').length>=2&&lines.filter(l=>l==='HTTP http://printer-two.invalid/DevMgmt/ConsumableConfigDyn.xml').length>=2) break;
+                        await new Promise(resolve=>setTimeout(resolve,200));
+                    }
+                    assert.ok(harness.hasLog('Adapter initialization finished!'));
+                    for(const ms of [60000,120000,3600000,7200000,6000000,9000000]) assert.ok(lines.includes('POLL '+ms), 'interval '+ms);
+                    assert.ok(lines.filter(l=>l==='HTTP https://good.example.invalid/').length>=2);
+                    assert.ok(lines.filter(l=>l==='HTTP http://printer-two.invalid/DevMgmt/ConsumableConfigDyn.xml').length>=2);
+                    assert.ok(!lines.some(l=>l.includes('off.example.invalid')));
+                    assert.equal((await harness.states.getStateAsync('radar2.0.Web15._here')).val,true);
+                    assert.equal((await harness.states.getStateAsync('radar2.0.Web30._here')).val,true);
+                    assert.equal((await harness.states.getStateAsync('radar2.0.ECB-Rates60.USD')).val,1.125);
+                    assert.equal((await harness.states.getStateAsync('radar2.0.ECB-Rates120.CHF')).val,0.925);
+                    assert.equal(await harness.states.getStateAsync('radar2.0.ECB-RatesLegacy.USD'),null);
+                    assert.equal((await harness.states.getStateAsync('radar2.0.HP-First.ink.summary')).val,'All >10%');
+                    assert.equal(await harness.states.getStateAsync('radar2.0.HP-First._here'),null);
+                    assert.equal(harness.getLogs('error').length,0);
+                } finally {
+                    await harness.stopAdapter();
+                    fs.rmSync(dir, {recursive:true,force:true});
+                }
+            });
+        });
         suite('Upgrade the legacy parent states in a real controller', (getHarness) => {
             it('converts only the invalid parents and retains legacy child states and data', async function () {
                 this.timeout(60000);

@@ -3,6 +3,7 @@ import { Alert, Box, IconButton, InputAdornment, Paper, SvgIcon, TextField, Tool
 import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
 import ServiceEditor from './ServiceEditor';
+import DeviceDefaults from './DeviceDefaults';
 import DelayControl, { delayLabels } from './DelayControl';
 import { initialDelayDraft, type DelayDraft } from './deviceDelay';
 import { isEmptyDeviceRow } from '../../src/deviceRowValidation';
@@ -367,7 +368,20 @@ export default function DeviceEditor(props: ConfigGenericProps) {
     );
     const columns = 'minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(205px, 1.65fr) 108px';
     return (
-        <Box ref={container} data-radar-device-editor="true" sx={{ width: '100%', minWidth: 0 }}>
+        <Box
+            ref={container}
+            data-radar-device-editor="true"
+            sx={{
+                width: '100%',
+                minWidth: 0,
+                '@media (max-width: 600px)': {
+                    '& .MuiTypography-body2': { fontSize: '0.8125rem' },
+                    '& .MuiButton-root': { fontSize: '0.75rem' },
+                    '& .MuiFormLabel-root': { fontSize: '0.8125rem' },
+                    '& .MuiInputBase-root': { fontSize: '1rem' },
+                },
+            }}
+        >
             {error && (
                 <Alert severity="error" sx={{ mb: 1 }}>
                     {error}
@@ -377,6 +391,7 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                 {delayT[6]}
             </Typography>
             <Paper variant="outlined" sx={{ width: '100%', minWidth: 0 }}>
+                <DeviceDefaults config={props} />
                 {!narrow && (
                     <Box
                         role="row"
@@ -406,18 +421,35 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                         role="row"
                         sx={{
                             display: 'grid',
-                            gridTemplateColumns: narrow ? 'minmax(0, 1fr)' : columns,
+                            gridTemplateColumns: narrow ? 'repeat(2,minmax(0,1fr))' : columns,
                             alignItems: 'center',
                             gap: narrow ? 1 : 1.5,
                             px: 1.5,
-                            py: narrow ? 1.5 : 0.75,
+                            py: narrow ? 1 : 0.75,
                             borderBottom: index === rows.length - 1 ? 0 : 1,
                             borderColor: 'divider',
                         }}
                     >
                         {fields.map((field, fieldIndex) => input(row, index, field, fieldIndex))}
-                        {delayInput(row, index)}
-                        {controls(index)}
+                        {narrow ? (
+                            <Box
+                                sx={{
+                                    gridColumn: '1 / -1',
+                                    display: 'flex',
+                                    flexWrap: 'wrap',
+                                    alignItems: 'flex-end',
+                                    gap: 0.75,
+                                }}
+                            >
+                                <Box sx={{ flex: '1 1 205px', minWidth: 0 }}>{delayInput(row, index)}</Box>
+                                {controls(index)}
+                            </Box>
+                        ) : (
+                            <>
+                                {delayInput(row, index)}
+                                {controls(index)}
+                            </>
+                        )}
                     </Box>
                 ))}
             </Paper>

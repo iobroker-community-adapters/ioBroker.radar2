@@ -10,7 +10,7 @@ describe('Native Admin JSONConfig', () => {
     it('activates native JSONConfig while preserving all previously editable keys and their storage types', () => {
         assert.equal(metadata.common.adminUI.config, 'json');
         assert.equal(config.type, 'tabs');
-        assert.equal(Object.keys(config.items).length, 4);
+        assert.equal(Object.keys(config.items).length, 3);
         const editableKeys = Object.keys(fields).filter(key => !key.startsWith('_'));
         assert.deepEqual(editableKeys.sort(), Object.keys(metadata.native).filter(key => key !== 'l2ponly').sort());
         for (const key of editableKeys) {
@@ -42,8 +42,8 @@ describe('Native Admin JSONConfig', () => {
         assert.equal(fields._knownBTsChips.hidden,'!data.suBT');
     });
 
-    it('offers controlled address chips and warning detail selection without adding saved keys', () => {
-        for (const [key, custom] of [['knownIPs','_knownIPsChips'], ['knownBTs','_knownBTsChips'], ['longuwz','_warningDetailSelect']]) {
+    it('offers controlled address chips and retains the hidden weather detail key', () => {
+        for (const [key, custom] of [['knownIPs','_knownIPsChips'], ['knownBTs','_knownBTsChips']]) {
             assert.equal(fields[key].hidden,true);
             assert.equal(fields[key].doNotSave,undefined);
             assert.equal(fields[key].default,undefined);
@@ -87,7 +87,7 @@ describe('Native Admin JSONConfig', () => {
         const match = dialog.url.match(/^discovery\/([a-f0-9]{20})\/customComponents\.js$/);
         assert.ok(match);
         const remote = 'Radar2Discovery_' + match[1];
-        for (const [component, schema] of [['Discovery', dialog], ['DeviceEditor', fields._devicesEditor], ['ControllerChoice', fields._controllerChoice], ['KnownIpChips', fields._knownIPsChips], ['KnownBluetoothChips', fields._knownBTsChips], ['WarningDetailSelect',fields._warningDetailSelect]]) {
+        for (const [component, schema] of [['Discovery', dialog], ['DeviceEditor', fields._devicesEditor], ['ControllerChoice', fields._controllerChoice], ['KnownIpChips', fields._knownIPsChips], ['KnownBluetoothChips', fields._knownBTsChips]]) {
             assert.equal(schema.url, dialog.url);
             assert.equal(schema.name, remote + '/Components/' + component);
         }
@@ -145,9 +145,10 @@ describe('Native Admin JSONConfig', () => {
         assert.deepEqual(services.websites.items.map(item => item.attr), ['name', 'url', 'enabled']);
         assert.deepEqual(services.currencies.items.map(item => item.attr), ['name', 'codes', 'enabled']);
         assert.deepEqual(services.printers.items.map(item => item.attr), ['name', 'address', 'enabled']);
-        for (const key of ['external', 'printerdelay', 'delayuwz', 'numuwz', 'longuwz']) {
-            assert.equal(services[key],undefined);
-            assert.ok(config.items._intervals.items[key]);
+        for (const key of ['scandelay','delayaway','external', 'printerdelay', 'delayuwz', 'numuwz', 'longuwz','websiteIntervalMinutes','currencyIntervalMinutes']) {
+            assert.equal(services[key].hidden, true);
+            assert.equal(services[key].doNotSave, undefined);
+            assert.equal(services[key].default, undefined);
         }
         const migrate = services._migrateLegacy;
         assert.equal(migrate.command, 'migrateLegacyServices');

@@ -18,11 +18,36 @@ import {
 import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
 import CurrencySelect from './CurrencySelect';
-import { editWebsiteMinutes, initialWebsiteDelay, selectWebsiteDelay, serviceIsDisabled, type WebsiteDelayDraft, type WebsiteDelayMode } from './serviceDelay';
+import ServiceGlobalRows from './ServiceGlobalRows';
+import ServiceDefaults from './ServiceDefaults';
+import {
+    explicitServiceInterval,
+    MIN_WEBSITE_INTERVAL_MINUTES,
+    MIN_CURRENCY_INTERVAL_MINUTES,
+    MAX_SERVICE_INTERVAL_MINUTES,
+} from '../../src/servicePollIntervals';
+import { explicitInkInterval, legacyInkInterval, MIN_INK_INTERVAL_MINUTES } from '../../src/printerIntervals';
+import {
+    editWebsiteMinutes,
+    initialWebsiteDelay,
+    selectWebsiteDelay,
+    serviceIsDisabled,
+    type WebsiteDelayDraft,
+    type WebsiteDelayMode,
+} from './serviceDelay';
 
 type Kind = 'websites' | 'currencies' | 'printers';
 type Row = Record<string, unknown>;
-type Draft = { kind: Kind; index: number | null; original?: Row; row: Row; websiteDelay?: WebsiteDelayDraft };
+type Draft = {
+    kind: Kind;
+    index: number | null;
+    original?: Row;
+    row: Row;
+    websiteDelay?: WebsiteDelayDraft;
+    intervalMode?: 'default' | 'manual';
+    intervalText?: string;
+    intervalInvalid?: boolean;
+};
 const groups: Kind[] = ['websites', 'currencies', 'printers'];
 const valueKey = { websites: 'url', currencies: 'codes', printers: 'address' } as const;
 const words: Record<string, string[]> = {
@@ -259,30 +284,146 @@ const words: Record<string, string[]> = {
     ],
 };
 const serviceModeLabels: Record<string, string[]> = {
-    "en": ["Away delay", "Monitoring", "Default", "Off", "Manual", "Minutes", "Active", "Enter a positive number of minutes."],
-    "de": ["Ausfallzeit", "Überwachung", "Standard", "Aus", "Manuell", "Minuten", "Aktiv", "Bitte eine positive Minutenzahl eingeben."],
-    "ru": ["Задержка отказа", "Мониторинг", "По умолчанию", "Выкл.", "Вручную", "Минуты", "Вкл.", "Введите положительное число минут."],
-    "pt": ["Atraso de falha", "Monitorização", "Padrão", "Desligado", "Manual", "Minutos", "Ativo", "Introduza um número positivo de minutos."],
-    "nl": ["Uitvalvertraging", "Bewaking", "Standaard", "Uit", "Handmatig", "Minuten", "Aan", "Voer een positief aantal minuten in."],
-    "fr": ["Délai d’arrêt", "Surveillance", "Par défaut", "Arrêt", "Manuel", "Minutes", "Actif", "Saisissez un nombre positif de minutes."],
-    "it": ["Ritardo guasto", "Monitoraggio", "Predefinito", "Spento", "Manuale", "Minuti", "Attivo", "Inserisci un numero positivo di minuti."],
-    "es": ["Retraso de fallo", "Supervisión", "Predeterminado", "Apagado", "Manual", "Minutos", "Activo", "Introduce un número positivo de minutos."],
-    "pl": ["Opóźnienie awarii", "Monitorowanie", "Domyślnie", "Wył.", "Ręcznie", "Minuty", "Wł.", "Wpisz dodatnią liczbę minut."],
-    "uk": ["Затримка відмови", "Моніторинг", "Стандарт", "Вимк.", "Вручну", "Хвилини", "Увімк.", "Введіть додатне число хвилин."],
-    "zh-cn": ["故障延迟", "监控", "默认", "关闭", "手动", "分钟", "启用", "请输入正数分钟。"],
+    en: [
+        'Away delay',
+        'Monitoring',
+        'Default',
+        'Off',
+        'Manual',
+        'Minutes',
+        'Active',
+        'Enter a positive number of minutes.',
+    ],
+    de: [
+        'Ausfallzeit',
+        'Überwachung',
+        'Standard',
+        'Aus',
+        'Manuell',
+        'Minuten',
+        'Aktiv',
+        'Bitte eine positive Minutenzahl eingeben.',
+    ],
+    ru: [
+        'Задержка отказа',
+        'Мониторинг',
+        'По умолчанию',
+        'Выкл.',
+        'Вручную',
+        'Минуты',
+        'Вкл.',
+        'Введите положительное число минут.',
+    ],
+    pt: [
+        'Atraso de falha',
+        'Monitorização',
+        'Padrão',
+        'Desligado',
+        'Manual',
+        'Minutos',
+        'Ativo',
+        'Introduza um número positivo de minutos.',
+    ],
+    nl: [
+        'Uitvalvertraging',
+        'Bewaking',
+        'Standaard',
+        'Uit',
+        'Handmatig',
+        'Minuten',
+        'Aan',
+        'Voer een positief aantal minuten in.',
+    ],
+    fr: [
+        'Délai d’arrêt',
+        'Surveillance',
+        'Par défaut',
+        'Arrêt',
+        'Manuel',
+        'Minutes',
+        'Actif',
+        'Saisissez un nombre positif de minutes.',
+    ],
+    it: [
+        'Ritardo guasto',
+        'Monitoraggio',
+        'Predefinito',
+        'Spento',
+        'Manuale',
+        'Minuti',
+        'Attivo',
+        'Inserisci un numero positivo di minuti.',
+    ],
+    es: [
+        'Retraso de fallo',
+        'Supervisión',
+        'Predeterminado',
+        'Apagado',
+        'Manual',
+        'Minutos',
+        'Activo',
+        'Introduce un número positivo de minutos.',
+    ],
+    pl: [
+        'Opóźnienie awarii',
+        'Monitorowanie',
+        'Domyślnie',
+        'Wył.',
+        'Ręcznie',
+        'Minuty',
+        'Wł.',
+        'Wpisz dodatnią liczbę minut.',
+    ],
+    uk: [
+        'Затримка відмови',
+        'Моніторинг',
+        'Стандарт',
+        'Вимк.',
+        'Вручну',
+        'Хвилини',
+        'Увімк.',
+        'Введіть додатне число хвилин.',
+    ],
+    'zh-cn': ['故障延迟', '监控', '默认', '关闭', '手动', '分钟', '启用', '请输入正数分钟。'],
+};
+const pollLabels: Record<string, [string, string, string]> = {
+    en: ['Check interval', 'Away time', 'Interval (minutes)'],
+    de: ['Abfrageintervall', 'Ausfallzeit', 'Intervall (Minuten)'],
+    ru: ['Интервал проверки', 'Задержка отказа', 'Интервал (минуты)'],
+    pt: ['Intervalo de verificação', 'Tempo de falha', 'Intervalo (minutos)'],
+    nl: ['Controle-interval', 'Uitvalvertraging', 'Interval (minuten)'],
+    fr: ['Intervalle de contrôle', 'Délai d’arrêt', 'Intervalle (minutes)'],
+    it: ['Intervallo di controllo', 'Ritardo guasto', 'Intervallo (minuti)'],
+    es: ['Intervalo de comprobación', 'Retraso de fallo', 'Intervalo (minutos)'],
+    pl: ['Interwał sprawdzania', 'Opóźnienie awarii', 'Interwał (minuty)'],
+    uk: ['Інтервал перевірки', 'Затримка відмови', 'Інтервал (хвилини)'],
+    'zh-cn': ['检查间隔', '故障延迟', '间隔（分钟）'],
+};
+const printerIntervalLabels: Record<string, [string, string]> = {
+    en: ['Ink check interval (minutes)', 'Enter a whole number between 100 and 35,791 minutes.'],
+    de: ['Tintenabfrage (Minuten)', 'Ganze Minuten zwischen 100 und 35.791 eingeben.'],
+    ru: ['Интервал проверки чернил (минуты)', 'Введите целое число от 100 до 35 791 минут.'],
+    pt: ['Intervalo da tinta (minutos)', 'Introduza um número inteiro entre 100 e 35 791 minutos.'],
+    nl: ['Inktcontrole (minuten)', 'Voer een geheel getal tussen 100 en 35.791 minuten in.'],
+    fr: ['Contrôle d’encre (minutes)', 'Saisissez un entier entre 100 et 35 791 minutes.'],
+    it: ['Controllo inchiostro (minuti)', 'Inserisci un intero tra 100 e 35.791 minuti.'],
+    es: ['Comprobación de tinta (minutos)', 'Introduce un entero entre 100 y 35.791 minutos.'],
+    pl: ['Kontrola tuszu (minuty)', 'Wpisz liczbę całkowitą od 100 do 35 791 minut.'],
+    uk: ['Перевірка чорнил (хвилини)', 'Введіть ціле число від 100 до 35 791 хвилин.'],
+    'zh-cn': ['墨水检查间隔（分钟）', '请输入 100 到 35,791 之间的整数分钟。'],
 };
 const currencyRateHelp: Record<string, string> = {
-    "en": "Exchange rates show how much 1 EUR is worth in the selected currency.",
-    "de": "Die Wechselkurse geben an, wie viel 1 EUR in der ausgewählten Währung entspricht.",
-    "ru": "Курс показывает, сколько стоит 1 EUR в выбранной валюте.",
-    "pt": "As taxas de câmbio indicam quanto vale 1 EUR na moeda selecionada.",
-    "nl": "De wisselkoersen geven aan hoeveel 1 EUR waard is in de geselecteerde valuta.",
-    "fr": "Les taux de change indiquent la valeur de 1 EUR dans la devise sélectionnée.",
-    "it": "I tassi di cambio indicano quanto vale 1 EUR nella valuta selezionata.",
-    "es": "Los tipos de cambio indican cuánto vale 1 EUR en la divisa seleccionada.",
-    "pl": "Kursy wymiany pokazują, ile wart jest 1 EUR w wybranej walucie.",
-    "uk": "Курси показують, скільки коштує 1 EUR у вибраній валюті.",
-    "zh-cn": "汇率表示 1 EUR 等于所选货币的金额。"
+    en: 'Exchange rates show how much 1 EUR is worth in the selected currency.',
+    de: 'Die Wechselkurse geben an, wie viel 1 EUR in der ausgewählten Währung entspricht.',
+    ru: 'Курс показывает, сколько стоит 1 EUR в выбранной валюте.',
+    pt: 'As taxas de câmbio indicam quanto vale 1 EUR na moeda selecionada.',
+    nl: 'De wisselkoersen geven aan hoeveel 1 EUR waard is in de geselecteerde valuta.',
+    fr: 'Les taux de change indiquent la valeur de 1 EUR dans la devise sélectionnée.',
+    it: 'I tassi di cambio indicano quanto vale 1 EUR nella valuta selezionata.',
+    es: 'Los tipos de cambio indican cuánto vale 1 EUR en la divisa seleccionada.',
+    pl: 'Kursy wymiany pokazują, ile wart jest 1 EUR w wybranej walucie.',
+    uk: 'Курси показують, скільки коштує 1 EUR у вибраній валюті.',
+    'zh-cn': '汇率表示 1 EUR 等于所选货币的金额。',
 };
 const currencyReactivation: Record<string, string> = {
     en: 'Previously disabled currency group. Applying this dialog activates it when the settings are saved.',
@@ -344,6 +485,47 @@ export default function ServiceEditor({
 }) {
     const t = words[I18n.getLanguage()] || words.en;
     const modes = serviceModeLabels[I18n.getLanguage()] || serviceModeLabels.en;
+    const intervalLabels = printerIntervalLabels[I18n.getLanguage()] || printerIntervalLabels.en;
+    const pollT = pollLabels[I18n.getLanguage()] || pollLabels.en;
+    const minInterval = (kind: Kind) =>
+        kind === 'printers'
+            ? MIN_INK_INTERVAL_MINUTES
+            : kind === 'currencies'
+              ? MIN_CURRENCY_INTERVAL_MINUTES
+              : MIN_WEBSITE_INTERVAL_MINUTES;
+    const intervalKey = (kind: Kind) => (kind === 'printers' ? 'inkIntervalMinutes' : 'pollIntervalMinutes');
+    const explicitInterval = (kind: Kind, raw: unknown) =>
+        kind === 'printers'
+            ? explicitInkInterval(raw)
+            : explicitServiceInterval(kind === 'currencies' ? 'ECB' : 'URL', raw);
+    const defaultInterval = (kind: Kind): number => {
+        if (kind === 'printers') return legacyInkInterval(config.data.printerdelay);
+        if (kind === 'currencies') return parseInt(String(config.data.currencyIntervalMinutes ?? config.data.external));
+        return (
+            explicitServiceInterval('URL', config.data.websiteIntervalMinutes) ??
+            Math.max(15, parseInt(String(config.data.scandelay)) || 30) / 60
+        );
+    };
+    const modeText = (kind: Kind, row: Row): string => {
+        if (serviceIsDisabled(row.enabled)) return modes[3];
+        if (kind === 'currencies' && !((explicitInterval(kind, row[intervalKey(kind)]) ?? defaultInterval(kind)) > 0))
+            return modes[3];
+        return modes[6];
+    };
+    const intervalDisplay = (kind: Kind, row: Row): string => {
+        const override = explicitInterval(kind, row[intervalKey(kind)]);
+        const n = override ?? defaultInterval(kind);
+        if (serviceIsDisabled(row.enabled) || !(n > 0) || !Number.isFinite(n)) return '—';
+        const text = kind === 'websites' && n < 1 ? String(n * 60) + ' s' : String(n) + ' min';
+        return override === undefined ? text + ' (' + modes[2] + ')' : text;
+    };
+    const awayDisplay = (kind: Kind, row: Row): string => {
+        if (kind !== 'websites' || serviceIsDisabled(row.enabled)) return '—';
+        const delay = initialWebsiteDelay(row.enabled);
+        return delay.mode === 'default'
+            ? String(config.data.delayaway ?? 3) + ' min (' + modes[2] + ')'
+            : delay.text + ' min';
+    };
     const [draft, setDraft] = useState<Draft | null>(null);
     const [error, setError] = useState(false);
     const disabled = !!config.disabled;
@@ -364,6 +546,13 @@ export default function ServiceEditor({
             index,
             row: { ...row },
             ...(kind === 'websites' ? { websiteDelay: initialWebsiteDelay(row.enabled) } : {}),
+            intervalMode: explicitInterval(kind, row[intervalKey(kind)]) === undefined ? 'default' : 'manual',
+            intervalText: String(
+                explicitInterval(kind, row[intervalKey(kind)]) ??
+                    explicitInterval(kind, defaultInterval(kind)) ??
+                    minInterval(kind),
+            ),
+            intervalInvalid: false,
             original: index === null ? undefined : JSON.parse(JSON.stringify(row)),
         });
     };
@@ -373,16 +562,54 @@ export default function ServiceEditor({
         setDraft((current) => {
             if (!current?.websiteDelay) return current;
             const websiteDelay = change(current.websiteDelay);
-            return { ...current, websiteDelay, row: Object.is(websiteDelay.enabled, current.row.enabled)
-                ? current.row : { ...current.row, enabled: websiteDelay.enabled } };
+            return {
+                ...current,
+                websiteDelay,
+                row: Object.is(websiteDelay.enabled, current.row.enabled)
+                    ? current.row
+                    : { ...current.row, enabled: websiteDelay.enabled },
+            };
         });
     };
+    const setIntervalMode = (mode: 'default' | 'manual') => {
+        setDraft((current) => {
+            if (!current || current.intervalMode === mode) return current;
+            const key = intervalKey(current.kind);
+            const row = { ...current.row };
+            const interval =
+                explicitInterval(current.kind, current.intervalText) ??
+                explicitInterval(current.kind, defaultInterval(current.kind)) ??
+                minInterval(current.kind);
+            if (mode === 'default') delete row[key];
+            else row[key] = interval;
+            return { ...current, row, intervalMode: mode, intervalText: String(interval), intervalInvalid: false };
+        });
+    };
+    const editInterval = (text: string) => {
+        setDraft((current) => {
+            if (!current) return current;
+            const key = intervalKey(current.kind);
+            const parsed = explicitInterval(current.kind, text);
+            return {
+                ...current,
+                intervalText: text,
+                intervalInvalid: parsed === undefined,
+                row:
+                    parsed === undefined || parsed === explicitInterval(current.kind, current.row[key])
+                        ? current.row
+                        : { ...current.row, [key]: parsed },
+            };
+        });
+    };
+    const invalidDraft = (value: Draft | null) =>
+        !!value?.websiteDelay?.invalid ||
+        !!(value?.intervalInvalid && (value.kind === 'currencies' || !serviceIsDisabled(value.row.enabled)));
     const saveRows = (kind: Kind, rows: Row[]) => {
         const next = { ...config.data, [kind]: rows };
         config.onChange(next, undefined, () => config.oContext.forceUpdate([kind], next));
     };
     const apply = () => {
-        if (!draft || disabled || draft.websiteDelay?.invalid) return;
+        if (!draft || disabled || invalidDraft(draft)) return;
         const { kind, index, original } = draft;
         // Reactivation requires an explicit Apply and the normal Admin Save.
         // Other edits or merely opening/canceling this dialog never change the flag.
@@ -444,7 +671,8 @@ export default function ServiceEditor({
         setDraft(null);
     };
     const rows = groups.flatMap((kind) => (lists[kind] || []).map((row, index) => ({ kind, row, index })));
-    const columns = 'minmax(0, .8fr) minmax(0, 1fr) minmax(0, 2fr) 76px';
+    const columns =
+        'minmax(78px,.8fr) minmax(70px,1fr) minmax(0,1.35fr) minmax(72px,.8fr) minmax(96px,1fr) minmax(88px,1fr) 76px';
     return (
         <>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1.5 }}>
@@ -479,92 +707,127 @@ export default function ServiceEditor({
                     {t[18]}
                 </Alert>
             )}
-            {rows.length > 0 && (
-                <Box data-radar-service-editor="true" sx={{ mt: 2, width: '100%', minWidth: 0 }}>
-                    <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 500 }}>
-                        {t[0]}
-                    </Typography>
-                    <Paper variant="outlined">
-                        {!narrow && (
-                            <Box
-                                sx={{
-                                    display: 'grid',
-                                    gridTemplateColumns: columns,
-                                    gap: 1.5,
-                                    p: 1.5,
-                                    borderBottom: 1,
-                                    borderColor: 'divider',
-                                }}
-                            >
-                                {[t[5], t[4], t[6]].map((label) => (
-                                    <Typography key={label} variant="body2" sx={{ fontWeight: 500 }}>
-                                        {label}
-                                    </Typography>
-                                ))}
-                            </Box>
-                        )}
-                        {rows.map(({ kind, row, index }, i) => (
-                            <Box
-                                key={kind + index}
-                                sx={{
-                                    display: 'grid',
-                                    gridTemplateColumns: narrow ? 'minmax(0,1fr)' : columns,
-                                    alignItems: 'center',
-                                    gap: narrow ? 0.5 : 1.5,
-                                    px: 1.5,
-                                    py: 1,
-                                    borderBottom: i === rows.length - 1 ? 0 : 1,
-                                    borderColor: 'divider',
-                                }}
-                            >
-                                <Typography variant="body2">{kindLabel(kind)}</Typography>
-                                <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-                                    {text(row.name)}
+            <Box data-radar-service-editor="true" sx={{ mt: 2, width: '100%', minWidth: 0 }}>
+                <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 500 }}>
+                    {t[0]}
+                </Typography>
+                <Paper variant="outlined">
+                    {!narrow && (
+                        <Box
+                            sx={{
+                                display: 'grid',
+                                gridTemplateColumns: columns,
+                                gap: 1.5,
+                                p: 1.5,
+                                borderBottom: 1,
+                                borderColor: 'divider',
+                            }}
+                        >
+                            {[t[5], t[4], t[6], modes[1], pollT[0], pollT[1]].map((label) => (
+                                <Typography key={label} variant="body2" sx={{ fontWeight: 500 }}>
+                                    {label}
                                 </Typography>
-                                <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-                                    {text(row[valueKey[kind]])}
-                                </Typography>
-                                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                                    <Tooltip title={t[14]}>
-                                        <span>
-                                            <IconButton
-                                                size="small"
-                                                type="button"
-                                                disabled={disabled}
-                                                aria-label={`${t[14]} ${kindLabel(kind)} ${text(row.name)}`}
-                                                onClick={() => open(kind, index)}
-                                            >
-                                                {icon('edit')}
-                                            </IconButton>
-                                        </span>
-                                    </Tooltip>
-                                    <Tooltip title={t[15]}>
-                                        <span>
-                                            <IconButton
-                                                size="small"
-                                                type="button"
-                                                disabled={disabled}
-                                                aria-label={`${t[15]} ${kindLabel(kind)} ${text(row.name)}`}
-                                                onClick={() => {
-                                                    const list = rowList(config.data, kind);
-                                                    if (list && JSON.stringify(list[index]) === JSON.stringify(row))
-                                                        saveRows(
-                                                            kind,
-                                                            list.filter((_, i) => i !== index),
-                                                        );
-                                                }}
-                                            >
-                                                {icon('delete')}
-                                            </IconButton>
-                                        </span>
-                                    </Tooltip>
-                                </Box>
+                            ))}
+                        </Box>
+                    )}
+                    <ServiceDefaults config={config} narrow={narrow} columns={columns} />
+                    {rows.map(({ kind, row, index }) => (
+                        <Box
+                            key={kind + index}
+                            sx={{
+                                display: 'grid',
+                                gridTemplateColumns: narrow ? 'repeat(2,minmax(0,1fr))' : columns,
+                                alignItems: 'center',
+                                gap: narrow ? 0.5 : 1.5,
+                                px: 1.5,
+                                py: 1,
+                                borderBottom: 1,
+                                borderColor: 'divider',
+                            }}
+                        >
+                            <Typography variant="body2" sx={{ fontWeight: narrow ? 500 : 400 }}>
+                                {kindLabel(kind)}
+                            </Typography>
+                            <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                                {text(row.name)}
+                            </Typography>
+                            <Typography
+                                variant="body2"
+                                sx={{ overflowWrap: 'anywhere', gridColumn: narrow ? '1 / -1' : undefined }}
+                            >
+                                {text(row[valueKey[kind]])}
+                            </Typography>
+                            <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                                {narrow ? modes[1] + ': ' : ''}
+                                {modeText(kind, row)}
+                            </Typography>
+                            <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                                {narrow ? pollT[0] + ': ' : ''}
+                                {intervalDisplay(kind, row)}
+                            </Typography>
+                            <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                                {narrow ? pollT[1] + ': ' : ''}
+                                {awayDisplay(kind, row)}
+                            </Typography>
+                            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                <Tooltip title={t[14]}>
+                                    <span>
+                                        <IconButton
+                                            size="small"
+                                            type="button"
+                                            disabled={disabled}
+                                            aria-label={`${t[14]} ${kindLabel(kind)} ${text(row.name)}`}
+                                            onClick={() => open(kind, index)}
+                                        >
+                                            {icon('edit')}
+                                        </IconButton>
+                                    </span>
+                                </Tooltip>
+                                <Tooltip title={t[15]}>
+                                    <span>
+                                        <IconButton
+                                            size="small"
+                                            type="button"
+                                            disabled={disabled}
+                                            aria-label={`${t[15]} ${kindLabel(kind)} ${text(row.name)}`}
+                                            onClick={() => {
+                                                const list = rowList(config.data, kind);
+                                                if (list && JSON.stringify(list[index]) === JSON.stringify(row))
+                                                    saveRows(
+                                                        kind,
+                                                        list.filter((_, i) => i !== index),
+                                                    );
+                                            }}
+                                        >
+                                            {icon('delete')}
+                                        </IconButton>
+                                    </span>
+                                </Tooltip>
                             </Box>
-                        ))}
-                    </Paper>
-                </Box>
-            )}
-            <Dialog open={draft !== null} onClose={() => setDraft(null)} fullWidth maxWidth="sm">
+                        </Box>
+                    ))}
+                    <ServiceGlobalRows config={config} narrow={narrow} columns={columns} />
+                </Paper>
+            </Box>
+            <Dialog
+                open={draft !== null}
+                onClose={() => setDraft(null)}
+                fullWidth
+                maxWidth="sm"
+                slotProps={{
+                    paper: {
+                        sx: {
+                            '@media (max-width: 600px)': {
+                                m: 1.5,
+                                width: 'calc(100% - 24px)',
+                                maxHeight: 'calc(100% - 24px)',
+                                '& .MuiTypography-body2': { fontSize: '0.8125rem' },
+                                '& .MuiDialogTitle-root': { fontSize: '1.1rem' },
+                            },
+                        },
+                    },
+                }}
+            >
                 {draft && (
                     <>
                         <DialogTitle>{kindLabel(draft.kind)}</DialogTitle>
@@ -615,7 +878,15 @@ export default function ServiceEditor({
                                             label={modes[0]}
                                             value={draft.websiteDelay.mode}
                                             sx={{ flex: '1 1 160px', minWidth: 0 }}
-                                            onChange={(event) => updateWebsite(current => selectWebsiteDelay(current, event.target.value as WebsiteDelayMode, config.data.delayaway))}
+                                            onChange={(event) =>
+                                                updateWebsite((current) =>
+                                                    selectWebsiteDelay(
+                                                        current,
+                                                        event.target.value as WebsiteDelayMode,
+                                                        config.data.delayaway,
+                                                    ),
+                                                )
+                                            }
                                         >
                                             <MenuItem value="default">{modes[2]}</MenuItem>
                                             <MenuItem value="disabled">{modes[3]}</MenuItem>
@@ -629,24 +900,65 @@ export default function ServiceEditor({
                                                 error={draft.websiteDelay.invalid}
                                                 helperText={draft.websiteDelay.invalid ? modes[7] : undefined}
                                                 slotProps={{ htmlInput: { inputMode: 'decimal' } }}
-                                                onChange={(event) => updateWebsite(current => editWebsiteMinutes(current, event.target.value))}
+                                                onChange={(event) =>
+                                                    updateWebsite((current) =>
+                                                        editWebsiteMinutes(current, event.target.value),
+                                                    )
+                                                }
                                             />
                                         )}
                                     </Box>
                                 ) : (
-                                    <TextField
-                                        select
-                                        fullWidth
-                                        label={modes[1]}
-                                        value={serviceIsDisabled(draft.row.enabled) ? 'off' : 'on'}
-                                        onChange={(event) => {
-                                            const off = event.target.value === 'off';
-                                            if (off !== serviceIsDisabled(draft.row.enabled)) update('enabled', off ? 0 : -1);
-                                        }}
-                                    >
-                                        <MenuItem value="on">{modes[6]}</MenuItem>
-                                        <MenuItem value="off">{modes[3]}</MenuItem>
-                                    </TextField>
+                                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+                                        <TextField
+                                            select
+                                            fullWidth
+                                            label={modes[1]}
+                                            value={serviceIsDisabled(draft.row.enabled) ? 'off' : 'on'}
+                                            sx={{ flex: '1 1 160px', minWidth: 0 }}
+                                            onChange={(event) => {
+                                                const off = event.target.value === 'off';
+                                                if (off !== serviceIsDisabled(draft.row.enabled))
+                                                    update('enabled', off ? 0 : -1);
+                                            }}
+                                        >
+                                            <MenuItem value="on">{modes[6]}</MenuItem>
+                                            <MenuItem value="off">{modes[3]}</MenuItem>
+                                        </TextField>
+                                    </Box>
+                                )}
+                                {(draft.kind === 'currencies' || !serviceIsDisabled(draft.row.enabled)) && (
+                                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+                                        <TextField
+                                            select
+                                            fullWidth
+                                            label={pollT[0]}
+                                            value={draft.intervalMode ?? 'default'}
+                                            sx={{ flex: '1 1 160px', minWidth: 0 }}
+                                            onChange={(event) =>
+                                                setIntervalMode(event.target.value as 'default' | 'manual')
+                                            }
+                                        >
+                                            <MenuItem value="default">{modes[2]}</MenuItem>
+                                            <MenuItem value="manual">{modes[4]}</MenuItem>
+                                        </TextField>
+                                        {draft.intervalMode === 'manual' && (
+                                            <TextField
+                                                label={draft.kind === 'printers' ? intervalLabels[0] : pollT[2]}
+                                                value={draft.intervalText ?? ''}
+                                                sx={{ flex: '1 1 170px', minWidth: 0 }}
+                                                error={draft.intervalInvalid}
+                                                helperText={
+                                                    String(minInterval(draft.kind)) +
+                                                    '–' +
+                                                    String(MAX_SERVICE_INTERVAL_MINUTES) +
+                                                    ' min'
+                                                }
+                                                slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+                                                onChange={(event) => editInterval(event.target.value)}
+                                            />
+                                        )}
+                                    </Box>
                                 )}
                                 {draft.kind === 'printers' && (
                                     <Typography variant="body2" color="text.secondary">
@@ -657,7 +969,7 @@ export default function ServiceEditor({
                         </DialogContent>
                         <DialogActions>
                             <Button onClick={() => setDraft(null)}>{t[12]}</Button>
-                            <Button variant="contained" disabled={disabled || !!draft.websiteDelay?.invalid} onClick={apply}>
+                            <Button variant="contained" disabled={disabled || invalidDraft(draft)} onClick={apply}>
                                 {t[13]}
                             </Button>
                         </DialogActions>

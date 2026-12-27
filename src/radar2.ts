@@ -15,6 +15,9 @@ import { ObjectHierarchy, FIXED_PARENTS, deviceParents } from './objectHierarchy
 import { cleanupRemovedDevices } from './deviceCleanup';
 import { listBluetoothControllers } from './bluetoothControllers';
 import { isLongWeatherWarning } from './weatherWarningConfig';
+import { inkIntervalGroups, legacyInkInterval } from './printerIntervals';
+import { explicitServiceInterval, serviceIntervalGroups } from './servicePollIntervals';
+import { recordWebsiteCheck, websitePresence, type WebsitePollingEvidence } from './websitePolling';
 import { resolveBluetoothGateway, isAutomaticBluetooth, hasLocalHciController } from './bluetoothConfig';
 import { configuredServiceRows, migrateLegacyServices } from './serviceConfig';
 import { detectionMethods, RadarDeviceManagement, type PresenceDevice } from './deviceManager';
@@ -51,6 +54,8 @@ interface RadarDevice {
     name: string;
     id: string;
     enabled: number;
+    inkIntervalMinutes?: unknown;
+    pollIntervalMinutes?: unknown;
     type: DeviceType;
     ip?: string[];
     macs?: string | string[];
@@ -138,6 +143,10 @@ let scanDelay = 30 * 1000, // in ms = 30 sec
     btid = 0,
     scanBt = false;
 const devices: RadarDevice[] = [];
+const websiteEvidence = new Map<RadarDevice, WebsitePollingEvidence>();
+const websiteInterval = (item: RadarDevice): number | undefined =>
+    explicitServiceInterval('URL', item.pollIntervalMinutes) ??
+    explicitServiceInterval('URL', A.C.websiteIntervalMinutes);
 
 const isTesting = !!process.env.DEBUG?.startsWith('testing:');
 let hierarchyReady = false;
@@ -412,8 +421,8 @@ async function scanExtIP() {
     return null;
 }
 
-async function scanECBs() {
-    for (const item of devices) {
+async function scanECBs(currencies: readonly RadarDevice[]) {
+    for (const item of currencies) {
         if (A.signal.aborted) {
             return;
         }
@@ -442,8 +451,32 @@ async function scanECBs() {
     return A.wait(1);
 }
 
-async function scanHPs() {
-    for (const pitem of devices) {
+/** Explicit website cadence records completed HTTP evidence independently of the global scan.
+ * State writes remain in the serialized presence summary; no competing writer. */
+async function scanWebsite(item: RadarDevice): Promise<void> {
+    let lastSuccess: number | undefined;
+    for (const url of item.ip || []) {
+        A.signal.throwIfAborted();
+        await A.wait(10);
+        A.signal.throwIfAborted();
+        await A.get(url.trim(), { method: 'HEAD' }).then(
+            () => {
+                if (!A.signal.aborted) {
+                    lastSuccess = Date.now();
+                }
+            },
+            () => null,
+        );
+    }
+    A.signal.throwIfAborted();
+    websiteEvidence.set(
+        item,
+        recordWebsiteCheck(websiteEvidence.get(item), lastSuccess !== undefined, lastSuccess ?? Date.now()),
+    );
+}
+
+async function scanHPs(printers: readonly RadarDevice[]) {
+    for (const pitem of printers) {
         if (A.signal.aborted) {
             return;
         }
@@ -877,7 +910,7 @@ async function runScanAll() {
     prom.push(
         A.wait(1).then(async () => {
             for (const item of Object.values(scanList)) {
-                if (item.type === 'URL' && item.enabled) {
+                if (item.type === 'URL' && item.enabled && websiteInterval(item) === undefined) {
                     for (const url of item.ip || []) {
                         if (A.signal.aborted) {
                             return;
@@ -975,14 +1008,23 @@ async function runScanAll() {
 
         const d = new Date(),
             n = d.getTime();
-        if (!item.lasthere) {
-            item.lasthere = new Date(n - nDel * 1001 * 60);
-        }
-
-        const dd = n - item.lasthere.getTime();
-        //                    A.I(A.F('item ',item.name, item.lasthere, d));
-        if (dd > nDel * 1000 * 60) {
-            item.anwesend = false;
+        if (item.type === 'URL' && websiteInterval(item) !== undefined) {
+            const evidence = websiteEvidence.get(item);
+            item.anwesend = websitePresence(evidence, n, nDel);
+            if (evidence?.lastSuccessMs !== undefined && item.lasthere?.getTime() !== evidence.lastSuccessMs) {
+                item.lasthere = new Date(evidence.lastSuccessMs);
+                await A.makeState(`${item.id}._lastHere`, A.dateTime(item.lasthere), true);
+                if (item.anwesend) {
+                    await A.makeState(`${item.id}._whatHere`, 'IP', true);
+                }
+            }
+        } else {
+            if (!item.lasthere) {
+                item.lasthere = new Date(n - nDel * 1001 * 60);
+            }
+            if (n - item.lasthere.getTime() > nDel * 1000 * 60) {
+                item.anwesend = false;
+            }
         }
         if (item.anwesend) {
             allHere.push(item.id);
@@ -1088,6 +1130,7 @@ process.on('unhandledRejection', (reason, promise) => {
 
 async function main(adapter: ioBroker.Adapter) {
     hierarchyReady = false;
+    websiteEvidence.clear();
     const presenceDevices: PresenceDevice[] = [];
     let firstScanComplete = false;
     const scanPresence = async () => {
@@ -1168,8 +1211,6 @@ async function main(adapter: ioBroker.Adapter) {
         bluetooth.stop();
     };
 */
-    let numecb: string[] = [],
-        numhp: string[] = [];
 
     //    Network.updateMacdb()
     //    A.wait(1)
@@ -1269,7 +1310,7 @@ async function main(adapter: ioBroker.Adapter) {
     if (!A.C.printerdelay || parseInt(String(A.C.printerdelay)) < 100) {
         A.C.printerdelay = 100;
     }
-    printerDelay = parseInt(String(A.C.printerdelay));
+    printerDelay = legacyInkInterval(A.C.printerdelay);
 
     if (A.C.knownBTs) {
         knownBTs =
@@ -1475,18 +1516,22 @@ async function main(adapter: ioBroker.Adapter) {
                 (item.ip.length && item.name.startsWith('HP-') && !configured.serviceKind)
             ) {
                 item.type = 'printer';
-                numhp = numhp.concat(item.name);
+                item.inkIntervalMinutes =
+                    configured.serviceKind === 'printer' ? configured.inkIntervalMinutes : undefined;
             } else if (
                 configured.serviceKind === 'ECB' ||
                 (item.ip.length && item.name.startsWith('ECB-') && !configured.serviceKind)
             ) {
                 item.type = 'ECB';
-                numecb = numecb.concat(item.ip);
+                item.pollIntervalMinutes =
+                    configured.serviceKind === 'ECB' ? configured.pollIntervalMinutes : undefined;
             } else if (
                 configured.serviceKind === 'URL' ||
                 (item.ip.length && item.ip[0].startsWith('http') && !configured.serviceKind)
             ) {
                 item.type = 'URL';
+                item.pollIntervalMinutes =
+                    configured.serviceKind === 'URL' ? configured.pollIntervalMinutes : undefined;
             } else if (item.ip.length) {
                 if (item.type !== 'BT') {
                     item.type = 'IP';
@@ -1625,15 +1670,49 @@ async function main(adapter: ioBroker.Adapter) {
                 A.W('No geo location data found configured in admin to calculate UWZ AREA ID or ID not valid!');
             }
         }
-        if (numecb.length && parseInt(A.C.external) > 0) {
-            A.I(A.F('Will scan ECB for ', numecb, ' every ', A.C.external, ' minutes'));
-            await scanECBs();
-            void A.poll(scanECBs, parseInt(A.C.external) * 1000 * 60);
+        const currencyDefault = A.C.currencyIntervalMinutes ?? A.C.external;
+        const currencyGroups = serviceIntervalGroups(devices, 'ECB', scanDelay, currencyDefault);
+        for (const [interval, currencies] of currencyGroups) {
+            A.signal.throwIfAborted();
+            A.I(
+                A.F(
+                    'Will scan ECB for ',
+                    currencies.flatMap((item) => item.ip || []),
+                    ' every ',
+                    interval / 60000,
+                    ' minutes',
+                ),
+            );
+            await scanECBs(currencies);
+            A.signal.throwIfAborted();
+            void A.poll(() => scanECBs(currencies), interval);
         }
-        if (numhp.length && printerDelay > 0) {
-            A.I(A.F('will scan printers ', numhp, ' every ', printerDelay, ' minutes'));
-            await scanHPs();
-            void A.poll(scanHPs, printerDelay * 1000 * 60);
+        // A legacy out-of-range global timer had one startup check but no recurring poll.
+        if (parseInt(String(currencyDefault)) * 60000 > 2_147_483_647) {
+            const startupOnly = devices.filter(
+                (item) =>
+                    item.type === 'ECB' &&
+                    item.enabled &&
+                    explicitServiceInterval('ECB', item.pollIntervalMinutes) === undefined,
+            );
+            if (startupOnly.length) {
+                await scanECBs(startupOnly);
+            }
+        }
+        for (const [interval, printers] of inkIntervalGroups(devices, printerDelay)) {
+            A.signal.throwIfAborted();
+            A.I(
+                A.F(
+                    'will scan printers ',
+                    printers.map((printer) => printer.name),
+                    ' every ',
+                    interval,
+                    ' minutes',
+                ),
+            );
+            await scanHPs(printers);
+            A.signal.throwIfAborted();
+            void A.poll(() => scanHPs(printers), interval * 1000 * 60);
         }
 
         A.I(
@@ -1643,6 +1722,16 @@ async function main(adapter: ioBroker.Adapter) {
             `radar2 set use of noble(${!!bluetooth.hasNoble}), ble-gateway(${bluetooth.gateway || 'no'}), doArp(${doArp}), btid(${btid}) and doUwz(${doUwz},${delayuwz},${numuwz},${lang},${longuwz}).`,
         );
         A.signal.throwIfAborted();
+        // Initialize explicit websites before the first summary; each poll owns only its HTTP evidence.
+        for (const item of devices) {
+            const interval = item.type === 'URL' && item.enabled ? websiteInterval(item) : undefined;
+            if (interval === undefined) {
+                continue;
+            }
+            await scanWebsite(item);
+            A.signal.throwIfAborted();
+            void A.poll(() => scanWebsite(item), interval * 60000);
+        }
         const started = Date.now();
         await scanPresence();
         const ms = Date.now() - started;

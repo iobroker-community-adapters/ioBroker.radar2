@@ -205,6 +205,8 @@
     "arp_scan_cmd": "-lgq --retry=5 --timeout=400",
     "btadapterid": "-1",
     "printerdelay": "720",
+    "websiteIntervalMinutes": null,
+    "currencyIntervalMinutes": null,
     "debug": true,
     "knownIPs": [
       "192.168.178.10",

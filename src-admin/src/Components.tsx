@@ -3,7 +3,6 @@ import CurrencySelect from './CurrencySelect';
 import DeviceEditor, { DeviceRowsValidation } from './DeviceEditor';
 import ControllerChoice from './ControllerChoice';
 import { KnownIpChips, KnownBluetoothChips } from './AddressChips';
-import WarningDetailSelect from './WarningDetailSelect';
 export default {
     Discovery,
     CurrencySelect,
@@ -12,5 +11,4 @@ export default {
     DeviceRowsValidation,
     KnownIpChips,
     KnownBluetoothChips,
-    WarningDetailSelect,
 };

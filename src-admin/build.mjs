@@ -17,6 +17,8 @@ const files = [
     'src/bluetoothConfig.ts',
     'src/deviceRowValidation.ts',
     'src/weatherWarningConfig.ts',
+    'src/printerIntervals.ts',
+    'src/servicePollIntervals.ts',
 ];
 
 function collect(path) {
@@ -51,10 +53,9 @@ const expected = new Map([
     ['Discovery', 1],
     ['DeviceEditor', 1],
     ['ControllerChoice', 1],
-    ['DeviceRowsValidation', 3],
+    ['DeviceRowsValidation', 2],
     ['KnownIpChips', 1],
     ['KnownBluetoothChips', 1],
-    ['WarningDetailSelect', 1],
 ]);
 function update(node) {
     if (!node || typeof node !== 'object') return;

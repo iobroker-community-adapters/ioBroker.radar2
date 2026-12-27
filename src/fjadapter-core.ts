@@ -40,6 +40,8 @@ interface RadarConfig {
     arp_scan_cmd: string;
     btadapterid: string;
     printerdelay: string | number;
+    websiteIntervalMinutes?: string | number | null;
+    currencyIntervalMinutes?: string | number | null;
     debug: boolean;
     knownIPs: string | string[];
     knownBTs: string | string[];
