@@ -30,8 +30,6 @@ export default function SectionHeading({ title }: { title: string }) {
                 mb: 1,
                 px: 1.25,
                 py: 0.65,
-                borderLeft: '4px solid',
-                borderColor: 'primary.main',
                 bgcolor: 'primary.dark',
                 color: (theme) => (getContrastRatio(theme.palette.primary.dark, '#fff') >= 4.5 ? '#fff' : '#000'),
                 borderRadius: 0.75,
