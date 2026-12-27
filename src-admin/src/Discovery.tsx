@@ -1,3 +1,4 @@
+import SectionHeading, { sectionLabel } from './SectionHeading';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     Alert,
@@ -410,6 +411,7 @@ export default function Discovery(props: ConfigGenericProps) {
         });
     return (
         <>
+            <SectionHeading title={sectionLabel(0)} />
             <Box
                 sx={{
                     display: 'grid',

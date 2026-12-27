@@ -155,7 +155,10 @@ export default function DeviceDefaults({ config }: { config: ConfigGenericProps 
         config.onChange(next, undefined, () => config.oContext.forceUpdate([key], next));
     };
     return (
-        <Box sx={{ px: 1.5, py: 1.25, borderBottom: 1, borderColor: 'divider' }} data-radar-device-defaults="true">
+        <Box
+            sx={{ px: 1.5, py: 1.25, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider' }}
+            data-radar-device-defaults="true"
+        >
             <Typography variant="body2" sx={{ fontWeight: 500, mb: 0.75 }}>
                 {t[0]}
             </Typography>

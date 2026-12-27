@@ -19,6 +19,7 @@ import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
 import CurrencySelect from './CurrencySelect';
 import ServiceGlobalRows from './ServiceGlobalRows';
+import SectionHeading from './SectionHeading';
 import {
     explicitServiceInterval,
     MIN_WEBSITE_INTERVAL_MINUTES,
@@ -729,10 +730,8 @@ export default function ServiceEditor({
                     {t[18]}
                 </Alert>
             )}
-            <Box data-radar-service-editor="true" sx={{ mt: 2, width: '100%', minWidth: 0 }}>
-                <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 500 }}>
-                    {t[0]}
-                </Typography>
+            <Box data-radar-service-editor="true" sx={{ mt: 2.5, width: '100%', minWidth: 0 }}>
+                <SectionHeading title={t[0]} />
                 <Paper variant="outlined">
                     {!narrow && (
                         <Box
@@ -741,6 +740,7 @@ export default function ServiceEditor({
                                 gridTemplateColumns: columns,
                                 gap: 1.5,
                                 p: 1.5,
+                                bgcolor: 'action.selected',
                                 borderBottom: 1,
                                 borderColor: 'divider',
                             }}

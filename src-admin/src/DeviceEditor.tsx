@@ -3,6 +3,7 @@ import { Alert, Box, IconButton, InputAdornment, Paper, SvgIcon, TextField, Tool
 import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
 import ServiceEditor from './ServiceEditor';
+import SectionHeading, { sectionLabel } from './SectionHeading';
 import DeviceDefaults from './DeviceDefaults';
 import DelayControl, { delayLabels } from './DelayControl';
 import { initialDelayDraft, type DelayDraft } from './deviceDelay';
@@ -382,6 +383,7 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                 },
             }}
         >
+            <SectionHeading title={sectionLabel(1)} />
             {error && (
                 <Alert severity="error" sx={{ mb: 1 }}>
                     {error}
@@ -401,6 +403,7 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                             gap: 1.5,
                             py: 1,
                             px: 1.5,
+                            bgcolor: 'action.selected',
                             borderBottom: 1,
                             borderColor: 'divider',
                         }}

@@ -93,8 +93,8 @@
         },
         "_discoveryDialog": {
           "type": "custom",
-          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
-          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/Discovery",
+          "url": "discovery/c394a075e7fd0b7ca53c/customComponents.js",
+          "name": "Radar2Discovery_c394a075e7fd0b7ca53c/Components/Discovery",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -106,8 +106,8 @@
         },
         "_devicesEditor": {
           "type": "custom",
-          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
-          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/DeviceEditor",
+          "url": "discovery/c394a075e7fd0b7ca53c/customComponents.js",
+          "name": "Radar2Discovery_c394a075e7fd0b7ca53c/Components/DeviceEditor",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -481,8 +481,8 @@
       "items": {
         "_deviceRowsValidation": {
           "type": "custom",
-          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
-          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/DeviceRowsValidation",
+          "url": "discovery/c394a075e7fd0b7ca53c/customComponents.js",
+          "name": "Radar2Discovery_c394a075e7fd0b7ca53c/Components/DeviceRowsValidation",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
@@ -545,8 +545,8 @@
         },
         "_knownIPsChips": {
           "type": "custom",
-          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
-          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/KnownIpChips",
+          "url": "discovery/c394a075e7fd0b7ca53c/customComponents.js",
+          "name": "Radar2Discovery_c394a075e7fd0b7ca53c/Components/KnownIpChips",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -623,8 +623,8 @@
         },
         "_controllerChoice": {
           "type": "custom",
-          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
-          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/ControllerChoice",
+          "url": "discovery/c394a075e7fd0b7ca53c/customComponents.js",
+          "name": "Radar2Discovery_c394a075e7fd0b7ca53c/Components/ControllerChoice",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -690,8 +690,8 @@
         },
         "_knownBTsChips": {
           "type": "custom",
-          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
-          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/KnownBluetoothChips",
+          "url": "discovery/c394a075e7fd0b7ca53c/customComponents.js",
+          "name": "Radar2Discovery_c394a075e7fd0b7ca53c/Components/KnownBluetoothChips",
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
@@ -746,8 +746,8 @@
       "items": {
         "_deviceRowsValidation": {
           "type": "custom",
-          "url": "discovery/a9bdf6b247e0c37702a1/customComponents.js",
-          "name": "Radar2Discovery_a9bdf6b247e0c37702a1/Components/DeviceRowsValidation",
+          "url": "discovery/c394a075e7fd0b7ca53c/customComponents.js",
+          "name": "Radar2Discovery_c394a075e7fd0b7ca53c/Components/DeviceRowsValidation",
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
