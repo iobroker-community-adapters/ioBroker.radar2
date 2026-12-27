@@ -792,7 +792,12 @@
             "zh-cn": "系统权限"
           },
           "size": 4,
-          "xs": 12
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 6,
+          "newLine": true
         },
         "_permissionsHelp": {
           "type": "staticText",
@@ -809,25 +814,45 @@
             "uk": "Запустіть екземпляр перед перевіркою. Виправлення потребує прав адміністратора й виявленої помилки.",
             "zh-cn": "检查权限前先启动实例。修复需要管理员权限且必须检测到权限错误。"
           },
-          "xs": 12
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 6,
+          "newLine": true,
+          "controlStyle": {
+            "display": "block",
+            "lineHeight": 1.5
+          }
         },
         "_btHeader": {
-          "type": "header",
+          "type": "staticText",
           "text": {
-            "en": "Bluetooth permission",
-            "de": "Bluetooth-Berechtigung",
-            "ru": "Разрешение Bluetooth",
-            "pt": "Permissão Bluetooth",
-            "nl": "Bluetooth-machtiging",
-            "fr": "Autorisation Bluetooth",
-            "it": "Autorizzazione Bluetooth",
-            "es": "Permiso de Bluetooth",
-            "pl": "Uprawnienia Bluetooth",
-            "uk": "Дозвіл Bluetooth",
-            "zh-cn": "蓝牙权限"
+            "en": "Bluetooth permission (l2ping)",
+            "de": "Bluetooth-Berechtigung (l2ping)",
+            "ru": "Разрешение Bluetooth (l2ping)",
+            "pt": "Permissão Bluetooth (l2ping)",
+            "nl": "Bluetooth-machtiging (l2ping)",
+            "fr": "Autorisation Bluetooth (l2ping)",
+            "it": "Autorizzazione Bluetooth (l2ping)",
+            "es": "Permiso de Bluetooth (l2ping)",
+            "pl": "Uprawnienia Bluetooth (l2ping)",
+            "uk": "Дозвіл Bluetooth (l2ping)",
+            "zh-cn": "蓝牙权限 (l2ping)"
           },
-          "size": 4,
-          "xs": 12
+          "xs": 12,
+          "sm": 12,
+          "md": 4,
+          "lg": 3,
+          "xl": 2,
+          "newLine": true,
+          "controlStyle": {
+            "display": "block",
+            "fontWeight": 600,
+            "fontSize": "0.95rem",
+            "padding": "8px 0",
+            "overflowWrap": "anywhere"
+          }
         },
         "_btCheck": {
           "type": "sendTo",
@@ -877,8 +902,18 @@
           "timeout": 20000,
           "showProcess": true,
           "variant": "outlined",
-          "xs": 12,
-          "sm": 6
+          "xs": 5,
+          "sm": 5,
+          "color": "primary",
+          "md": 3,
+          "lg": 2,
+          "xl": 2,
+          "controlStyle": {
+            "textTransform": "none",
+            "minHeight": 40,
+            "lineHeight": 1.2,
+            "overflowWrap": "anywhere"
+          }
         },
         "_btRepair": {
           "type": "sendTo",
@@ -959,11 +994,31 @@
           "timeout": 20000,
           "showProcess": true,
           "variant": "outlined",
+          "xs": 7,
+          "sm": 7,
+          "md": 5,
+          "lg": 3,
+          "xl": 2,
+          "controlStyle": {
+            "textTransform": "none",
+            "minHeight": 40,
+            "lineHeight": 1.2,
+            "overflowWrap": "anywhere"
+          }
+        },
+        "_btDivider": {
+          "type": "divider",
           "xs": 12,
-          "sm": 6
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 6,
+          "newLine": true,
+          "color": "rgba(127,127,127,0.35)",
+          "height": 2
         },
         "_hciHeader": {
-          "type": "header",
+          "type": "staticText",
           "text": {
             "en": "hcitool BLE permission",
             "de": "hcitool-BLE-Berechtigung",
@@ -977,8 +1032,19 @@
             "uk": "Дозвіл BLE hcitool",
             "zh-cn": "hcitool BLE 权限"
           },
-          "size": 4,
-          "xs": 12
+          "xs": 12,
+          "sm": 12,
+          "md": 4,
+          "lg": 3,
+          "xl": 2,
+          "newLine": true,
+          "controlStyle": {
+            "display": "block",
+            "fontWeight": 600,
+            "fontSize": "0.95rem",
+            "padding": "8px 0",
+            "overflowWrap": "anywhere"
+          }
         },
         "_hciCheck": {
           "type": "sendTo",
@@ -1028,8 +1094,18 @@
           "timeout": 20000,
           "showProcess": true,
           "variant": "outlined",
-          "xs": 12,
-          "sm": 6
+          "xs": 5,
+          "sm": 5,
+          "color": "primary",
+          "md": 3,
+          "lg": 2,
+          "xl": 2,
+          "controlStyle": {
+            "textTransform": "none",
+            "minHeight": 40,
+            "lineHeight": 1.2,
+            "overflowWrap": "anywhere"
+          }
         },
         "_hciRepair": {
           "type": "sendTo",
@@ -1110,11 +1186,31 @@
           "timeout": 20000,
           "showProcess": true,
           "variant": "outlined",
+          "xs": 7,
+          "sm": 7,
+          "md": 5,
+          "lg": 3,
+          "xl": 2,
+          "controlStyle": {
+            "textTransform": "none",
+            "minHeight": 40,
+            "lineHeight": 1.2,
+            "overflowWrap": "anywhere"
+          }
+        },
+        "_hciDivider": {
+          "type": "divider",
           "xs": 12,
-          "sm": 6
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 6,
+          "newLine": true,
+          "color": "rgba(127,127,127,0.35)",
+          "height": 2
         },
         "_arpHeader": {
-          "type": "header",
+          "type": "staticText",
           "text": {
             "en": "ARP scan permission",
             "de": "ARP-Scan-Berechtigung",
@@ -1128,8 +1224,19 @@
             "uk": "Дозвіл сканування ARP",
             "zh-cn": "ARP 扫描权限"
           },
-          "size": 4,
-          "xs": 12
+          "xs": 12,
+          "sm": 12,
+          "md": 4,
+          "lg": 3,
+          "xl": 2,
+          "newLine": true,
+          "controlStyle": {
+            "display": "block",
+            "fontWeight": 600,
+            "fontSize": "0.95rem",
+            "padding": "8px 0",
+            "overflowWrap": "anywhere"
+          }
         },
         "_arpCheck": {
           "type": "sendTo",
@@ -1179,8 +1286,18 @@
           "timeout": 20000,
           "showProcess": true,
           "variant": "outlined",
-          "xs": 12,
-          "sm": 6
+          "xs": 5,
+          "sm": 5,
+          "color": "primary",
+          "md": 3,
+          "lg": 2,
+          "xl": 2,
+          "controlStyle": {
+            "textTransform": "none",
+            "minHeight": 40,
+            "lineHeight": 1.2,
+            "overflowWrap": "anywhere"
+          }
         },
         "_arpRepair": {
           "type": "sendTo",
@@ -1261,8 +1378,17 @@
           "timeout": 20000,
           "showProcess": true,
           "variant": "outlined",
-          "xs": 12,
-          "sm": 6
+          "xs": 7,
+          "sm": 7,
+          "md": 5,
+          "lg": 3,
+          "xl": 2,
+          "controlStyle": {
+            "textTransform": "none",
+            "minHeight": 40,
+            "lineHeight": 1.2,
+            "overflowWrap": "anywhere"
+          }
         }
       }
     }
