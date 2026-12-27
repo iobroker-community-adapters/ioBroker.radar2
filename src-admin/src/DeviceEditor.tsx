@@ -1,4 +1,6 @@
+import { configuredStandardAwaySeconds } from '../../src/standardAwayDelay';
 import { useEffect, useRef, useState } from 'react';
+import { alpha } from '@mui/material/styles';
 import { Alert, Box, IconButton, InputAdornment, Paper, SvgIcon, TextField, Tooltip, Typography } from '@mui/material';
 import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
@@ -349,7 +351,7 @@ export default function DeviceEditor(props: ConfigGenericProps) {
     const delayInput = (row: DeviceRow, index: number) => (
         <DelayControl
             draft={getDraft(row, index)}
-            globalMinutes={props.data.delayaway}
+            globalMinutes={configuredStandardAwaySeconds(props.data.delayaway, props.data.delayawaySeconds) / 60}
             disabled={disabled}
             label={narrow}
             row={index}
@@ -389,9 +391,6 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                     {error}
                 </Alert>
             )}
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                {delayT[6]}
-            </Typography>
             <Paper variant="outlined" sx={{ width: '100%', minWidth: 0 }}>
                 <DeviceDefaults config={props} />
                 {!narrow && (
@@ -403,7 +402,8 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                             gap: 1.5,
                             py: 1,
                             px: 1.5,
-                            bgcolor: 'action.selected',
+                            bgcolor: (theme) =>
+                                alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.26 : 0.18),
                             borderBottom: 1,
                             borderColor: 'divider',
                         }}
@@ -429,8 +429,12 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                             gap: narrow ? 1 : 1.5,
                             px: 1.5,
                             py: narrow ? 1 : 0.75,
-                            borderBottom: index === rows.length - 1 ? 0 : 1,
-                            borderColor: 'divider',
+                            borderBottom: index === rows.length - 1 ? 0 : narrow ? 2 : 1,
+                            borderColor: narrow
+                                ? (theme) =>
+                                      alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.62 : 0.45)
+                                : 'divider',
+                            bgcolor: narrow && index % 2 === 1 ? 'action.hover' : undefined,
                         }}
                     >
                         {fields.map((field, fieldIndex) => input(row, index, field, fieldIndex))}

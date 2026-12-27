@@ -1,3 +1,4 @@
+import { configuredStandardAwaySeconds } from '../../src/standardAwayDelay';
 import SectionHeading, { sectionLabel } from './SectionHeading';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -23,7 +24,7 @@ import {
 } from '@mui/material';
 import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
-import DelayControl, { delayLabels } from './DelayControl';
+import DelayControl from './DelayControl';
 import { applyDelayToNewRows, initialDelayDraft } from './deviceDelay';
 import {
     appendDiscoverySelection,
@@ -297,7 +298,6 @@ export default function Discovery(props: ConfigGenericProps) {
     const [status, setStatus] = useState('');
     const [error, setError] = useState(false);
     const [delay, setDelay] = useState(() => initialDelayDraft(-1));
-    const delayT = delayLabels();
     const generation = useRef(0);
     const mounted = useRef(true);
     const cancelRequest = useRef<AbortController | null>(null);
@@ -481,15 +481,15 @@ export default function Discovery(props: ConfigGenericProps) {
                         <Box sx={{ maxWidth: 440 }}>
                             <DelayControl
                                 draft={delay}
-                                globalMinutes={props.data.delayaway}
+                                globalMinutes={
+                                    configuredStandardAwaySeconds(props.data.delayaway, props.data.delayawaySeconds) /
+                                    60
+                                }
                                 onChange={setDelay}
                                 disabled={props.disabled}
                                 label
                                 batch
                             />
-                            <Typography variant="caption" color="text.secondary">
-                                {delayT[6]}
-                            </Typography>
                         </Box>
                         <Stack
                             direction={{ xs: 'column', sm: 'row' }}

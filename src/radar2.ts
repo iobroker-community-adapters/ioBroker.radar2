@@ -15,6 +15,7 @@ import { ObjectHierarchy, FIXED_PARENTS, deviceParents } from './objectHierarchy
 import { cleanupRemovedDevices } from './deviceCleanup';
 import { listBluetoothControllers } from './bluetoothControllers';
 import { isLongWeatherWarning } from './weatherWarningConfig';
+import { explicitStandardAwaySeconds } from './standardAwayDelay';
 import { inkIntervalGroups, legacyInkInterval } from './printerIntervals';
 import { explicitServiceInterval, serviceIntervalGroups } from './servicePollIntervals';
 import { recordWebsiteCheck, websitePresence, type WebsitePollingEvidence } from './websitePolling';
@@ -1303,7 +1304,9 @@ async function main(adapter: ioBroker.Adapter) {
         return delayAway;
     }
 
-    delayAway = updatedelaway(A.toInteger(A.C.delayaway));
+    const standardAwaySeconds = explicitStandardAwaySeconds(A.C.delayawaySeconds);
+    delayAway =
+        standardAwaySeconds === undefined ? updatedelaway(A.toInteger(A.C.delayaway)) : standardAwaySeconds / 60;
 
     A.D(`radar2 set to flag items away if they are not seen for ${delayAway} minutes`);
 
@@ -1739,7 +1742,9 @@ async function main(adapter: ioBroker.Adapter) {
         A.I(`first scan took ${ms / 1000} seconds`);
         if (scanDelay <= ms) {
             scanDelay = A.toInteger(ms + 2000);
-            delayAway = updatedelaway(delayAway);
+            if (standardAwaySeconds === undefined) {
+                delayAway = updatedelaway(delayAway);
+            }
             A.W(`scanDelay increased to ${scanDelay / 1000} seconds, delayAway to ${delayAway} minutes!`);
         }
         void A.poll(scanPresence, scanDelay);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Box, InputAdornment, TextField, Typography } from '@mui/material';
 import { I18n } from '@iobroker/gui-components';
 import type { ConfigGenericProps } from '@iobroker/json-config';
+import { configuredStandardAwaySeconds, MAX_STANDARD_AWAY_SECONDS } from '../../src/standardAwayDelay';
 
 type Labels = [string, string, string, string, string, string];
 const words: Record<string, Labels> = {
@@ -10,7 +11,7 @@ const words: Record<string, Labels> = {
         'Scan interval',
         'Default away delay',
         'Minimum 15 seconds.',
-        'Minimum 1 minute.',
+        'Minimum 1 second.',
         'Enter a valid whole number. Previous value retained.',
     ],
     de: [
@@ -18,7 +19,7 @@ const words: Record<string, Labels> = {
         'Scanintervall',
         'Standard-Abwesenheitszeit',
         'Mindestens 15 Sekunden.',
-        'Mindestens 1 Minute.',
+        'Mindestens 1 Sekunde.',
         'Gültige ganze Zahl eingeben. Bisheriger Wert bleibt erhalten.',
     ],
     ru: [
@@ -26,7 +27,7 @@ const words: Record<string, Labels> = {
         'Интервал сканирования',
         'Стандартная задержка отсутствия',
         'Минимум 15 секунд.',
-        'Минимум 1 минута.',
+        'Минимум 1 секунда.',
         'Введите допустимое целое число. Прежнее значение сохранено.',
     ],
     pt: [
@@ -34,7 +35,7 @@ const words: Record<string, Labels> = {
         'Intervalo de deteção',
         'Atraso de ausência padrão',
         'Mínimo de 15 segundos.',
-        'Mínimo de 1 minuto.',
+        'Mínimo de 1 segundo.',
         'Introduza um número inteiro válido. O valor anterior é mantido.',
     ],
     nl: [
@@ -42,7 +43,7 @@ const words: Record<string, Labels> = {
         'Scaninterval',
         'Standaard afwezigheidsvertraging',
         'Minimaal 15 seconden.',
-        'Minimaal 1 minuut.',
+        'Minimaal 1 seconde.',
         'Voer een geldig geheel getal in. De vorige waarde blijft behouden.',
     ],
     fr: [
@@ -50,7 +51,7 @@ const words: Record<string, Labels> = {
         'Intervalle de détection',
         'Délai d’absence par défaut',
         'Au moins 15 secondes.',
-        'Au moins 1 minute.',
+        'Au moins 1 seconde.',
         'Saisissez un entier valide. La valeur précédente est conservée.',
     ],
     it: [
@@ -58,7 +59,7 @@ const words: Record<string, Labels> = {
         'Intervallo di scansione',
         'Ritardo assenza predefinito',
         'Almeno 15 secondi.',
-        'Almeno 1 minuto.',
+        'Almeno 1 secondo.',
         'Inserisci un numero intero valido. Il valore precedente viene mantenuto.',
     ],
     es: [
@@ -66,7 +67,7 @@ const words: Record<string, Labels> = {
         'Intervalo de detección',
         'Retraso de ausencia predeterminado',
         'Mínimo 15 segundos.',
-        'Mínimo 1 minuto.',
+        'Mínimo 1 segundo.',
         'Introduce un número entero válido. Se conserva el valor anterior.',
     ],
     pl: [
@@ -74,7 +75,7 @@ const words: Record<string, Labels> = {
         'Interwał skanowania',
         'Domyślne opóźnienie nieobecności',
         'Co najmniej 15 sekund.',
-        'Co najmniej 1 minuta.',
+        'Co najmniej 1 sekunda.',
         'Wpisz poprawną liczbę całkowitą. Poprzednia wartość pozostaje.',
     ],
     uk: [
@@ -82,20 +83,13 @@ const words: Record<string, Labels> = {
         'Інтервал сканування',
         'Стандартна затримка відсутності',
         'Щонайменше 15 секунд.',
-        'Щонайменше 1 хвилина.',
+        'Щонайменше 1 секунда.',
         'Введіть допустиме ціле число. Попереднє значення збережено.',
     ],
-    'zh-cn': [
-        '默认值',
-        '扫描间隔',
-        '默认离开延迟',
-        '至少 15 秒。',
-        '至少 1 分钟。',
-        '请输入有效的整数。保留之前的值。',
-    ],
+    'zh-cn': ['默认值', '扫描间隔', '默认离开延迟', '至少 15 秒。', '至少 1 秒。', '请输入有效的整数。保留之前的值。'],
 };
 
-type NativeKey = 'scandelay' | 'delayaway';
+type NativeKey = 'scandelay' | 'delayawaySeconds';
 interface FieldProps {
     raw: unknown;
     nativeKey: NativeKey;
@@ -111,7 +105,7 @@ function DefaultField({ raw, nativeKey, label, help, errorText, disabled, onChan
     useEffect(() => setDraft(text(raw)), [raw]);
     const min = nativeKey === 'scandelay' ? 15 : 1;
     // Avoid overflowing Node timers or the date arithmetic used to calculate absence.
-    const max = nativeKey === 'scandelay' ? Math.floor(2_147_483_647 / 1000) : Math.floor(8.64e15 / 60_060) - 1;
+    const max = nativeKey === 'scandelay' ? Math.floor(2_147_483_647 / 1000) : MAX_STANDARD_AWAY_SECONDS;
     const number = Number(draft);
     const valid = /^\d+$/.test(draft.trim()) && Number.isSafeInteger(number) && number >= min && number <= max;
     return (
@@ -128,9 +122,7 @@ function DefaultField({ raw, nativeKey, label, help, errorText, disabled, onChan
             slotProps={{
                 htmlInput: { inputMode: 'numeric', 'aria-label': label },
                 input: {
-                    endAdornment: (
-                        <InputAdornment position="end">{nativeKey === 'scandelay' ? 's' : 'min'}</InputAdornment>
-                    ),
+                    endAdornment: <InputAdornment position="end">s</InputAdornment>,
                 },
             }}
             onChange={(event) => {
@@ -173,8 +165,8 @@ export default function DeviceDefaults({ config }: { config: ConfigGenericProps 
                     onChange={update}
                 />
                 <DefaultField
-                    raw={config.data.delayaway}
-                    nativeKey="delayaway"
+                    raw={configuredStandardAwaySeconds(config.data.delayaway, config.data.delayawaySeconds)}
+                    nativeKey="delayawaySeconds"
                     label={t[2]}
                     help={t[4]}
                     errorText={t[5]}

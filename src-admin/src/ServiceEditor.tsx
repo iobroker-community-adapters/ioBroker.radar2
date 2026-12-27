@@ -1,4 +1,6 @@
+import { configuredStandardAwaySeconds } from '../../src/standardAwayDelay';
 import { useState } from 'react';
+import { alpha } from '@mui/material/styles';
 import {
     Alert,
     Box,
@@ -546,7 +548,10 @@ export default function ServiceEditor({
         if (kind !== 'websites' || serviceIsDisabled(row.enabled)) return '—';
         const delay = initialWebsiteDelay(row.enabled);
         return delay.mode === 'default'
-            ? String(config.data.delayaway ?? 3) + ' min (' + modes[2] + ')'
+            ? String(configuredStandardAwaySeconds(config.data.delayaway, config.data.delayawaySeconds)) +
+                  ' s (' +
+                  modes[2] +
+                  ')'
             : delay.text + ' min';
     };
     const [draft, setDraft] = useState<Draft | null>(null);
@@ -740,7 +745,8 @@ export default function ServiceEditor({
                                 gridTemplateColumns: columns,
                                 gap: 1.5,
                                 p: 1.5,
-                                bgcolor: 'action.selected',
+                                bgcolor: (theme) =>
+                                    alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.26 : 0.18),
                                 borderBottom: 1,
                                 borderColor: 'divider',
                             }}
@@ -904,14 +910,21 @@ export default function ServiceEditor({
                                                     selectWebsiteDelay(
                                                         current,
                                                         event.target.value as WebsiteDelayMode,
-                                                        config.data.delayaway,
+                                                        configuredStandardAwaySeconds(
+                                                            config.data.delayaway,
+                                                            config.data.delayawaySeconds,
+                                                        ) / 60,
                                                     ),
                                                 )
                                             }
                                         >
                                             <MenuItem value="default">
                                                 {modes[2]} (
-                                                {Math.max(1, Math.trunc(Number(config.data.delayaway)) || 1)} min)
+                                                {configuredStandardAwaySeconds(
+                                                    config.data.delayaway,
+                                                    config.data.delayawaySeconds,
+                                                )}{' '}
+                                                s)
                                             </MenuItem>
                                             <MenuItem value="disabled">{modes[3]}</MenuItem>
                                             <MenuItem value="manual">{modes[4]}</MenuItem>

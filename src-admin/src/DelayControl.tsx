@@ -133,7 +133,7 @@ export default function DelayControl({ draft, globalMinutes, onChange, disabled,
     const title = batch ? t[7] : t[0];
     const minutes = Number(globalMinutes);
     const defaultLabel =
-        t[1] + ' (' + String((Number.isFinite(minutes) ? Math.max(1, Math.trunc(minutes)) : 1) * 60) + ' s)';
+        t[1] + ' (' + String(Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes * 60) : 60) + ' s)';
     const a11y = `${title}${row === undefined ? '' : ` ${row + 1}`}`;
     return (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 0.75, minWidth: 0 }}>

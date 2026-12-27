@@ -14,6 +14,7 @@ const objectHierarchy_1 = require("./objectHierarchy");
 const deviceCleanup_1 = require("./deviceCleanup");
 const bluetoothControllers_1 = require("./bluetoothControllers");
 const weatherWarningConfig_1 = require("./weatherWarningConfig");
+const standardAwayDelay_1 = require("./standardAwayDelay");
 const printerIntervals_1 = require("./printerIntervals");
 const servicePollIntervals_1 = require("./servicePollIntervals");
 const websitePolling_1 = require("./websitePolling");
@@ -1099,7 +1100,9 @@ async function main(adapter) {
         }
         return delayAway;
     }
-    delayAway = updatedelaway(A.toInteger(A.C.delayaway));
+    const standardAwaySeconds = (0, standardAwayDelay_1.explicitStandardAwaySeconds)(A.C.delayawaySeconds);
+    delayAway =
+        standardAwaySeconds === undefined ? updatedelaway(A.toInteger(A.C.delayaway)) : standardAwaySeconds / 60;
     A.D(`radar2 set to flag items away if they are not seen for ${delayAway} minutes`);
     if (!A.C.printerdelay || parseInt(String(A.C.printerdelay)) < 100) {
         A.C.printerdelay = 100;
@@ -1475,7 +1478,9 @@ async function main(adapter) {
         A.I(`first scan took ${ms / 1000} seconds`);
         if (scanDelay <= ms) {
             scanDelay = A.toInteger(ms + 2000);
-            delayAway = updatedelaway(delayAway);
+            if (standardAwaySeconds === undefined) {
+                delayAway = updatedelaway(delayAway);
+            }
             A.W(`scanDelay increased to ${scanDelay / 1000} seconds, delayAway to ${delayAway} minutes!`);
         }
         void A.poll(scanPresence, scanDelay);

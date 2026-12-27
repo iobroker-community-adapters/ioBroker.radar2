@@ -217,6 +217,7 @@
     ],
     "external": "60",
     "delayaway": "3",
+    "delayawaySeconds": null,
     "delayuwz": "120",
     "numuwz": "0",
     "hcionly": true,

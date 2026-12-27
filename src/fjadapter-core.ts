@@ -47,6 +47,7 @@ interface RadarConfig {
     knownBTs: string | string[];
     external: string;
     delayaway: string;
+    delayawaySeconds?: number | string | null;
     delayuwz: string;
     numuwz: string;
     hcionly: boolean;

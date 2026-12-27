@@ -145,7 +145,7 @@ describe('Native Admin JSONConfig', () => {
         assert.deepEqual(services.websites.items.map(item => item.attr), ['name', 'url', 'enabled']);
         assert.deepEqual(services.currencies.items.map(item => item.attr), ['name', 'codes', 'enabled']);
         assert.deepEqual(services.printers.items.map(item => item.attr), ['name', 'address', 'enabled']);
-        for (const key of ['scandelay','delayaway','external', 'printerdelay', 'delayuwz', 'numuwz', 'longuwz','websiteIntervalMinutes','currencyIntervalMinutes']) {
+        for (const key of ['scandelay','delayaway','delayawaySeconds','external', 'printerdelay', 'delayuwz', 'numuwz', 'longuwz','websiteIntervalMinutes','currencyIntervalMinutes']) {
             assert.equal(services[key].hidden, true);
             assert.equal(services[key].doNotSave, undefined);
             assert.equal(services[key].default, undefined);

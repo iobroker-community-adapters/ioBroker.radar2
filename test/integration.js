@@ -110,7 +110,7 @@ tests.integration(path.join(__dirname, '..'), {
                 const harness = getHarness();
                 try {
                     const instance = await harness.getAdapterConfig('radar2');
-                    instance.native = {...instance.native, devices: [], knownIPs: [], knownBTs: [], external: '0', currencyIntervalMinutes: null, websiteIntervalMinutes: null, delayuwz: '0', printerdelay: '720', scandelay: '15', suIP:false, suBT:false, hcionly:true, blegateway:'',
+                    instance.native = {...instance.native, devices: [], knownIPs: [], knownBTs: [], external: '0', currencyIntervalMinutes: null, websiteIntervalMinutes: null, delayuwz: '0', printerdelay: '720', scandelay: '15', delayawaySeconds:45, suIP:false, suBT:false, hcionly:true, blegateway:'',
                         websites:[{name:'Web15',url:'https://good.example.invalid/',enabled:0.25,pollIntervalMinutes:1},{name:'Web30',url:'https://other.example.invalid/',enabled:-1,pollIntervalMinutes:2},{name:'WebOff',url:'https://off.example.invalid/',enabled:0,pollIntervalMinutes:1}],
                         currencies:[{name:'Rates60',codes:['USD'],enabled:-1,pollIntervalMinutes:60},{name:'Rates120',codes:['CHF'],enabled:-1,pollIntervalMinutes:120},{name:'RatesLegacy',codes:['USD'],enabled:-1}],
                         printers:[{name:'First',address:'printer-one.invalid',enabled:-1,inkIntervalMinutes:100},{name:'Second',address:'printer-two.invalid',enabled:42,inkIntervalMinutes:150}]};
@@ -124,6 +124,7 @@ tests.integration(path.join(__dirname, '..'), {
                         await new Promise(resolve=>setTimeout(resolve,200));
                     }
                     assert.ok(harness.hasLog('Adapter initialization finished!'));
+                    assert.ok(harness.hasLog('radar2 set to flag items away if they are not seen for 0.75 minutes'));
                     for(const ms of [60000,120000,3600000,7200000,6000000,9000000]) assert.ok(lines.includes('POLL '+ms), 'interval '+ms);
                     assert.ok(lines.filter(l=>l==='HTTP https://good.example.invalid/').length>=2);
                     assert.ok(lines.filter(l=>l==='HTTP http://printer-two.invalid/DevMgmt/ConsumableConfigDyn.xml').length>=2);

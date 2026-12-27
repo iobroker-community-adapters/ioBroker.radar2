@@ -19,6 +19,7 @@ const files = [
     'src/weatherWarningConfig.ts',
     'src/printerIntervals.ts',
     'src/servicePollIntervals.ts',
+    'src/standardAwayDelay.ts',
 ];
 
 function collect(path) {
