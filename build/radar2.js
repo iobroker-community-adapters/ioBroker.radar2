@@ -10,6 +10,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const A = require("./fjadapter-core");
 const myNetworks_1 = require("./myNetworks");
 const objectHierarchy_1 = require("./objectHierarchy");
+const deviceCleanup_1 = require("./deviceCleanup");
+const bluetoothPermission_1 = require("./bluetoothPermission");
 const xml2js = require('xml2js');
 const scanList = {}, ipList = {}, macList = {}, btList = {}, scansBTs = {}, network = new myNetworks_1.Network(), bluetooth = new myNetworks_1.Bluetooth();
 let scanDelay = 30 * 1000, // in ms = 30 sec
@@ -19,6 +21,32 @@ const isTesting = !!process.env.DEBUG?.startsWith('testing:');
 let hierarchyReady = false;
 const blockedParents = new Set();
 const pendingObservations = new Set();
+let repairingSystemPermission = false;
+let pingHealthCheck;
+async function unavailablePingFamilies() {
+    if (!pingHealthCheck) {
+        const families = new Set();
+        for (const device of devices) {
+            if (!device.enabled || (device.type !== 'IP' && device.type !== 'BT')) {
+                continue;
+            }
+            if (device.type === 'IP' || device.hasMAC?.length || device.rip?.length) {
+                for (const ip of device.rip?.length ? device.rip : ['127.0.0.1']) {
+                    const family = myNetworks_1.Network.isIP(ip);
+                    if (family === 4 || family === 6) {
+                        families.add(family);
+                    }
+                }
+            }
+        }
+        pingHealthCheck = Promise.all([...families].map(async (family) => ((await (0, myNetworks_1.checkSystemPing)(family)) ? 0 : family)))
+            .then((results) => results.filter(Boolean))
+            .finally(() => {
+            pingHealthCheck = undefined;
+        });
+    }
+    return pingHealthCheck;
+}
 function observe(task) {
     // ARP and Bluetooth events are asynchronous even though their emitter has finished.
     const pending = task.catch((error) => {
@@ -45,6 +73,110 @@ A.init(module, {
             }
         }
         return A.If('Unload adapter now with %s', how);
+    },
+    onMessage: async (message) => {
+        if (!message.callback || A.signal.aborted) {
+            return;
+        }
+        let result;
+        if (message.command === 'getHealth') {
+            const findings = bluetooth.l2pingPermissionMissing
+                ? [
+                    {
+                        check: 'l2pingPermission',
+                        severity: 'warning',
+                        title: { en: 'Bluetooth permission missing', de: 'Bluetooth-Berechtigung fehlt' },
+                        message: {
+                            en: 'Classic Bluetooth scans cannot open a socket. Open Radar2 settings to repair the permission.',
+                            de: 'Klassische Bluetooth-Scans können keinen Socket öffnen. Reparatur in den Radar2-Einstellungen.',
+                        },
+                        link: `#tab-instances/config/system.adapter.${A.adapter.namespace}`,
+                    },
+                ]
+                : [];
+            if (network.arpScanPermissionMissing) {
+                findings.push({
+                    check: 'arpScanPermission',
+                    severity: 'warning',
+                    title: { en: 'ARP scan permission missing', de: 'ARP-Scan-Berechtigung fehlt' },
+                    message: {
+                        en: 'ARP discovery cannot open a capture socket. Open Radar2 settings to repair the permission.',
+                        de: 'Der ARP-Scan kann keinen Capture-Socket öffnen. Reparatur in den Radar2-Einstellungen.',
+                    },
+                    link: `#tab-instances/config/system.adapter.${A.adapter.namespace}`,
+                });
+            }
+            if (bluetooth.hcitoolPermissionMissing) {
+                findings.push({
+                    check: 'hcitoolPermission',
+                    severity: 'warning',
+                    title: { en: 'hcitool BLE permission missing', de: 'hcitool-BLE-Berechtigung fehlt' },
+                    message: {
+                        en: 'Legacy BLE scanning cannot use hcitool. Open Radar2 settings to repair the permission.',
+                        de: 'Der klassische BLE-Scan kann hcitool nicht verwenden. Reparatur in den Radar2-Einstellungen.',
+                    },
+                    link: `#tab-instances/config/system.adapter.${A.adapter.namespace}`,
+                });
+            }
+            const missing = await unavailablePingFamilies();
+            if (missing.length) {
+                const versions = missing.map((family) => `IPv${family}`).join(', ');
+                findings.push({
+                    check: 'systemPingUnavailable',
+                    severity: 'warning',
+                    title: { en: 'System ping unavailable', de: 'System-Ping nicht verfügbar' },
+                    message: {
+                        en: `Local ${versions} ping failed. Check the ping utility and permissions on this host. Debian/Ubuntu: iputils-ping; Docker: PACKAGES=iputils-ping.`,
+                        de: `Lokaler ${versions}-Ping fehlgeschlagen. Ping-Programm und Berechtigungen prüfen. Debian/Ubuntu: iputils-ping; Docker: PACKAGES=iputils-ping.`,
+                    },
+                    link: `#tab-instances/config/system.adapter.${A.adapter.namespace}`,
+                });
+            }
+            result = findings;
+        }
+        else if (['repairL2pingPermission', 'repairArpScanPermission', 'repairHcitoolPermission'].includes(message.command)) {
+            const arp = message.command === 'repairArpScanPermission';
+            const hci = message.command === 'repairHcitoolPermission';
+            const missing = arp
+                ? network.arpScanPermissionMissing
+                : hci
+                    ? bluetooth.hcitoolPermissionMissing
+                    : bluetooth.l2pingPermissionMissing;
+            const repair = arp ? bluetoothPermission_1.repairArpScanPermission : hci ? bluetoothPermission_1.repairHcitoolPermission : bluetoothPermission_1.repairL2pingPermission;
+            const program = arp ? 'ARP scan' : hci ? 'hcitool' : 'Bluetooth';
+            if (!(0, bluetoothPermission_1.mayRepairBluetooth)(message) || repairingSystemPermission || !missing) {
+                result = { status: 'denied' };
+            }
+            else {
+                repairingSystemPermission = true;
+                try {
+                    await repair(A.signal);
+                    result = { status: 'ok' };
+                }
+                catch (error) {
+                    A.W(`${program} permission repair failed: ${error instanceof Error ? error.message : String(error)}`);
+                    result = { status: 'failed' };
+                }
+                finally {
+                    repairingSystemPermission = false;
+                }
+            }
+        }
+        else if (message.command === 'getBluetoothPermissionStatus') {
+            result = { missing: bluetooth.l2pingPermissionMissing };
+        }
+        else if (message.command === 'getArpScanPermissionStatus') {
+            result = { missing: network.arpScanPermissionMissing };
+        }
+        else if (message.command === 'getHcitoolPermissionStatus') {
+            result = { missing: bluetooth.hcitoolPermissionMissing };
+        }
+        else {
+            return;
+        }
+        if (!A.signal.aborted) {
+            A.adapter.sendTo(message.from, message.command, result, message.callback);
+        }
     },
     // async objChange(id, obj) {
     //     A.Df("Should change obj %s to %O", id, obj);
@@ -362,7 +494,11 @@ async function scanAll() {
     const prom = [];
     const btl = scanBt && A.ownKeys(btList).length;
     //    prom.push(btl ? bluetooth.startNoble(scanDelay * 0.8).catch(e => A.W(`noble error: ${A.O(e)}`)) : A.wait(1));
-    prom.push(btl ? bluetooth.startScan(A.ownKeys(scansBTs)).catch((e) => A.W(`bl scan error: ${A.O(e)}`)) : A.wait(1));
+    prom.push(btl
+        ? bluetooth
+            .startScan(A.ownKeys(scansBTs).filter((mac) => !!scansBTs[mac].enabled))
+            .catch((e) => A.W(`bl scan error: ${A.O(e)}`))
+        : A.wait(1));
     prom.push(A.wait(1).then(async () => {
         for (const item of Object.values(scanList)) {
             if (item.type === 'URL') {
@@ -391,7 +527,11 @@ async function scanAll() {
         prom.push(A.wait(1).then(async () => {
             A.signal.throwIfAborted();
             if (doArp) {
-                await network.arpScan(arpcmd);
+                await network.arpScan(arpcmd).catch((error) => {
+                    if (!A.signal.aborted) {
+                        A.Wf('ARP discovery failed; continuing with IP ping: %O', error);
+                    }
+                });
             }
             else {
                 await A.wait(1);
@@ -621,6 +761,7 @@ async function main(adapter) {
     if (A.C.debug) {
         A.debug = A.C.debug;
     }
+    await (0, deviceCleanup_1.cleanupRemovedDevices)(adapter, A.C.devices, A.signal);
     if (!A.C.devices.length) {
         A.W(`No to be scanned devices are configured for host ${A.adapter.host}! Will stop Adapter`);
         return A.stop(true);
@@ -907,6 +1048,11 @@ async function main(adapter) {
             await A.wait(1);
         }
         A.signal.throwIfAborted();
+        const missingPing = await unavailablePingFamilies();
+        if (missingPing.length) {
+            A.W(`System ping unavailable for ${missingPing.map((family) => `IPv${family}`).join(', ')}. Check the executable and permissions; see System Health and README.`);
+        }
+        A.signal.throwIfAborted();
         hierarchyReady = true;
         if (parseInt(A.C.external) > 0 && !blockedParents.has('_ExternalNetwork')) {
             await scanExtIP();
@@ -966,8 +1112,6 @@ async function main(adapter) {
         }
         void A.poll(scanAll, scanDelay);
         // scan first time and generate states if they do not exist yet
-        // Never delete arbitrary old objects after a scan: an unavailable service or migration interruption
-        // must not remove configured history, user settings or still-referenced data points.
         A.I('Adapter initialization finished!');
     }
     catch (err) {

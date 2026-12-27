@@ -217,7 +217,10 @@ function createAdapter(options, main) {
         }
     });
     adapter.on('message', (message) => {
-        if (!stopping && message?.message && message.command === 'send') {
+        if (!stopping && message && message.command !== 'send' && callbacks.onMessage) {
+            void Promise.resolve(callbacks.onMessage(message)).catch((error) => adapter.log.warn(String(error)));
+        }
+        else if (!stopping && message?.message && message.command === 'send') {
             adapter.log.info('send command');
             if (message.callback) {
                 adapter.sendTo(message.from, message.command, 'Message received', message.callback);

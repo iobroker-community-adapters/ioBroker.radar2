@@ -141,6 +141,8 @@
     "connectionType": "local",
     "dataSource": "push",
     "messagebox": true,
+    "supportedMessages": { "health": true },
+    "osDependencies": { "linux": ["iputils-ping"] },
     "adminUI": {
       "config": "materialize"
     },

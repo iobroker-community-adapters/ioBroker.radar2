@@ -13,6 +13,7 @@
 <script type="text/javascript" src="../../js/translate.js"></script>
 <script type="text/javascript" src="../../js/adapter-settings.js"></script>
 <script type="text/javascript" src="words.js"></script>
+<script type="text/javascript" src="bluetoothPermission.js"></script>
 
 <style>
     .table_header {
@@ -70,6 +71,7 @@
 
         editTable('devices', ['name', 'ip','macs', 'bluetooth'], devices, 350);
         onChange(false);
+        initBluetoothPermission();
     }
 
     // ... and the function save has to exist.
@@ -101,6 +103,13 @@
         <td style="padding-top: 20px;padding-left: 10px"><h3 class="translate">radar2 settings</h3></td>
     </tr></table>
     <h4 class="translate">radar2 settings</h4>
+    <h4 class="translate">System permissions</h4>
+    <button type="button" class="translate" id="repair-bluetooth-permission" disabled>Repair Bluetooth permission</button>
+    <span id="bluetooth-permission-status" aria-live="polite"></span><br>
+    <button type="button" class="translate" id="repair-hcitool-permission" disabled>Repair hcitool permission</button>
+    <span id="hcitool-permission-status" aria-live="polite"></span><br>
+    <button type="button" class="translate" id="repair-arp-permission" disabled>Repair ARP scan permission</button>
+    <span id="arp-permission-status" aria-live="polite"></span>
     <table>
         <tr><td class="translate">Scan Delay:</td><td><input class="value number" id="scandelay" type="input" size="5"/></td></tr>
         <tr><td class="translate">Delay Away:</td><td><input class="value number" id="delayaway" type="input" size="5"/></td></tr>

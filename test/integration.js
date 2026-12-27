@@ -70,6 +70,36 @@ tests.integration(path.join(__dirname, '..'), {
                     });
                     await harness.states.setStateAsync(id, { val: value, ack: true });
                 }
+                // A proven obsolete channel from a previously configured device must be removed.
+                for (const [id, type, native] of [
+                    ['Deleted', 'channel', { radar2: { id: 'Deleted', name: 'Deleted', type: 'IP' } }],
+                    ['Deleted._here', 'state', {}],
+                    ['Deleted._lastHere', 'state', {}],
+                ]) {
+                    const full = `radar2.0.${id}`;
+                    await harness.objects.setObjectAsync(full, {
+                        _id: full,
+                        from: 'system.adapter.radar2.0',
+                        type,
+                        native,
+                        common: {
+                            name: id,
+                            ...(type === 'state'
+                                ? {
+                                      type: id.endsWith('._here') ? 'boolean' : 'string',
+                                      role: 'value',
+                                      read: true,
+                                      write: false,
+                                  }
+                                : {}),
+                        },
+                    });
+                    if (type === 'state')
+                        await harness.states.setStateAsync(full, {
+                            val: id.endsWith('._here') ? true : '2026-01-01',
+                            ack: true,
+                        });
+                }
                 await harness.startAdapterAndWait(false, { DEBUG: 'testing:radar2' });
                 const parents = ['Retired', '_ExternalNetwork', 'ECB', 'HP-Test', 'HP-Test.ink'];
                 const deadline = Date.now() + 30000;
@@ -101,6 +131,11 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.equal((await harness.states.getStateAsync('radar2.0._uBTs.list')).val, '[]');
                 assert.equal((await harness.states.getStateAsync('radar2.0.ECB.date')).val, '2026-01-01');
                 assert.equal((await harness.states.getStateAsync('radar2.0.ECB.USD')).val, 1.2);
+                for (const id of ['Deleted', 'Deleted._here', 'Deleted._lastHere']) {
+                    assert.equal(await harness.objects.getObjectAsync(`radar2.0.${id}`), null, id);
+                    assert.ok((await harness.states.getStateAsync(`radar2.0.${id}`)) == null, id);
+                }
+                assert.equal((await harness.objects.getObjectAsync('radar2.0.Test-disabled'))?.type, 'channel');
                 assert.ok(harness.isAdapterRunning());
                 assert.equal(harness.getLogs('error').length, 0);
                 for (const [id, value] of [

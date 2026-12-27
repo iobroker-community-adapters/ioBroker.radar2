@@ -48,8 +48,7 @@
     "typescript": "~5.9.3"
   },
   "optionalDependencies": {
-    "@stoprocent/noble": "1.19.1",
-    "net-ping": "^1.2.4"
+    "@stoprocent/noble": "1.19.1"
   },
   "main": "build/radar2.js",
   "files": [

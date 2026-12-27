@@ -4,7 +4,14 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const A = require('./build/fjadapter-core');
-const { Network, Bluetooth, parseArpMac, lookupArpMac } = require('./build/myNetworks');
+const {
+    Network,
+    Bluetooth,
+    parseArpMac,
+    lookupArpMac,
+    probeSystemPing,
+    checkSystemPing,
+} = require('./build/myNetworks');
 const { BleGatewayClient, BleGattConnection } = require('./build/lib/ble-gateway-client');
 
 describe('TypeScript runtime', () => {
@@ -16,6 +23,32 @@ describe('TypeScript runtime', () => {
             { encoding: 'utf8' },
         );
         assert.ok(output.endsWith('function'), output);
+    });
+
+    it('uses the system ping fallback without requiring net-ping or raw-socket', async () => {
+        const packageJson = require('./package.json');
+        assert.equal(packageJson.optionalDependencies['net-ping'], undefined);
+        assert.equal(packageJson.dependencies['raw-socket'], undefined);
+        const requests = [];
+        const probe = async (ip, options) => {
+            requests.push([ip, options.timeout]);
+            return { alive: true };
+        };
+        assert.equal(await checkSystemPing(4, probe), true);
+        assert.equal(await checkSystemPing(6, probe), true);
+        assert.deepEqual(requests, [
+            ['127.0.0.1', 2],
+            ['::1', 2],
+        ]);
+        assert.equal(
+            await checkSystemPing(4, async () => {
+                throw new Error('missing executable');
+            }),
+            false,
+        );
+        assert.equal(await checkSystemPing(6, async () => ({ alive: false })), false);
+        assert.equal(await probeSystemPing('invalid-host', 5, probe), false);
+        assert.equal(requests.length, 2);
     });
 
     it('retains the BLE gateway client exports', () => {
@@ -38,6 +71,34 @@ describe('TypeScript runtime', () => {
         try {
             await network.arpScan('-lgq');
             assert.deepEqual(found.map(([ip]) => ip).sort(), ['192.0.2.1', '192.0.2.2']);
+        } finally {
+            A.exec = original;
+        }
+    });
+
+    it('reports ARP permission failures without aborting ping fallback and clears after a successful scan', async () => {
+        const network = new Network();
+        network.ip4addrs = () => ['fixture0', 'fixture1'];
+        const original = A.exec;
+        try {
+            A.exec = async (command) => {
+                assert.ok(command.startsWith('!arp-scan '));
+                if (command.includes('fixture0'))
+                    throw Object.assign(new Error('arp-scan failed'), {
+                        stderr: "pcap_activate: fixture0: You don't have permission to perform this capture on that device\n(socket: Operation not permitted)",
+                    });
+                return '0 responded';
+            };
+            await network.arpScan('-lgq');
+            assert.equal(network.arpScanPermissionMissing, true);
+            A.exec = async () => '0 responded';
+            await network.arpScan('-lgq');
+            assert.equal(network.arpScanPermissionMissing, false);
+            A.exec = async () => {
+                throw new Error('interface unavailable');
+            };
+            await assert.rejects(network.arpScan('--interface=fixture0'), /interface unavailable/);
+            assert.equal(network.arpScanPermissionMissing, false);
         } finally {
             A.exec = original;
         }

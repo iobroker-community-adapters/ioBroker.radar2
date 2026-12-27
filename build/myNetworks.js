@@ -1,6 +1,8 @@
 'use strict';
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ScanCmd = exports.Bluetooth = exports.Network = void 0;
+exports.probeSystemPing = probeSystemPing;
+exports.checkSystemPing = checkSystemPing;
 exports.parseArpMac = parseArpMac;
 exports.lookupArpMac = lookupArpMac;
 // V 1.5 May 2020
@@ -15,7 +17,53 @@ const stream = require("node:stream");
 const node_events_1 = require("node:events");
 const promises_1 = require("node:timers/promises");
 const ble_gateway_client_1 = require("./lib/ble-gateway-client");
+const bluetoothPermission_1 = require("./bluetoothPermission");
 const ping = require('ping');
+// node-ping 0.4.4 uses an unsupported timeout parameter for macOS ping6 and
+// assumes a separate ping6 utility on Linux. Bound those IPv6 probes ourselves.
+const systemProbe = (ip, options) => {
+    const timeout = options?.timeout ?? 5;
+    const platform = os.platform();
+    if (net.isIPv6(ip) && ['linux', 'darwin', 'freebsd'].includes(platform)) {
+        const program = platform === 'linux' ? 'ping' : '/sbin/ping6';
+        const args = [...(platform === 'linux' ? ['-6'] : []), '-n', '-c', '1', ip];
+        return new Promise((resolve) => {
+            cp.execFile(program, args, {
+                timeout: timeout * 1000,
+                signal: A.signal,
+                killSignal: 'SIGKILL',
+                maxBuffer: 64 * 1024,
+            }, (error) => resolve({ alive: !error }));
+        });
+    }
+    return ping.promise.probe(ip, options);
+};
+/** Probe a literal IP via the system utility (the previous net-ping fallback).
+ *
+ * @param ip literal IPv4/IPv6 address
+ * @param timeout timeout in seconds
+ * @param probe injectable system ping implementation for tests
+ */
+async function probeSystemPing(ip, timeout = 5, probe = systemProbe) {
+    if (!net.isIP(ip) || A.signal.aborted) {
+        return false;
+    }
+    try {
+        const result = await probe(ip, { timeout });
+        return !A.signal.aborted && result.alive === true;
+    }
+    catch {
+        return false;
+    }
+}
+/** A local loopback probe tests the executable and permissions independently of remote devices.
+ *
+ * @param family address family to check
+ * @param probe injectable system ping implementation for tests
+ */
+function checkSystemPing(family, probe = systemProbe) {
+    return probeSystemPing(family === 4 ? '127.0.0.1' : '::1', 2, probe);
+}
 const macdb1 = require('../lib/vendors.json');
 const runCommand = (program, args) => new Promise((resolve, reject) => {
     cp.execFile(program, args, { encoding: 'utf8', timeout: 5000, maxBuffer: 64 * 1024, windowsHide: true, signal: A.signal }, (error, stdout) => {
@@ -120,37 +168,26 @@ const checkPath = new A.CacheP(async (item) => await A.exec(`which ${item}`).cat
 class ScanCmd extends node_events_1.EventEmitter {
     static _cnt = 0;
     static _all = {};
-    _stdout;
-    _stderr = null;
-    _stop;
+    _stop = false;
+    _finished = false;
     _args;
-    _pid;
     _options;
-    _cmd;
-    _linepart;
-    _timeout;
-    _matches;
-    constructor(args, options, pid) {
+    _cmd = null;
+    _timeout = null;
+    _matches = {};
+    _failure;
+    _resolveClosed;
+    _closed = new Promise((resolve) => {
+        this._resolveClosed = resolve;
+    });
+    constructor(args, options) {
         super();
-        this._stdout = null;
-        this._stop = false;
         this._args = typeof args === 'string' ? args.split(/[\s\n]+/) : args;
-        this._pid = pid;
-        options = options || {};
         this._options = Object.assign({
             killSignal: 'SIGINT',
             timeout: 15_000,
-            spawnOptions: {
-                // detachment and ignored stdin are the key here:
-                detached: true,
-                stdio: ['ignore', 'pipe', 'pipe'],
-            },
-        }, options);
-        this._cmd = null;
-        this._linepart = '';
-        this._timeout = null;
-        this._matches = {};
-        return this;
+            spawnOptions: { detached: true, stdio: ['ignore', 'pipe', 'pipe'] },
+        }, options || {});
     }
     static runCmd(cmd, match, opt) {
         if (match && !Array.isArray(match)) {
@@ -160,67 +197,47 @@ class ScanCmd extends node_events_1.EventEmitter {
         if (Array.isArray(match)) {
             opt.match = match;
         }
-        async function checkInit(that) {
-            const x = await checkPath.cacheItem(that._args[0]);
-            that._args[0] = x.trim() || that._args[0];
-            if (that._stop) {
-                throw new Error('Scan command cancelled before startup');
-            }
-            that.init();
-            return null;
-        }
-        return new Promise((res, rej) => {
+        return new Promise((resolve, reject) => {
             const ret = [];
             const pid = ++ScanCmd._cnt & 0xfffffff;
-            let resolved = false;
-            const proc = new ScanCmd(cmd, opt, pid);
-            async function finish(how, arg) {
-                if (resolved) {
+            const proc = new ScanCmd(cmd, opt);
+            ScanCmd._all[pid] = proc;
+            proc.on('line', (line) => ret.push(line));
+            proc.once('finished', (error) => {
+                delete ScanCmd._all[pid];
+                if (error !== undefined) {
+                    reject(error instanceof Error ? error : new Error(A.O(error)));
+                }
+                else {
+                    resolve(ret);
+                }
+            });
+            A.Df('started #%s %s', pid, cmd);
+            // stopAll may run while the executable path is being looked up. Never
+            // spawn a process after cancellation, even if the lookup resolves late.
+            void checkPath
+                .cacheItem(proc._args[0])
+                .then((path) => {
+                if (proc._stop) {
                     return;
                 }
-                delete ScanCmd._all[pid];
-                resolved = true;
-                //                proc.removeAllListeners();
-                await A.wait(1);
-                return how(arg);
-                //                proc.removeAllListeners();
-            }
-            void checkInit(proc).catch((error) => finish(rej, error));
-            ScanCmd._all[pid] = proc;
-            A.Df('started #%s %s', pid, cmd);
-            proc.on('line', (line) => {
-                // A.Df("proc raised new Line in %s", cmd);
-                return ret && ret.push(line);
-            });
-            proc.on('error', (err) => {
-                // A.Df('proc raised error %j', err);
-                void finish(rej, err);
-            });
-            proc.on('exit', (_code) => {
-                // A.Df("proc raised exit: %j", code);
-                // code ? finish(rej, code) :
-                void finish(res, ret);
-            });
+                A.signal.throwIfAborted();
+                proc._args[0] = path.trim() || proc._args[0];
+                proc.init();
+            })
+                .catch((error) => proc.finish(error));
         });
     }
-    static stopAll() {
-        for (const x of Object.keys(ScanCmd._all)) {
-            ScanCmd._all[Number(x)].stop();
-            delete ScanCmd._all[Number(x)];
-        }
+    static async stopAll() {
+        await Promise.all(Object.values(ScanCmd._all).map((proc) => proc.stop()));
     }
     init() {
-        const self = this;
-        this._cmd = null;
-        this._matches = {};
-        function match(data) {
-            //            A.Df('Data found for #%d was %s', self._pid, data);
+        function match(self, data) {
+            self._options.onStdout?.(String(data));
             if (self._options.match) {
                 const regexResult = data.match(self._options.match[0]);
                 if (regexResult) {
-                    const r = {
-                        by: self._options.match[1],
-                    };
+                    const r = { by: self._options.match[1] };
                     const m = regexResult.slice(1);
                     const ma = m[0];
                     if (!self._matches[ma]) {
@@ -231,7 +248,6 @@ class ScanCmd extends node_events_1.EventEmitter {
                             r.vendor = Network.getMacV(r.address) ?? undefined;
                         }
                         self.emit('line', r);
-                        //                        A.N(() => self.emit('line', r));
                         self._matches[ma] = m;
                     }
                 }
@@ -239,116 +255,79 @@ class ScanCmd extends node_events_1.EventEmitter {
             else {
                 self.emit('line', data.trim());
             }
-            //                          A.N(() => self.emit('line', data.trim()));
         }
-        function error(data) {
-            setImmediate(() => {
-                self.emit('error', data);
-                A.Df('ScanCmd err: %s %O', self._args.join(', '), data);
-                if (self._cmd && !self._stop) {
-                    self.stop();
-                }
-            });
-        }
-        //        try {
-        this._cmd = cp.spawn(this._args[0], this._args.slice(1), this._options.spawnOptions);
-        //            A.I(`started ${this._args[0]} with ${this._args.slice(1)}`);
-        //        } catch (e) {
-        //            A.E(`spawn arror ${e}`);
-        //            this._cmd = null;
-        //        }
-        if (this._cmd) {
-            if (this._options.timeout > 0) {
-                this._timeout = setTimeout(() => {
-                    this.kill();
-                    // A scan process that ignores SIGINT must not keep the poll open indefinitely.
-                    this._timeout = setTimeout(() => this._cmd?.kill('SIGKILL'), 1000);
-                }, this._options.timeout);
+        const child = cp.spawn(this._args[0], this._args.slice(1), this._options.spawnOptions);
+        this._cmd = child;
+        child.on('error', (error) => {
+            this._failure = error;
+            A.Df('ScanCmd err: %s %O', this._args.join(', '), error);
+            // Node also emits close on a failed spawn; settle only after close.
+            if (child.pid !== undefined && !this._stop) {
+                void this.stop();
             }
-            else {
-                this._timeout = null;
+        });
+        // Read both streams even when no stderr callback was supplied: otherwise
+        // a native process could block once its stderr pipe fills up.
+        child.stdout?.pipe(new ReadLineStream()).on('data', (data) => match(this, data));
+        child.stderr?.pipe(new ReadLineStream()).on('data', (data) => this._options.onStderr?.(String(data)));
+        child.once('close', (code, signal) => {
+            if (!this._stop && (code !== 0 || signal)) {
+                A.Df('Scan command %s finished with code %s, signal %s', this._args[0], code, signal);
             }
-            this._cmd.unref();
-            //            this._cmd.kill('SIGTTIN');
-            self._stdout = this._cmd.stdout?.pipe(new ReadLineStream()) ?? null;
-            //            self._stderr = self._cmd.stderr.pipe(new ReadLineStream());
-            //            self._cmd.stdout._readableState.highWaterMark = self._cmd.stderr._readableState.highWaterMark = 16;
-            //            self._cmd.stdout._readableState.objectMode = self._cmd.stderr._readableState.objectMode = true;
-            //            self._cmd.stdout._linepart = self._cmd.stderr._linepart = '';
-            //            A.If('stdout: %O', self._stdout);
-            self._stdout
-                //                .on('close', () => A.I('stdout_close'))
-                //            self._cmd.stdout.on('close', () => A.I('stdout_close'))
-                //                .on('end', () => A.I('stdout_end'))
-                // .on('error', err => error(err))
-                //                .on('readable', () => readlines(self._cmd.stdout))
-                //                .on('data', data => readlines(self._cmd.stdout, data));
-                //                .on('data', data => A.If('stdout_data_line: %s', data.trim()));
-                ?.on('data', (data) => setImmediate(() => match(data)));
-            //                self._cmd.stdout.on('data', data => A.If('stdout data: %s',data));
-            //            self._cmd.stderr.on('readable', () => readlines(self._cmd.stderr));
-            //            self._stderr.on('data', data => readlines(self._cmd.stderr, data));
-            //            self._cmd.stderr.on('data', data => error(data.toString().trim()));
-            this._cmd
-                // .on('close', () => self.cleanUp())
-                .on('disconnect', () => A.If('cmd_disconnect %O', self._args))
-                .on('error', (err) => error(err))
-                .on('close', (code) => {
-                // A.D(`${self._args} exit code: ${code}`);
-                self.cleanUp();
-                self.emit('exit', code);
-                //                if (!self._stop && !self._single)
-                //                    self.init();
-            });
-            //            self._cmd.stdout.resume();
-            //            self._cmd.stderr.resume();
-            //            A.I(`started ${this._args} resulting in ${this._cmd}`);
+            this.finish(this._failure);
+        });
+        child.unref();
+        if (this._options.timeout > 0) {
+            this._timeout = setTimeout(() => void this.stop(), this._options.timeout);
         }
-        else {
-            A.W(`Could not start ${this._args.join(' ')}`);
-        }
-        return this._cmd;
+        return child;
     }
     stop() {
-        this._cmd?.kill('SIGKILL');
+        if (this._stop) {
+            return this._closed;
+        }
         this._stop = true;
+        this.clearTimer();
+        const child = this._cmd;
+        if (!child) {
+            this.finish(new Error('Scan command cancelled before startup'));
+            return this._closed;
+        }
+        // hcitool handles SIGINT by disabling its own LE scan before exiting.
+        // SIGTERM/SIGKILL do not reliably perform that cleanup. Give the process a
+        // bounded grace period, then escalate only for that child, never the HCI
+        // controller or another application's scan. Do not use ChildProcess.killed
+        // here: it means a signal was sent, not that the process has exited.
+        this._timeout = setTimeout(() => {
+            if (this._cmd === child && child.exitCode === null && child.signalCode === null) {
+                A.Wf('Scan command %s did not exit after its stop signal; forcing termination', this._args[0]);
+                child.kill('SIGKILL');
+            }
+        }, 1000);
+        if (this._options.killSignal === '^C') {
+            child.stdin?.write('\x03');
+        }
+        else {
+            child.kill(this._options.killSignal);
+        }
+        return this._closed;
+    }
+    clearTimer() {
         if (this._timeout) {
             clearTimeout(this._timeout);
             this._timeout = null;
         }
     }
-    cleanUp() {
+    finish(error) {
+        if (this._finished) {
+            return;
+        }
+        this._finished = true;
         this._stop = true;
-        if (this._timeout) {
-            clearTimeout(this._timeout);
-            this._timeout = null;
-        }
-        //        setImmediate(() => {
-        if (this._cmd) {
-            /*
-                            this._cmd.removeAllListeners();
-                            if (this._cmd.stdout)
-                                this._cmd.stdout.removeAllListeners();
-                            if (this._cmd.stderr)
-                                this._cmd.stderr.removeAllListeners();
-            */
-            this._cmd = null;
-            this._stdout = this._stderr = null;
-        }
-        // this.emit('exit', 0);
-        //        }, 100);
-    }
-    kill() {
-        if (this._cmd && !this._cmd.killed && !this._stop) {
-            // A.Df('Kill with %s #%d:%s', this._options.killSignal, this._pid, this._args.join(","));
-            if (this._options.killSignal === '^C') {
-                this._cmd.stdin?.write('\0x03');
-            }
-            else {
-                this._cmd.kill(this._options.killSignal);
-            }
-            //            A.wait(1).then(() => this.cleanUp());
-        }
+        this.clearTimer();
+        this._cmd = null;
+        this.emit('finished', error);
+        this._resolveClosed();
     }
 }
 exports.ScanCmd = ScanCmd;
@@ -366,7 +345,8 @@ class Bluetooth extends node_events_1.EventEmitter {
     _gateway;
     _client;
     _dol2ping;
-    _resetting;
+    l2pingPermissionMissing = false;
+    hcitoolPermissionMissing = false;
     constructor() {
         super();
         this._nobleRunning = false;
@@ -415,8 +395,17 @@ class Bluetooth extends node_events_1.EventEmitter {
                     const res = await ScanCmd.runCmd(that._dol2ping + mac, {
                         match: [/^.*\s+((?:[\dA-F]{2}:){5}[\dA-F]{2})\s+from\s+.*$/im, 'l2ping', 'address'],
                         timeout: 4000,
+                        onStderr: (data) => {
+                            if ((0, bluetoothPermission_1.isL2pingPermissionError)(data)) {
+                                if (!that.l2pingPermissionMissing) {
+                                    A.W('Classic Bluetooth scan lacks l2ping permission. Open the Radar2 settings to repair it.');
+                                }
+                                that.l2pingPermissionMissing = true;
+                            }
+                        },
                     }).catch(() => null);
                     if (res && res.length) {
+                        that.l2pingPermissionMissing = false;
                         const ret = res[0];
                         if (!ret.address) {
                             continue;
@@ -437,25 +426,57 @@ class Bluetooth extends node_events_1.EventEmitter {
             if (A.signal.aborted) {
                 return;
             }
+            let permissionError = false;
+            let scanStarted = false;
             const res = await ScanCmd.runCmd(`hcitool -i ${that._doHci} lescan --duplicates`, {
                 match: [/^\s*((?:[\dA-F]{2}:){5}[\dA-F]{2})\s+(.*?)\s*$/im, 'lescan', 'address', 'btName'],
                 timeout: that._len,
-            }).catch(() => null);
-            //                    A.Df("lescan returned: %O", res);
-            if (res) {
-                for (const item of res) {
-                    if (A.signal.aborted) {
-                        return;
+                onStdout: (data) => {
+                    if (/^LE Scan \.\.\.$/i.test(data.trim())) {
+                        scanStarted = true;
                     }
-                    await A.wait(0);
-                    item.btVendor = item.vendor;
-                    if (!item.address) {
-                        continue;
+                },
+                onStderr: (data) => {
+                    if ((0, bluetoothPermission_1.isHcitoolPermissionError)(data)) {
+                        permissionError = true;
+                        if (!that.hcitoolPermissionMissing) {
+                            A.W('BLE scan lacks hcitool permission. Open the Radar2 settings to repair it.');
+                        }
+                        that.hcitoolPermissionMissing = true;
                     }
+                    else if (data.trim()) {
+                        A.Df('hcitool scan: %s', data.trim());
+                    }
+                },
+            }).catch((error) => {
+                if (!A.signal.aborted) {
+                    A.Wf('hcitool scan failed: %O', error);
+                }
+                return null;
+            });
+            if (A.signal.aborted || !res || permissionError) {
+                return;
+            }
+            // ScanCmd keeps only one advertisement per address, even for long scans.
+            for (const item of res) {
+                if (A.signal.aborted) {
+                    return;
+                }
+                if (!item.address) {
+                    continue;
+                }
+                scanStarted = true;
+                await A.wait(0);
+                if (!A.signal.aborted) {
                     item.address = item.address.toLowerCase();
+                    item.btVendor = item.vendor;
                     delete item.vendor;
                     that.emit('found', item);
                 }
+            }
+            // Only a positively started scan clears the observed permission failure.
+            if (scanStarted && !A.signal.aborted) {
+                that.hcitoolPermissionMissing = false;
             }
         }
         /*
@@ -499,11 +520,8 @@ class Bluetooth extends node_events_1.EventEmitter {
                 scans.push(Promise.resolve(this.startNoble()));
             }
             if (this._doHci) {
-                // A.D("startScan prepare doHci");
-                await this.resetHci();
-                if (!A.signal.aborted) {
-                    scans.push(scanhci(this));
-                }
+                // Let hcitool stop its own scans; never cycle a shared controller.
+                scans.push(scanhci(this));
             }
             else if (!this._noble && !this._client) {
                 A.D('Neither noble nor hcitool for BLE available!');
@@ -529,25 +547,6 @@ class Bluetooth extends node_events_1.EventEmitter {
         }
         finally {
             this._scan = false;
-        }
-    }
-    async resetHci() {
-        if (A.signal.aborted || typeof this._doHci !== 'string') {
-            return;
-        }
-        const iface = this._doHci;
-        this._resetting = (async () => {
-            await ScanCmd.runCmd(A.f('hciconfig %s down', iface), { timeout: 1000 }).catch(A.pE);
-            // Restoring the interface is cleanup, not new scanning work, even if unload started.
-            await A.wait(100);
-            await ScanCmd.runCmd(A.f('hciconfig %s up', iface), { timeout: 1000 }).catch(A.pE);
-            await A.wait(100);
-        })();
-        try {
-            await this._resetting;
-        }
-        finally {
-            this._resetting = undefined;
         }
     }
     get scanTime() {
@@ -622,7 +621,6 @@ class Bluetooth extends node_events_1.EventEmitter {
                         : 'hci0';
             if (this._doHci) {
                 A.If('Will run hcitool-mode and not noble on device %s!', res);
-                await this.resetHci();
             }
         }
         else {
@@ -748,9 +746,8 @@ class Bluetooth extends node_events_1.EventEmitter {
         }
     }
     async stop() {
-        // Do not kill the matching HCI 'up' operation halfway through a reset.
-        await this._resetting?.catch(A.pE);
-        ScanCmd.stopAll();
+        // Wait for native scan processes to exit before completing adapter unload.
+        await ScanCmd.stopAll();
         try {
             this.stopNoble();
         }
@@ -1069,23 +1066,19 @@ class Network extends node_events_1.EventEmitter {
     _dodhcp;
     _init;
     _listener;
-    _ping4session;
-    _ping6session;
     _iflist;
     _macs;
     _ips;
     _nif;
     _iprCache;
     _dnsCache;
-    _netping;
+    arpScanPermissionMissing = false;
     _resolver = new dns.Resolver({ timeout: 5000, tries: 2 });
     constructor(dodhcp) {
         super();
         this._dodhcp = dodhcp;
         this._init = false;
         this._listener = null;
-        this._ping4session = null;
-        this._ping6session = null;
         this._iflist = [];
         this._macs = new Map();
         this._ips = new Map();
@@ -1098,7 +1091,6 @@ class Network extends node_events_1.EventEmitter {
             A.Wf('Cannot enumerate network interfaces: %O', error);
             this._nif = {};
         }
-        this._netping = null;
     }
     get iflist() {
         return this._iflist;
@@ -1154,62 +1146,12 @@ class Network extends node_events_1.EventEmitter {
      * Initialize network listeners while retaining the historical asynchronous API.
      *
      * @param dhcp
-     * @param pingopt
      */
     // eslint-disable-next-line @typescript-eslint/require-await -- callers expect rejected initialization errors as promises
-    async init(dhcp, pingopt) {
+    async init(dhcp) {
         A.signal.throwIfAborted();
         const self = this;
-        pingopt = pingopt || {
-            retries: 4,
-            //    sessionId: (process.pid % 65535),
-            packetSize: 56,
-            timeout: 700,
-            ttl: 64,
-        };
-        try {
-            this._netping = require('net-ping');
-            this._ping4session = this._netping.createSession(Object.assign(pingopt, {
-                networkProtocol: this._netping.NetworkProtocol.IPv4,
-            }));
-            this._ping6session = this._netping.createSession(Object.assign(pingopt, {
-                networkProtocol: this._netping.NetworkProtocol.IPv6,
-            }));
-            this._ping6session.mping = this._ping4session.mping = (ip, session) => {
-                return new Promise((res) => {
-                    // A.I(`try to ping on ${ip}:`);
-                    session.pingHost(ip, function (error, target) {
-                        if (error) {
-                            //                        if (!(error instanceof net_ping.RequestTimedOutError))
-                            //                            A.W(target + ": " + error.toString());
-                            //                        A.I(`ping negative result on ${ip} was ${error}`);
-                            return res(undefined);
-                        }
-                        //                        A.I(`ping positive result on ${ip} was ${target}`);
-                        return res(target);
-                    });
-                }).then((x) => x
-                    ? x
-                    : !A.signal.aborted
-                        ? ping.promise.probe(ip, { timeout: 5 }).then((x) => (x && x.alive ? ip : null), () => null)
-                        : null);
-            };
-        }
-        catch {
-            A.I('net-ping not available! Will try to use normal ping!');
-            const my = {
-                mping(ip) {
-                    return ping.promise.probe(ip, { timeout: 5 }).then((x) => (x && x.alive ? ip : null), () => null);
-                },
-                close() { },
-                pingHost(ip, callback) {
-                    void ping.promise
-                        .probe(ip, { timeout: 5 })
-                        .then((x) => callback(x.alive ? null : new Error('Unreachable'), ip), callback);
-                },
-            };
-            this._ping6session = this._ping4session = my;
-        }
+        A.I('Using system ping for IP detection.');
         this._dnsCache = new A.CacheP((name) => {
             let arr = [];
             return Promise.all([
@@ -1265,11 +1207,7 @@ class Network extends node_events_1.EventEmitter {
                 const list = await this.dnsResolve(ip);
                 return list ? this.ping(list) : [];
             }
-            const session = family === 4 ? this._ping4session : this._ping6session;
-            if (!session) {
-                return [];
-            }
-            return (await session.mping(ip, session)) ? [ip] : [];
+            return (await probeSystemPing(ip)) ? [ip] : [];
         });
         // An early negative ping must not hide a later successful probe from the same cycle.
         const results = await Promise.allSettled(probes);
@@ -1461,11 +1399,39 @@ class Network extends node_events_1.EventEmitter {
     }
     async arpScan(args) {
         const self = this;
+        let permissionMissing = false;
+        let successful = 0;
+        function updatePermissionStatus() {
+            if (permissionMissing && !self.arpScanPermissionMissing) {
+                A.W('ARP scan lacks capture permission. Open the Radar2 settings to repair it.');
+            }
+            if (permissionMissing || successful > 0) {
+                self.arpScanPermissionMissing = permissionMissing;
+            }
+        }
         async function scan(cmd) {
             A.signal.throwIfAborted();
             //            A.D(`arp-scan with ${cmd}`);
             //            var st = Date.now();
-            const res = await A.exec(`arp-scan ${cmd}`);
+            let res;
+            try {
+                // A leading ! makes the command wrapper reject on a nonzero exit,
+                // preserving stderr for an actionable permission diagnosis.
+                res = await A.exec(`!arp-scan ${cmd}`);
+                successful++;
+            }
+            catch (error) {
+                A.signal.throwIfAborted();
+                const diagnostic = error instanceof Error
+                    ? `${error.message} ${error.stderr ?? ''}`
+                    : String(error);
+                if ((0, bluetoothPermission_1.isArpScanPermissionError)(diagnostic)) {
+                    permissionMissing = true;
+                    // Continue ordinary IP ping detection when ARP is unavailable.
+                    return null;
+                }
+                throw error;
+            }
             let r = null;
             if (res) {
                 r = res.match(/([0-9.]+)\s+seconds\s+.+\s+(\d+)\s+responded/im);
@@ -1492,30 +1458,33 @@ class Network extends node_events_1.EventEmitter {
             return x;
         }
         //        A.Df("Arp-scan with %j", args);
-        if (args.indexOf('--interface=') !== -1 || args.indexOf('-I') !== -1) {
-            return scan(args);
+        try {
+            if (args.indexOf('--interface=') !== -1 || args.indexOf('-I') !== -1) {
+                return await scan(args);
+            }
+            const ifl = this.ip4addrs();
+            const results = await Promise.allSettled(ifl.map((i) => scan(`${args} --interface=${i}`)));
+            const failure = results.find((result) => result.status === 'rejected');
+            if (failure?.status === 'rejected') {
+                throw failure.reason;
+            }
+            return results.map((result) => (result.status === 'fulfilled' ? result.value : null));
         }
-        const ifl = this.ip4addrs();
-        // A.D(`arp-scan Interfaces: ${A.F(ifl)}`);
-        const results = await Promise.allSettled(ifl.map((i) => scan(`${args} --interface=${i}`)));
-        const failure = results.find((result) => result.status === 'rejected');
-        if (failure?.status === 'rejected') {
-            throw failure.reason;
+        finally {
+            if (!A.signal.aborted) {
+                updatePermissionStatus();
+            }
         }
-        return results.map((result) => (result.status === 'fulfilled' ? result.value : null));
     }
     stop() {
         this._init = false;
         this._resolver.cancel();
-        for (const resource of new Set([this._listener, this._ping4session, this._ping6session])) {
-            try {
-                resource?.close();
-            }
-            catch (error) {
-                A.Wf('Network resource cleanup failed: %O', error);
-            }
+        try {
+            this._listener?.close();
         }
-        this._ping4session = this._ping6session = null;
+        catch (error) {
+            A.Wf('Network resource cleanup failed: %O', error);
+        }
         this._listener = null;
         return Promise.resolve(true);
     }
