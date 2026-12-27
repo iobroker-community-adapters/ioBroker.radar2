@@ -21,6 +21,7 @@ import {
     TableRow,
     TextField,
     Typography,
+    useMediaQuery,
 } from '@mui/material';
 import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
@@ -290,6 +291,7 @@ function isResult(value: unknown): value is DiscoveryResult {
 
 export default function Discovery(props: ConfigGenericProps) {
     const t = words[I18n.getLanguage()] || words.en;
+    const compact = useMediaQuery('(max-width:820px)');
     const [kind, setKind] = useState<DiscoveryKind | null>(null);
     const [rows, setRows] = useState<DiscoveryResult[]>([]);
     const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -471,14 +473,36 @@ export default function Discovery(props: ConfigGenericProps) {
                 maxWidth="lg"
                 scroll="paper"
                 aria-labelledby="radar-discovery-title"
+                slotProps={{
+                    paper: {
+                        sx: {
+                            '@media (max-width:820px)': {
+                                m: 1,
+                                width: 'calc(100% - 16px)',
+                                maxHeight: 'calc(100% - 16px)',
+                            },
+                        },
+                    },
+                }}
             >
-                <DialogTitle id="radar-discovery-title">{kind === 'network' ? t[0] : t[1]}</DialogTitle>
-                <DialogContent dividers>
-                    <Stack spacing={2}>
+                <DialogTitle
+                    id="radar-discovery-title"
+                    sx={{ overflowWrap: 'anywhere', ...(compact && { px: 1.5, py: 1.25, fontSize: '1.1rem' }) }}
+                >
+                    {kind === 'network' ? t[0] : t[1]}
+                </DialogTitle>
+                <DialogContent dividers sx={compact ? { px: 1.5, py: 1.25, minWidth: 0 } : undefined}>
+                    <Stack spacing={compact ? 1.5 : 2} sx={{ minWidth: 0 }}>
                         <Typography variant="body2" color="text.secondary">
                             {t[15]}
                         </Typography>
-                        <Box sx={{ maxWidth: 440 }}>
+                        <Box
+                            sx={{
+                                maxWidth: 440,
+                                minWidth: 0,
+                                ...(compact && { '& .MuiFormControl-root': { flexBasis: '100%' } }),
+                            }}
+                        >
                             <DelayControl
                                 draft={delay}
                                 globalMinutes={
@@ -491,21 +515,19 @@ export default function Discovery(props: ConfigGenericProps) {
                                 batch
                             />
                         </Box>
-                        <Stack
-                            direction={{ xs: 'column', sm: 'row' }}
-                            spacing={1}
-                            sx={{ alignItems: { sm: 'center' } }}
-                        >
+                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
                             <TextField
                                 fullWidth
                                 size="small"
                                 label={t[3]}
+                                sx={{ minWidth: 0 }}
                                 value={filter}
                                 onChange={(e) => setFilter(e.target.value)}
                                 disabled={loading}
                             />
                             <Button
                                 variant="outlined"
+                                sx={{ flexShrink: 0 }}
                                 disabled={loading || !kind || !props.alive}
                                 onClick={() => kind && void scan(kind)}
                             >
@@ -525,7 +547,110 @@ export default function Discovery(props: ConfigGenericProps) {
                             </Typography>
                         )}
                         {!loading && !error && !filtered.length && <Alert severity="info">{t[13]}</Alert>}
-                        {filtered.length > 0 && (
+                        {filtered.length > 0 && compact && (
+                            <Box sx={{ minWidth: 0 }}>
+                                <Stack
+                                    direction="row"
+                                    sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider' }}
+                                >
+                                    <Checkbox
+                                        slotProps={{ input: { 'aria-label': t[16] } }}
+                                        checked={allVisible}
+                                        indeterminate={!allVisible && eligible.some((row) => selected.has(row.token))}
+                                        disabled={!eligible.length}
+                                        onChange={toggleVisible}
+                                    />
+                                    <Typography variant="body2">{t[16]}</Typography>
+                                </Stack>
+                                <Box
+                                    component="ul"
+                                    sx={{ listStyle: 'none', p: 0, m: 0 }}
+                                    aria-label={kind === 'network' ? t[0] : t[1]}
+                                >
+                                    {filtered.map((row, index) => {
+                                        const configured = isAlreadyConfigured(row, existing);
+                                        const fields =
+                                            kind === 'network'
+                                                ? [
+                                                      [t[5], row.ip],
+                                                      [t[6], row.macs],
+                                                      [t[8], row.source],
+                                                  ]
+                                                : [
+                                                      [t[7], row.bluetooth],
+                                                      [t[8], row.source],
+                                                  ];
+                                        return (
+                                            <Box
+                                                component="li"
+                                                key={row.token}
+                                                sx={{
+                                                    display: 'grid',
+                                                    gridTemplateColumns: '40px minmax(0, 1fr)',
+                                                    alignItems: 'start',
+                                                    py: 1,
+                                                    borderBottom: 2,
+                                                    borderColor: 'divider',
+                                                    backgroundColor:
+                                                        !configured && selected.has(row.token)
+                                                            ? 'action.selected'
+                                                            : index % 2
+                                                              ? 'action.hover'
+                                                              : 'transparent',
+                                                }}
+                                            >
+                                                <Checkbox
+                                                    slotProps={{ input: { 'aria-label': row.name } }}
+                                                    checked={!configured && selected.has(row.token)}
+                                                    disabled={configured}
+                                                    onChange={() => toggle(row.token)}
+                                                />
+                                                <Box sx={{ minWidth: 0, overflowWrap: 'anywhere', pr: 1 }}>
+                                                    <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
+                                                        {row.name}
+                                                    </Typography>
+                                                    {fields
+                                                        .filter(([, value]) => value)
+                                                        .map(([label, value]) => (
+                                                            <Box
+                                                                key={label}
+                                                                sx={{
+                                                                    display: 'grid',
+                                                                    gridTemplateColumns:
+                                                                        'minmax(0, 1fr) minmax(0, 1.65fr)',
+                                                                    columnGap: 0.75,
+                                                                    mb: 0.25,
+                                                                }}
+                                                            >
+                                                                <Typography
+                                                                    variant="caption"
+                                                                    color="text.secondary"
+                                                                    component="div"
+                                                                >
+                                                                    {label}
+                                                                </Typography>
+                                                                <Typography
+                                                                    variant="caption"
+                                                                    component="div"
+                                                                    color="text.primary"
+                                                                >
+                                                                    {value}
+                                                                </Typography>
+                                                            </Box>
+                                                        ))}
+                                                    {configured && (
+                                                        <Typography variant="caption" color="text.secondary">
+                                                            ✓ {t[9]}
+                                                        </Typography>
+                                                    )}
+                                                </Box>
+                                            </Box>
+                                        );
+                                    })}
+                                </Box>
+                            </Box>
+                        )}
+                        {filtered.length > 0 && !compact && (
                             <TableContainer sx={{ overflowX: 'auto' }}>
                                 <Table
                                     size="small"
@@ -601,11 +726,32 @@ export default function Discovery(props: ConfigGenericProps) {
                         )}
                     </Stack>
                 </DialogContent>
-                <DialogActions sx={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+                <DialogActions
+                    sx={{
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        ...(compact && { px: 1.5, gap: 1 }),
+                    }}
+                >
                     <Typography variant="body2" color="text.secondary">
                         {t[17]}: {choices.length}
                     </Typography>
-                    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            gap: 1,
+                            flexWrap: 'wrap',
+                            ...(compact && {
+                                width: '100%',
+                                '& button': {
+                                    flex: '1 1 110px',
+                                    minWidth: 0,
+                                    overflowWrap: 'anywhere',
+                                    fontSize: '0.8rem',
+                                },
+                            }),
+                        }}
+                    >
                         <Button variant="outlined" onClick={close}>
                             {t[11]}
                         </Button>
