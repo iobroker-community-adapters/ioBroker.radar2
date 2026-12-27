@@ -2,17 +2,20 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ObjectHierarchy = exports.FIXED_PARENTS = void 0;
 exports.stateDefinition = stateDefinition;
+exports.currencyRateUnit = currencyRateUnit;
+exports.ensureCurrencyRateUnit = ensureCurrencyRateUnit;
 exports.isMigrationTarget = isMigrationTarget;
 exports.validateTargetState = validateTargetState;
 exports.isDefaultName = isDefaultName;
 exports.deviceParents = deviceParents;
 const label = (en, de, ru, pt, nl, fr, it, es, pl, uk, zh) => ({ en, de, ru, pt, nl, fr, it, es, pl, uk, 'zh-cn': zh });
-const definition = (name, type, role) => ({
+const definition = (name, type, role, unit) => ({
     name,
     type,
     role,
     read: true,
     write: false,
+    ...(unit ? { unit } : {}),
 });
 const INK_COLORS = {
     K: label('Black ink', 'Schwarze Tinte', 'Чёрные чернила', 'Tinta preta', 'Zwarte inkt', 'Encre noire', 'Inchiostro nero', 'Tinta negra', 'Czarny atrament', 'Чорне чорнило', '黑色墨水'),
@@ -81,7 +84,7 @@ function stateDefinition(id) {
             return definition(label('Exchange rate date', 'Datum der Wechselkurse', 'Дата валютных курсов', 'Data das taxas de câmbio', 'Datum wisselkoersen', 'Date des taux de change', 'Data dei tassi di cambio', 'Fecha de los tipos de cambio', 'Data kursów walut', 'Дата валютних курсів', '汇率日期'), 'string', 'date');
         }
         if (/^[A-Z]{3}$/.test(parts[1])) {
-            return definition(label(`EUR to ${parts[1]} exchange rate`, `Wechselkurs EUR zu ${parts[1]}`, `Курс EUR к ${parts[1]}`, `Taxa de câmbio EUR para ${parts[1]}`, `Wisselkoers EUR naar ${parts[1]}`, `Taux de change EUR vers ${parts[1]}`, `Tasso di cambio da EUR a ${parts[1]}`, `Tipo de cambio EUR a ${parts[1]}`, `Kurs wymiany EUR na ${parts[1]}`, `Курс EUR до ${parts[1]}`, `EUR 兑 ${parts[1]} 汇率`), 'number', 'value');
+            return definition(label(`EUR to ${parts[1]} exchange rate`, `Wechselkurs EUR zu ${parts[1]}`, `Курс EUR к ${parts[1]}`, `Taxa de câmbio EUR para ${parts[1]}`, `Wisselkoers EUR naar ${parts[1]}`, `Taux de change EUR vers ${parts[1]}`, `Tasso di cambio da EUR a ${parts[1]}`, `Tipo de cambio EUR a ${parts[1]}`, `Kurs wymiany EUR na ${parts[1]}`, `Курс EUR до ${parts[1]}`, `EUR 兑 ${parts[1]} 汇率`), 'number', 'value', parts[1]);
         }
     }
     if (parts[0] === 'HP' || parts[0]?.startsWith('HP-')) {
@@ -98,6 +101,67 @@ function stateDefinition(id) {
         }
     }
     return undefined;
+}
+/**
+ * ISO currency code only for ECB exchange-rate leaves, never date or other families.
+ *
+ * @param id Local state ID.
+ */
+function currencyRateUnit(id) {
+    return /^(?:ECB|ECB-[^.]+)\.([A-Z]{3})$/.exec(id)?.[1];
+}
+/**
+ * Fill a missing currency unit without changing values, history, custom name/role or explicit units.
+ *
+ * @param store Adapter object store.
+ * @param id Validated local rate state ID.
+ * @param signal Optional lifecycle cancellation signal.
+ * @param recognizedLegacyParent True only after a successful legacy ECB parent migration.
+ */
+async function ensureCurrencyRateUnit(store, id, signal, recognizedLegacyParent = false) {
+    const unit = currencyRateUnit(id);
+    if (!unit) {
+        return false;
+    }
+    signal?.throwIfAborted();
+    const parent = await store.getObjectAsync(id.slice(0, id.lastIndexOf('.')));
+    signal?.throwIfAborted();
+    if (!parent ||
+        !['channel', 'device', 'folder'].includes(parent.type) ||
+        parent.nonEdit ||
+        parent.common.dontDelete ||
+        (parent.native?.radar2?.type !== 'ECB' && !(recognizedLegacyParent && !parent.native?.radar2?.type))) {
+        return false;
+    }
+    const prefix = `${store.namespace}.${id}.`;
+    const children = await store.getObjectListAsync({
+        startkey: prefix,
+        endkey: `${prefix.slice(0, -1)}/`,
+        include_docs: false,
+    });
+    signal?.throwIfAborted();
+    if (children.rows.some((row) => row.id.startsWith(prefix))) {
+        return false;
+    }
+    const object = await store.getObjectAsync(id);
+    signal?.throwIfAborted();
+    if (!object ||
+        object.type !== 'state' ||
+        object.nonEdit ||
+        object.common.alias ||
+        object.common.dontDelete ||
+        object.common.type !== 'number' ||
+        object.common.read !== true ||
+        object.common.write !== false ||
+        !(object.common.role === 'value' ||
+            (typeof object.common.role === 'string' && object.common.role.startsWith('value.')))) {
+        return false;
+    }
+    if (object.common.unit == null || object.common.unit === '') {
+        await store.extendObjectAsync(id, { common: { unit } });
+    }
+    signal?.throwIfAborted();
+    return true;
 }
 /** Replacement IDs introduced to make former value-bearing parents into channels. */
 function isMigrationTarget(id) {
@@ -524,7 +588,28 @@ class ObjectHierarchy {
                 continue;
             }
             const def = stateDefinition(id);
-            if (def && isGeneratedName(object.common.name, def.name, id, this.adapter.namespace)) {
+            let currentName = object.common.name;
+            if (currencyRateUnit(id)) {
+                const parentId = id.slice(0, id.lastIndexOf('.'));
+                const plan = plans.get(parentId);
+                if (!plan ||
+                    plan.target !== `${parentId}.date` ||
+                    blockedTargets.has(plan.target) ||
+                    !(await ensureCurrencyRateUnit(this.adapter, id, this.signal, true))) {
+                    continue;
+                }
+                const fresh = await this.adapter.getObjectAsync(id);
+                this.checkActive();
+                if (!fresh ||
+                    fresh.type !== 'state' ||
+                    fresh.nonEdit ||
+                    fresh.common.alias ||
+                    fresh.common.dontDelete) {
+                    continue;
+                }
+                currentName = fresh.common.name;
+            }
+            if (def && isGeneratedName(currentName, def.name, id, this.adapter.namespace)) {
                 this.checkActive();
                 await this.adapter.extendObjectAsync(id, { common: { name: def.name } });
             }

@@ -9,9 +9,24 @@
 'use strict';
 
 import A = require('./fjadapter-core');
+import { setTimeout as delay } from 'node:timers/promises';
 import { Network, Bluetooth, checkSystemPing } from './myNetworks';
 import { ObjectHierarchy, FIXED_PARENTS, deviceParents } from './objectHierarchy';
 import { cleanupRemovedDevices } from './deviceCleanup';
+import { listBluetoothControllers } from './bluetoothControllers';
+import { resolveBluetoothGateway, isAutomaticBluetooth, hasLocalHciController } from './bluetoothConfig';
+import { configuredServiceRows, migrateLegacyServices } from './serviceConfig';
+import { detectionMethods, RadarDeviceManagement, type PresenceDevice } from './deviceManager';
+import {
+    DeviceDiscovery,
+    mayReadDiscovery,
+    inventoryOnlyObservation,
+    explicitArpArguments,
+    DiscoveryScanLock,
+    isDiscoveryKind,
+    discoveryStatusText,
+} from './deviceDiscovery';
+import { BleGatewayClient } from './lib/ble-gateway-client';
 import {
     mayRepairBluetooth,
     repairL2pingPermission,
@@ -125,6 +140,16 @@ const devices: RadarDevice[] = [];
 
 const isTesting = !!process.env.DEBUG?.startsWith('testing:');
 let hierarchyReady = false;
+const discovery = new DeviceDiscovery();
+const scanLock = new DiscoveryScanLock();
+let stopTemporaryGateway: (() => Promise<void>) | undefined;
+const lastDiscoveryScan = { network: 0, bluetooth: 0 };
+let lastDiscoveryAdd = 0;
+let emptyGateway = '';
+let automaticBluetoothUnavailable = false;
+let discoveryOnly = false;
+let explicitDiscovery = false;
+let discoveryArpArgs = '';
 const blockedParents = new Set<string>();
 const pendingObservations = new Set<Promise<void>>();
 let repairingSystemPermission = false;
@@ -179,6 +204,9 @@ A.init(
             const results = await Promise.allSettled([
                 Promise.resolve().then(() => network.stop()),
                 Promise.resolve().then(() => bluetooth.stop()),
+                Promise.resolve().then(() =>
+                    stopTemporaryGateway ? Promise.race([stopTemporaryGateway(), A.wait(1000)]) : undefined,
+                ),
             ]);
             for (const result of results) {
                 if (result.status === 'rejected') {
@@ -188,7 +216,7 @@ A.init(
             return A.If('Unload adapter now with %s', how);
         },
         onMessage: async (message) => {
-            if (!message.callback || A.signal.aborted) {
+            if (message.command.startsWith('dm:') || !message.callback || A.signal.aborted) {
                 return;
             }
             let result: ioBroker.MessagePayload;
@@ -261,27 +289,65 @@ A.init(
                 const repair = arp ? repairArpScanPermission : hci ? repairHcitoolPermission : repairL2pingPermission;
                 const program = arp ? 'ARP scan' : hci ? 'hcitool' : 'Bluetooth';
                 if (!mayRepairBluetooth(message) || repairingSystemPermission || !missing) {
-                    result = { status: 'denied' };
+                    result = { status: 'denied', error: 'denied' };
                 } else {
                     repairingSystemPermission = true;
                     try {
                         await repair(A.signal);
-                        result = { status: 'ok' };
+                        result = { status: 'ok', result: 'ok' };
                     } catch (error) {
                         A.W(
                             `${program} permission repair failed: ${error instanceof Error ? error.message : String(error)}`,
                         );
-                        result = { status: 'failed' };
+                        result = { status: 'failed', error: 'failed' };
                     } finally {
                         repairingSystemPermission = false;
                     }
                 }
+            } else if (message.command === 'getBluetoothControllers') {
+                result = mayReadDiscovery(message)
+                    ? await listBluetoothControllers()
+                    : { status: 'unavailable', ids: [] };
+            } else if (message.command === 'getDiscoveredDevices') {
+                if (mayReadDiscovery(message)) {
+                    await discovery.enrichNetworkNames(A.signal);
+                    result = discovery.options();
+                } else {
+                    result = [];
+                }
+            } else if (message.command === 'refreshDiscoveredDevices') {
+                result =
+                    mayReadDiscovery(message) && isDiscoveryKind(message.message)
+                        ? await refreshDiscovery(message.message)
+                        : { error: 'denied' };
+            } else if (message.command === 'addSelectedDiscovery') {
+                result =
+                    mayReadDiscovery(message) && isDiscoveryKind(message.message)
+                        ? {
+                              native: {
+                                  [message.message === 'network' ? '_addNetwork' : '_addBluetooth']: (lastDiscoveryAdd =
+                                      Math.max(lastDiscoveryAdd + 1, Date.now())),
+                              },
+                          }
+                        : { error: 'denied' };
+            } else if (message.command === 'migrateLegacyServices') {
+                const migrated = mayReadDiscovery(message) ? migrateLegacyServices(message.message) : null;
+                result = migrated ? { native: migrated } : { error: 'invalid' };
             } else if (message.command === 'getBluetoothPermissionStatus') {
-                result = { missing: bluetooth.l2pingPermissionMissing };
+                result = {
+                    missing: bluetooth.l2pingPermissionMissing,
+                    result: bluetooth.l2pingPermissionMissing ? 'missing' : 'ok',
+                };
             } else if (message.command === 'getArpScanPermissionStatus') {
-                result = { missing: network.arpScanPermissionMissing };
+                result = {
+                    missing: network.arpScanPermissionMissing,
+                    result: network.arpScanPermissionMissing ? 'missing' : 'ok',
+                };
             } else if (message.command === 'getHcitoolPermissionStatus') {
-                result = { missing: bluetooth.hcitoolPermissionMissing };
+                result = {
+                    missing: bluetooth.hcitoolPermissionMissing,
+                    result: bluetooth.hcitoolPermissionMissing ? 'missing' : 'ok',
+                };
             } else {
                 return;
             }
@@ -364,7 +430,7 @@ async function scanECBs() {
                         if (!item.ip?.includes(ccur)) {
                             continue;
                         }
-                        await A.makeState(idn + ccur, rate, true);
+                        await A.makeState(idn + ccur, rate, { ack: true, define: true });
                     }
                 }
             } catch (e) {
@@ -530,6 +596,10 @@ async function foundIpMac(what: IpObservation) {
     if (A.signal.aborted) {
         return;
     }
+    discovery.network(what);
+    if (inventoryOnlyObservation('network', what.by, discoveryOnly, explicitDiscovery)) {
+        return;
+    }
     let found = false;
     const ip = what.ipAddress && Network.isIP(what.ipAddress) && what.ipAddress.trim().toLowerCase();
     const mac = what.macAddress && Network.isMac(what.macAddress) && what.macAddress.trim().toLowerCase();
@@ -553,6 +623,9 @@ async function foundIpMac(what: IpObservation) {
                 (names) => (what.hosts = names),
                 () => null,
             );
+            if (!A.signal.aborted) {
+                discovery.network(what);
+            }
         }
     }
 
@@ -564,6 +637,7 @@ async function foundIpMac(what: IpObservation) {
         const item = macList[mac];
         what.getMacVendor = Network.getMacV(mac);
         if (ip) {
+            discovery.network(what);
             network.combine(mac, ip, [...(what.hosts || []), ...((what.hostName && [what.hostName]) || [])]);
         }
         //        A.Df('found mac %s of %O: %O', mac, what, item);
@@ -597,6 +671,10 @@ async function foundBt(what: BluetoothObservation) {
     if (A.signal.aborted) {
         return;
     }
+    discovery.bluetooth(what);
+    if (inventoryOnlyObservation('bluetooth', what.by, discoveryOnly, explicitDiscovery)) {
+        return;
+    }
     const mac = what.address.toLowerCase().trim(),
         item = btList[mac];
     A.Df('-BtFound %s with %j', (item && item.id) || 'unknown', what); // REM
@@ -614,7 +692,163 @@ async function foundBt(what: BluetoothObservation) {
     }
 }
 
-async function scanAll() {
+/** Serialize explicit discovery with normal polling; no second active scanner. */
+async function scanAll(): Promise<void> {
+    await scanLock.periodic(runScanAll);
+}
+
+/**
+ * One short gateway subscription for an empty instance; never open a competing local HCI scanner.
+ *
+ * @param gateway
+ */
+async function discoverViaGateway(gateway: string): Promise<string> {
+    const adapter = A.adapter;
+    const client = new BleGatewayClient(adapter, gateway);
+    const message = (obj: ioBroker.Message): void => {
+        client.handleMessage(obj);
+    };
+    const state = (id: string, value: ioBroker.State | null | undefined): void => {
+        client.handleStateChange(id, value);
+    };
+    adapter.on('message', message);
+    adapter.on('stateChange', state);
+    let cleanupTask: Promise<void> | undefined;
+    const cleanup = (): Promise<void> => {
+        if (!cleanupTask) {
+            adapter.removeListener('message', message);
+            adapter.removeListener('stateChange', state);
+            // Remove the exact subscription synchronously before closing this temporary client.
+            // This idle-only client owns no permanent subscriptions or GATT connections.
+            cleanupTask = client.unsubscribe('radar2-discovery').finally(() => client.destroy());
+        }
+        return cleanupTask;
+    };
+    stopTemporaryGateway = cleanup;
+    try {
+        await client.subscribe(
+            'radar2-discovery',
+            {},
+            (packet) => {
+                if (!A.signal.aborted) {
+                    discovery.bluetooth({ address: packet.address, btName: packet.localName, by: 'gateway' });
+                }
+            },
+            500,
+        );
+        if (!client.isGatewayAlive()) {
+            return 'BLE Gateway unavailable';
+        }
+        await delay(15_000, undefined, { signal: A.signal });
+        return 'BLE Gateway scan requested';
+    } finally {
+        try {
+            await cleanup();
+        } finally {
+            if (stopTemporaryGateway === cleanup) {
+                stopTemporaryGateway = undefined;
+            }
+        }
+    }
+}
+
+async function refreshDiscovery(kind: 'network' | 'bluetooth'): Promise<ioBroker.MessagePayload> {
+    if (!hierarchyReady || A.signal.aborted) {
+        return { error: 'notReady' };
+    }
+    const response = async (status: string): Promise<ioBroker.MessagePayload> => {
+        if (kind === 'network') {
+            await discovery.enrichNetworkNames(A.signal);
+        }
+        if (A.signal.aborted) {
+            return { error: 'notReady' };
+        }
+        const results = discovery.results(kind);
+        const capital = kind === 'network' ? 'Network' : 'Bluetooth';
+        return {
+            native: {
+                [`_discovered${capital}`]: results,
+                [`_discovery${capital}Status`]: `${results.length} · ${discoveryStatusText(status, String(A.C.lang || 'en'))}`,
+            },
+        };
+    };
+    // Existing scan results are still selectable while a periodic scan is running.
+    if (scanLock.active) {
+        return response('busy (refresh after scan)');
+    }
+    if (Date.now() - lastDiscoveryScan[kind] < 30_000) {
+        return response('cached (30-second cooldown)');
+    }
+    lastDiscoveryScan[kind] = Date.now();
+    const status: string[] = [];
+    const task = scanLock.start(async () => {
+        explicitDiscovery = true;
+        try {
+            const jobs: Promise<void>[] = [];
+            if (kind === 'network') {
+                if (discoveryArpArgs) {
+                    jobs.push(
+                        network
+                            .arpScan(discoveryArpArgs)
+                            .then(() => {
+                                status.push(
+                                    network.arpScanPermissionMissing ? 'ARP permission missing' : 'ARP scan completed',
+                                );
+                            })
+                            .catch(() => {
+                                status.push('ARP failed');
+                            }),
+                    );
+                } else {
+                    status.push('ARP unavailable/disabled');
+                }
+            } else {
+                if (emptyGateway) {
+                    jobs.push(
+                        discoverViaGateway(emptyGateway)
+                            .then((value) => {
+                                status.push(value);
+                            })
+                            .catch(() => {
+                                status.push('BLE Gateway failed');
+                            }),
+                    );
+                } else if (bluetooth.gateway) {
+                    status.push('BLE Gateway (cached observations)');
+                } else if (!automaticBluetoothUnavailable && (scanBt || bluetooth.hasNoble)) {
+                    const previous = bluetooth.scanTime;
+                    bluetooth.scanTime = Math.min(previous, 20_000);
+                    jobs.push(
+                        bluetooth
+                            .startScan([])
+                            .then(() => {
+                                status.push(
+                                    bluetooth.hcitoolPermissionMissing
+                                        ? 'BLE permission missing'
+                                        : 'BLE scan requested',
+                                );
+                            })
+                            .catch(() => {
+                                status.push('BLE failed');
+                            })
+                            .finally(() => {
+                                bluetooth.scanTime = previous;
+                            }),
+                    );
+                } else {
+                    status.push('BLE unavailable');
+                }
+            }
+            await Promise.all(jobs);
+        } finally {
+            explicitDiscovery = false;
+        }
+    });
+    await task;
+    return response(status.join(' · '));
+}
+
+async function runScanAll() {
     A.signal.throwIfAborted();
     function makeId(str: string, name?: string | string[]) {
         if (name && Array.isArray(name)) {
@@ -642,7 +876,7 @@ async function scanAll() {
     prom.push(
         A.wait(1).then(async () => {
             for (const item of Object.values(scanList)) {
-                if (item.type === 'URL') {
+                if (item.type === 'URL' && item.enabled) {
                     for (const url of item.ip || []) {
                         if (A.signal.aborted) {
                             return;
@@ -853,6 +1087,17 @@ process.on('unhandledRejection', (reason, promise) => {
 
 async function main(adapter: ioBroker.Adapter) {
     hierarchyReady = false;
+    const presenceDevices: PresenceDevice[] = [];
+    let firstScanComplete = false;
+    const scanPresence = async () => {
+        await scanAll();
+        A.signal.throwIfAborted();
+        firstScanComplete = true;
+    };
+    // Persisted presence may still reflect the previous run until the first scan has updated it.
+    new RadarDeviceManagement(adapter, () =>
+        firstScanComplete && hierarchyReady && !A.signal.aborted ? presenceDevices : [],
+    );
     blockedParents.clear();
     // Migration must finish before discovery can write observations. Never connect to a different namespace.
     const hierarchy = new ObjectHierarchy(adapter, A.signal);
@@ -933,13 +1178,25 @@ async function main(adapter: ioBroker.Adapter) {
         A.debug = A.C.debug;
     }
 
-    await cleanupRemovedDevices(adapter, A.C.devices, A.signal);
-    if (!A.C.devices.length) {
-        A.W(`No to be scanned devices are configured for host ${A.adapter.host}! Will stop Adapter`);
-        return A.stop(true);
+    const configuredDevices = configuredServiceRows(A.C);
+    await cleanupRemovedDevices(adapter, A.C, A.signal);
+    if (!configuredDevices) {
+        A.W('Invalid service configuration; retaining existing objects and using configured legacy devices only.');
+    }
+    const effectiveDevices = configuredDevices || configuredServiceRows({ devices: A.C.devices }) || [];
+    discoveryOnly = !effectiveDevices.length;
+    if (discoveryOnly) {
+        A.I('No monitored devices configured; waiting for an explicit discovery request.');
     }
 
-    btid = Number(A.C.btadapterid);
+    const requestedAutomatic = !isTesting && isAutomaticBluetooth(A.C.bluetoothMethod);
+    btid =
+        requestedAutomatic && (A.C.btadapterid === undefined || A.C.btadapterid === null || A.C.btadapterid === '')
+            ? -1
+            : Number(A.C.btadapterid);
+    if (isNaN(btid) && requestedAutomatic) {
+        btid = -1;
+    }
     if (isNaN(btid)) {
         A.W(`BT interface number not defined in config, will use '0'`);
         btid = 0;
@@ -949,16 +1206,51 @@ async function main(adapter: ioBroker.Adapter) {
     scanDelay = 1000 * (scanDelay < 15 ? 15 : scanDelay);
 
     A.signal.throwIfAborted();
-    await bluetooth.init({
-        btid: btid,
-        scanTime: Math.floor(scanDelay * 0.85),
-        doHci: A.C.hcionly || isTesting,
-        doL2p: A.C.l2ponly,
-        gateway: isTesting ? '' : String(A.C.blegateway || '').trim(),
-    });
+    const gatewayPlan = isTesting
+        ? { automatic: false, gateway: '', bleEnabled: true }
+        : await resolveBluetoothGateway(A.C, adapter.host || '', async () => {
+              const result = await adapter.getObjectViewAsync('system', 'instance', {
+                  startkey: 'system.adapter.ble-gateway.',
+                  endkey: 'system.adapter.ble-gateway.\u9999',
+              });
+              if (!result || !Array.isArray(result.rows)) {
+                  throw new Error('Cannot read BLE Gateway instances');
+              }
+              return result.rows.map((row) => ({ ...row.value, _id: row.id }));
+          });
+    A.signal.throwIfAborted();
+    automaticBluetoothUnavailable = !gatewayPlan.bleEnabled;
+    if (automaticBluetoothUnavailable) {
+        A.W(
+            'Automatic BLE Gateway lookup failed; local BLE scanning is suspended to avoid conflicting controller ownership.',
+        );
+    }
+    const configuredGateway = gatewayPlan.gateway;
+    let doHci = A.C.hcionly || isTesting;
+    if (gatewayPlan.automatic) {
+        if (!configuredGateway && gatewayPlan.bleEnabled) {
+            // Prefer a usable existing hcitool controller, otherwise use the existing Noble path.
+            const devices = (await testLinux('hcitool')) ? await A.exec('hcitool dev').catch(() => '') : '';
+            doHci = hasLocalHciController(devices);
+        }
+        A.I(
+            `Automatic Bluetooth: ${configuredGateway || (gatewayPlan.bleEnabled ? (doHci ? 'local hcitool' : 'local Noble') : 'BLE suspended')}`,
+        );
+    }
+    emptyGateway = discoveryOnly ? configuredGateway : '';
+    if (!emptyGateway) {
+        await bluetooth.init({
+            btid: btid,
+            scanTime: Math.floor(scanDelay * 0.85),
+            doHci,
+            bleEnabled: gatewayPlan.bleEnabled,
+            doL2p: A.C.l2ponly,
+            gateway: configuredGateway,
+        });
+    }
     //    bluetooth.on('stateChange', (what) => A.D(`Noble state changed: ${what}`));
     A.signal.throwIfAborted();
-    await network.init(!isTesting);
+    await network.init(!isTesting && !discoveryOnly);
     A.signal.throwIfAborted();
 
     function updatedelaway(delayAway: number) {
@@ -1016,6 +1308,13 @@ async function main(adapter: ioBroker.Adapter) {
         }
     }
 
+    // A one-shot administrator request may use explicitly configured ARP arguments even
+    // when the legacy knownIPs list disables periodic ARP. No default scan is added.
+    const configuredDiscoveryArp = explicitArpArguments(A.C.arp_scan_cmd);
+    if (configuredDiscoveryArp && (doArp || ((await testLinux('arp-scan')) && (await A.exec('arp-scan --version'))))) {
+        discoveryArpArgs = configuredDiscoveryArp;
+    }
+
     A.D(`radar2 set to scan every ${A.C.scandelay} seconds and printers every ${printerDelay} minutes.`);
     suBt = Boolean(A.C.suBT);
     suIp = Boolean(A.C.suIP);
@@ -1025,7 +1324,6 @@ async function main(adapter: ioBroker.Adapter) {
         suIp ? 'save' : 'not save',
     );
     A.signal.throwIfAborted();
-    const configuredDevices = A.C.devices;
     if (await testLinux('hcitool')) {
         let x = await A.exec('hcitool dev').catch(() => '');
         if (x) {
@@ -1036,9 +1334,17 @@ async function main(adapter: ioBroker.Adapter) {
             A.If('Will try to scan BT devices: %s', x);
         }
     }
+    if (gatewayPlan.automatic && gatewayPlan.bleEnabled && !configuredGateway && bluetooth.hasNoble) {
+        scanBt = true;
+    }
+    if (discoveryOnly) {
+        hierarchyReady = true;
+        A.I('Discovery-only mode ready; no scheduled scans.');
+        return;
+    }
     await A.wait(0);
     try {
-        for (const configured of configuredDevices) {
+        for (const configured of effectiveDevices) {
             A.signal.throwIfAborted();
             const enabled =
                 typeof configured.enabled === 'string'
@@ -1103,6 +1409,14 @@ async function main(adapter: ioBroker.Adapter) {
             if (item.ip.length === 1 && !item.ip[0]) {
                 item.ip.splice(0, 1);
             }
+            if (configured.serviceKind && (!item.ip.length || !item.ip.some(Boolean))) {
+                A.W(`Incomplete service configuration for ${item.name}; skipping it`);
+                continue;
+            }
+            if (configured.serviceKind === 'URL' && item.ip.some((url) => !/^https?:\/\//i.test(url))) {
+                A.W(`Invalid HTTP(S) URL in service ${item.name}; skipping it`);
+                continue;
+            }
             item.type = '';
             item.macs = item.macs ? item.macs : [];
             let mmacs = Array.isArray(item.macs) ? item.macs : item.macs.split(',');
@@ -1155,13 +1469,22 @@ async function main(adapter: ioBroker.Adapter) {
                     A.W(`Invalid bluetooth address '${b}' in ${item.name} , 6 hex numbers separated by ':'`);
                 }
             }
-            if (item.ip.length && item.name.startsWith('HP-')) {
+            if (
+                configured.serviceKind === 'printer' ||
+                (item.ip.length && item.name.startsWith('HP-') && !configured.serviceKind)
+            ) {
                 item.type = 'printer';
                 numhp = numhp.concat(item.name);
-            } else if (item.ip.length && item.name.startsWith('ECB-')) {
+            } else if (
+                configured.serviceKind === 'ECB' ||
+                (item.ip.length && item.name.startsWith('ECB-') && !configured.serviceKind)
+            ) {
                 item.type = 'ECB';
                 numecb = numecb.concat(item.ip);
-            } else if (item.ip.length && item.ip[0].startsWith('http')) {
+            } else if (
+                configured.serviceKind === 'URL' ||
+                (item.ip.length && item.ip[0].startsWith('http') && !configured.serviceKind)
+            ) {
                 item.type = 'URL';
             } else if (item.ip.length) {
                 if (item.type !== 'BT') {
@@ -1223,7 +1546,7 @@ async function main(adapter: ioBroker.Adapter) {
             if (!item.type) {
                 continue;
             }
-            const displayName = configured.name.trim().replace(/-$/, '') || item.id;
+            const displayName = (configured.serviceDisplayName ?? configured.name).trim().replace(/-$/, '') || item.id;
             try {
                 for (const plan of deviceParents(item.id, item.type, displayName, { radar2: item })) {
                     await hierarchy.ensureParent(plan);
@@ -1235,6 +1558,14 @@ async function main(adapter: ioBroker.Adapter) {
             }
             scanList[item.name] = item;
             devices.push(item);
+            if (item.type === 'IP' || item.type === 'BT' || item.type === 'URL') {
+                presenceDevices.push({
+                    id: item.id,
+                    enabled: item.enabled,
+                    type: item.type,
+                    methods: detectionMethods(configured, item.type),
+                });
+            }
             const st = await A.myGetState(`${item.id}._lastHere`);
             if (st && st.ts) {
                 await A.makeState(`${item.id}._lastHere`, A.dateTime((item.lasthere = new Date(st.ts))), true);
@@ -1312,7 +1643,7 @@ async function main(adapter: ioBroker.Adapter) {
         );
         A.signal.throwIfAborted();
         const started = Date.now();
-        await scanAll();
+        await scanPresence();
         const ms = Date.now() - started;
         A.signal.throwIfAborted();
         A.I(`first scan took ${ms / 1000} seconds`);
@@ -1321,7 +1652,7 @@ async function main(adapter: ioBroker.Adapter) {
             delayAway = updatedelaway(delayAway);
             A.W(`scanDelay increased to ${scanDelay / 1000} seconds, delayAway to ${delayAway} minutes!`);
         }
-        void A.poll(scanAll, scanDelay);
+        void A.poll(scanPresence, scanDelay);
         // scan first time and generate states if they do not exist yet
 
         A.I('Adapter initialization finished!');

@@ -1,4 +1,5 @@
 import { stateDefinition } from './objectHierarchy';
+import { configuredServiceRows } from './serviceConfig';
 
 type Store = Pick<
     ioBroker.Adapter,
@@ -44,7 +45,7 @@ export function configuredDeviceIds(config: unknown): Set<string> | null {
  * @param signal
  */
 export async function cleanupRemovedDevices(adapter: Store, config: unknown, signal: AbortSignal): Promise<void> {
-    const configured = configuredDeviceIds(config);
+    const configured = configuredDeviceIds(Array.isArray(config) ? config : configuredServiceRows(config));
     if (!configured) {
         return;
     }
@@ -59,7 +60,7 @@ export async function cleanupRemovedDevices(adapter: Store, config: unknown, sig
     const stillRemoved = async (id: string) => {
         signal.throwIfAborted();
         const instance = await adapter.getForeignObjectAsync(from);
-        const live = instance?.type === 'instance' ? configuredDeviceIds(instance.native.devices) : null;
+        const live = instance?.type === 'instance' ? configuredDeviceIds(configuredServiceRows(instance.native)) : null;
         return (
             !!live && !live.has(id) && live.size === configured.size && [...configured].every((key) => live.has(key))
         );

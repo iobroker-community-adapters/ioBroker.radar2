@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.configuredDeviceIds = configuredDeviceIds;
 exports.cleanupRemovedDevices = cleanupRemovedDevices;
 const objectHierarchy_1 = require("./objectHierarchy");
+const serviceConfig_1 = require("./serviceConfig");
 /**
  * Normalize exactly as radar2 does, including names ending in a dash.
  *
@@ -35,7 +36,7 @@ function configuredDeviceIds(config) {
  * @param signal
  */
 async function cleanupRemovedDevices(adapter, config, signal) {
-    const configured = configuredDeviceIds(config);
+    const configured = configuredDeviceIds(Array.isArray(config) ? config : (0, serviceConfig_1.configuredServiceRows)(config));
     if (!configured) {
         return;
     }
@@ -49,7 +50,7 @@ async function cleanupRemovedDevices(adapter, config, signal) {
     const stillRemoved = async (id) => {
         signal.throwIfAborted();
         const instance = await adapter.getForeignObjectAsync(from);
-        const live = instance?.type === 'instance' ? configuredDeviceIds(instance.native.devices) : null;
+        const live = instance?.type === 'instance' ? configuredDeviceIds((0, serviceConfig_1.configuredServiceRows)(instance.native)) : null;
         return (!!live && !live.has(id) && live.size === configured.size && [...configured].every((key) => live.has(key)));
     };
     const hasChildren = async (id) => {

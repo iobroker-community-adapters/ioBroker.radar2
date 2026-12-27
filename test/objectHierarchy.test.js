@@ -7,6 +7,8 @@ const {
     deviceParents,
     stateDefinition,
     isDefaultName,
+    ensureCurrencyRateUnit,
+    currencyRateUnit,
 } = require('../build/objectHierarchy');
 
 function fixture() {
@@ -483,6 +485,65 @@ describe('Radar2 object hierarchy migration', () => {
         assert.equal(objects.get('HP.ink').type, 'channel');
         assert.equal(states.get('HP.ink.summary').val, 'K');
         assert.equal(states.get('HP.ink.K').val, '5%');
+    });
+
+    it('adds ISO units to legitimate existing ECB rates without altering values, roles, custom names or history', async () => {
+        const { hierarchy, objects, states, state, adapter } = fixture();
+        state('ECB', '2026-01-01', {}, { radar2: { type: 'ECB', name: 'ECB-' } });
+        state('ECB.USD', 1.2, { 'history.0': { enabled: true } }, {}, 'My USD rate');
+        objects.get('ECB.USD').common.role = 'value.currency';
+        state('ECB.CHF', 0.9);
+        objects.get('ECB.CHF').common.unit = 'custom CHF';
+        state('ECB.GBP', 0.8);
+        objects.get('ECB.GBP').common.dontDelete = true;
+        state('ECB.JPY', 150);
+        objects.get('ECB.JPY').common.alias = { id: 'foreign.0.state' };
+        state('ECB.CAD', 'manual');
+        state('ECB.AUD', 1.4);
+        objects.get('ECB.AUD').nonEdit = { passHash: 'protected' };
+        state('ECB.NOK', 11);
+        state('ECB.NOK.child', 5);
+        state('Phone.USD', 1.2);
+        state('ECB-unrelated.USD', 1.2);
+        const old = structuredClone(states.get('ECB.USD'));
+        await hierarchy.repairExisting();
+        assert.equal(objects.get('ECB.USD').common.unit, 'USD');
+        assert.equal(objects.get('ECB.USD').common.name, 'My USD rate');
+        assert.equal(objects.get('ECB.USD').common.role, 'value.currency');
+        assert.deepEqual(objects.get('ECB.USD').common.custom, { 'history.0': { enabled: true } });
+        assert.deepEqual(states.get('ECB.USD'), old);
+        assert.equal(objects.get('ECB.CHF').common.unit, 'custom CHF');
+        for (const id of [
+            'ECB.GBP',
+            'ECB.JPY',
+            'ECB.CAD',
+            'ECB.AUD',
+            'ECB.NOK',
+            'Phone.USD',
+            'ECB-unrelated.USD',
+            'ECB.date',
+        ]) {
+            assert.equal(objects.get(id).common.unit, undefined, id);
+        }
+        // Re-running the same helper during the ordinary scan fills missing units only.
+        delete objects.get('ECB.USD').common.unit;
+        assert.equal(await ensureCurrencyRateUnit(adapter, 'ECB.USD'), true);
+        assert.equal(objects.get('ECB.USD').common.unit, 'USD');
+        assert.equal(await ensureCurrencyRateUnit(adapter, 'ECB.CHF'), true);
+        assert.equal(objects.get('ECB.CHF').common.unit, 'custom CHF');
+        assert.equal(await ensureCurrencyRateUnit(adapter, 'ECB.GBP'), false);
+        assert.equal(await ensureCurrencyRateUnit(adapter, 'Phone.USD'), false);
+    });
+    it('defines the target currency as the unit for new ECB rates only', () => {
+        for (const code of ['USD', 'CHF', 'GBP', 'JPY']) {
+            assert.equal(currencyRateUnit(`ECB.${code}`), code);
+            assert.equal(stateDefinition(`ECB-Rates.${code}`).unit, code);
+            assert.equal(stateDefinition(`ECB-Rates.${code}`).role, 'value');
+        }
+        for (const id of ['ECB.date', 'ECB-Rates.date', 'Phone.USD', 'HP.ink.K']) {
+            assert.equal(currencyRateUnit(id), undefined);
+            assert.equal(stateDefinition(id)?.unit, undefined);
+        }
     });
 
     it('gives all actual leaf families meaningful names without changing historic IDs or formats', () => {

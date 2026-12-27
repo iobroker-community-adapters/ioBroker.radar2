@@ -3,7 +3,7 @@ import type {} from '@iobroker/types';
 /** All state IDs except the former value-bearing parents remain stable. */
 export type RadarKind = 'IP' | 'BT' | 'URL' | 'ECB' | 'printer';
 type Name = ioBroker.StringOrTranslated;
-type StateDefinition = Pick<ioBroker.StateCommon, 'name' | 'type' | 'role' | 'read' | 'write'>;
+type StateDefinition = Pick<ioBroker.StateCommon, 'name' | 'type' | 'role' | 'read' | 'write' | 'unit'>;
 type ObjectStore = Pick<
     ioBroker.Adapter,
     | 'namespace'
@@ -49,12 +49,13 @@ const label = (
     uk: string,
     zh: string,
 ): Name => ({ en, de, ru, pt, nl, fr, it, es, pl, uk, 'zh-cn': zh });
-const definition = (name: Name, type: ioBroker.CommonType, role: string): StateDefinition => ({
+const definition = (name: Name, type: ioBroker.CommonType, role: string, unit?: string): StateDefinition => ({
     name,
     type,
     role,
     read: true,
     write: false,
+    ...(unit ? { unit } : {}),
 });
 
 const INK_COLORS: Readonly<Record<string, Name>> = {
@@ -493,6 +494,7 @@ export function stateDefinition(id: string): StateDefinition | undefined {
                 ),
                 'number',
                 'value',
+                parts[1],
             );
         }
     }
@@ -550,6 +552,80 @@ export function stateDefinition(id: string): StateDefinition | undefined {
         }
     }
     return undefined;
+}
+
+/**
+ * ISO currency code only for ECB exchange-rate leaves, never date or other families.
+ *
+ * @param id Local state ID.
+ */
+export function currencyRateUnit(id: string): string | undefined {
+    return /^(?:ECB|ECB-[^.]+)\.([A-Z]{3})$/.exec(id)?.[1];
+}
+
+/**
+ * Fill a missing currency unit without changing values, history, custom name/role or explicit units.
+ *
+ * @param store Adapter object store.
+ * @param id Validated local rate state ID.
+ * @param signal Optional lifecycle cancellation signal.
+ * @param recognizedLegacyParent True only after a successful legacy ECB parent migration.
+ */
+export async function ensureCurrencyRateUnit(
+    store: ObjectStore,
+    id: string,
+    signal?: AbortSignal,
+    recognizedLegacyParent = false,
+): Promise<boolean> {
+    const unit = currencyRateUnit(id);
+    if (!unit) {
+        return false;
+    }
+    signal?.throwIfAborted();
+    const parent = await store.getObjectAsync(id.slice(0, id.lastIndexOf('.')));
+    signal?.throwIfAborted();
+    if (
+        !parent ||
+        !['channel', 'device', 'folder'].includes(parent.type) ||
+        parent.nonEdit ||
+        parent.common.dontDelete ||
+        (parent.native?.radar2?.type !== 'ECB' && !(recognizedLegacyParent && !parent.native?.radar2?.type))
+    ) {
+        return false;
+    }
+    const prefix = `${store.namespace}.${id}.`;
+    const children = await store.getObjectListAsync({
+        startkey: prefix,
+        endkey: `${prefix.slice(0, -1)}/`,
+        include_docs: false,
+    });
+    signal?.throwIfAborted();
+    if (children.rows.some((row) => row.id.startsWith(prefix))) {
+        return false;
+    }
+    const object = await store.getObjectAsync(id);
+    signal?.throwIfAborted();
+    if (
+        !object ||
+        object.type !== 'state' ||
+        object.nonEdit ||
+        object.common.alias ||
+        object.common.dontDelete ||
+        object.common.type !== 'number' ||
+        object.common.read !== true ||
+        object.common.write !== false ||
+        !(
+            object.common.role === 'value' ||
+            (typeof object.common.role === 'string' && object.common.role.startsWith('value.'))
+        )
+    ) {
+        return false;
+    }
+    if (object.common.unit == null || object.common.unit === '') {
+        await store.extendObjectAsync(id, { common: { unit } });
+    }
+    signal?.throwIfAborted();
+    return true;
 }
 
 /** Replacement IDs introduced to make former value-bearing parents into channels. */
@@ -1077,7 +1153,32 @@ export class ObjectHierarchy {
                 continue;
             }
             const def = stateDefinition(id);
-            if (def && isGeneratedName(object.common.name, def.name, id, this.adapter.namespace)) {
+            let currentName = object.common.name;
+            if (currencyRateUnit(id)) {
+                const parentId = id.slice(0, id.lastIndexOf('.'));
+                const plan = plans.get(parentId);
+                if (
+                    !plan ||
+                    plan.target !== `${parentId}.date` ||
+                    blockedTargets.has(plan.target) ||
+                    !(await ensureCurrencyRateUnit(this.adapter, id, this.signal, true))
+                ) {
+                    continue;
+                }
+                const fresh = await this.adapter.getObjectAsync(id);
+                this.checkActive();
+                if (
+                    !fresh ||
+                    fresh.type !== 'state' ||
+                    fresh.nonEdit ||
+                    fresh.common.alias ||
+                    fresh.common.dontDelete
+                ) {
+                    continue;
+                }
+                currentName = fresh.common.name;
+            }
+            if (def && isGeneratedName(currentName, def.name, id, this.adapter.namespace)) {
                 this.checkActive();
                 await this.adapter.extendObjectAsync(id, { common: { name: def.name } });
             }

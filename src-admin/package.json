@@ -1,0 +1,29 @@
+{
+  "name": "iobroker-radar2-admin",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs"
+  },
+  "devDependencies": {
+    "@iobroker/gui-components": "^10.8.0",
+    "@iobroker/json-config": "^10.1.27",
+    "@module-federation/runtime": "^2.9.7",
+    "@module-federation/vite": "^1.26.2",
+    "@mui/material": "^9.2.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.4.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.5",
+    "vite-plugin-commonjs": "^0.10.4"
+  },
+  "overrides": {
+    "@module-federation/dts-plugin": {
+      "ws": "8.23.1"
+    }
+  }
+}
