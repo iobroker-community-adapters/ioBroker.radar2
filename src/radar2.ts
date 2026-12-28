@@ -11,7 +11,7 @@
 import A = require('./fjadapter-core');
 import { setTimeout as delay } from 'node:timers/promises';
 import { Network, Bluetooth, checkSystemPing } from './myNetworks';
-import { scanLocalNetwork } from './localNetworkDiscovery';
+import { scanLocalNetwork, arpScanFailureReason } from './localNetworkDiscovery';
 import { ObjectHierarchy, FIXED_PARENTS, deviceParents } from './objectHierarchy';
 import { cleanupRemovedDevices } from './deviceCleanup';
 import { listBluetoothControllers } from './bluetoothControllers';
@@ -1010,7 +1010,8 @@ async function runScanAll() {
                 if (doArp) {
                     await network.arpScan(arpcmd).catch((error) => {
                         if (!A.signal.aborted) {
-                            A.Wf('ARP discovery failed; continuing with IP ping: %O', error);
+                            A.Wf('ARP discovery failed; continuing with IP ping: %s', arpScanFailureReason(error));
+                            A.Df('ARP discovery error details: %O', error);
                         }
                     });
                 } else {

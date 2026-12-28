@@ -225,6 +225,7 @@ The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run bui
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- (@Voodoo2man) Shortened ARP discovery warnings and kept detailed diagnostics at debug level.
 - (@Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy: former parent states are now channels, with their values moved to child states. References in scripts, aliases, VIS, scenes and history configurations must be updated; see the migration table above. Existing leaf IDs remain unchanged.
 - (@Voodoo2man) Migrated the entire adapter backend to TypeScript and updated vulnerable dependencies.
 - (@Voodoo2man) Modernized the responsive settings interface, simplified device editing and address entry, and refreshed the adapter icon.
