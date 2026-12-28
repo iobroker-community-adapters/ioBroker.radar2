@@ -127,7 +127,9 @@ function migrateLegacyServices(config) {
             return null;
         }
         // Never overwrite an existing metadata field just because its name matches the new input.
-        if (Object.hasOwn(row, group.field)) {
+        if (Object.hasOwn(row, group.field) ||
+            (group.kind === 'printer' && Object.hasOwn(row, 'inkIntervalMinutes')) ||
+            (group.kind !== 'printer' && Object.hasOwn(row, 'pollIntervalMinutes'))) {
             return null;
         }
         const serviceValue = group.kind === 'ECB' ? currencyCodes(row.ip) : row.ip;

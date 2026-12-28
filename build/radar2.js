@@ -10,9 +10,15 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const A = require("./fjadapter-core");
 const promises_1 = require("node:timers/promises");
 const myNetworks_1 = require("./myNetworks");
+const localNetworkDiscovery_1 = require("./localNetworkDiscovery");
 const objectHierarchy_1 = require("./objectHierarchy");
 const deviceCleanup_1 = require("./deviceCleanup");
 const bluetoothControllers_1 = require("./bluetoothControllers");
+const weatherWarningConfig_1 = require("./weatherWarningConfig");
+const standardAwayDelay_1 = require("./standardAwayDelay");
+const printerIntervals_1 = require("./printerIntervals");
+const servicePollIntervals_1 = require("./servicePollIntervals");
+const websitePolling_1 = require("./websitePolling");
 const bluetoothConfig_1 = require("./bluetoothConfig");
 const serviceConfig_1 = require("./serviceConfig");
 const deviceManager_1 = require("./deviceManager");
@@ -24,22 +30,57 @@ const scanList = {}, ipList = {}, macList = {}, btList = {}, scansBTs = {}, netw
 let scanDelay = 30 * 1000, // in ms = 30 sec
 printerDelay = 100, delayAway = 10, arpcmd = '', doArp = false, doUwz = null, suBt = false, suIp = true, ukBt = {}, ukIp = {}, knownIPs = [], knownBTs = [], wlast = null, lang = '', numuwz = 0, delayuwz = 0, longuwz = false, btid = 0, scanBt = false;
 const devices = [];
+const websiteEvidence = new Map();
+const websiteInterval = (item) => (0, servicePollIntervals_1.explicitServiceInterval)('URL', item.pollIntervalMinutes) ??
+    (0, servicePollIntervals_1.explicitServiceInterval)('URL', A.C.websiteIntervalMinutes);
 const isTesting = !!process.env.DEBUG?.startsWith('testing:');
 let hierarchyReady = false;
 const discovery = new deviceDiscovery_1.DeviceDiscovery();
 const scanLock = new deviceDiscovery_1.DiscoveryScanLock();
 let stopTemporaryGateway;
 const lastDiscoveryScan = { network: 0, bluetooth: 0 };
+const lastDiscoveryStatus = { network: '', bluetooth: '' };
 let lastDiscoveryAdd = 0;
 let emptyGateway = '';
 let automaticBluetoothUnavailable = false;
 let discoveryOnly = false;
 let explicitDiscovery = false;
 let discoveryArpArgs = '';
+let discoveryArpUnavailable = 'ARP unavailable/disabled';
 const blockedParents = new Set();
 const pendingObservations = new Set();
 let repairingSystemPermission = false;
 let pingHealthCheck;
+// Read the actual sender's configuration on each fallback request; no cached
+// authorization can outlive a change to the Admin authentication settings.
+async function adminInstance(from) {
+    if (!(0, deviceDiscovery_1.isAdminMessageSender)(from)) {
+        return null;
+    }
+    const object = await A.adapter.getForeignObjectAsync(from).catch(() => null);
+    return object?.type === 'instance' ? object : null;
+}
+async function mayReadAdminDiscovery(message, repair = false) {
+    if (!(0, deviceDiscovery_1.isAdminMessageSender)(message.from)) {
+        return false;
+    }
+    const instance = repair || message.user === undefined ? await adminInstance(message.from) : null;
+    const principal = (0, deviceDiscovery_1.discoveryPrincipal)(message, instance);
+    if (!principal) {
+        return false;
+    }
+    const authorize = (user, group) => repair
+        ? (0, bluetoothPermission_1.mayRepairBluetooth)({ ...message, message: message.message }, instance, user, group)
+        : (0, deviceDiscovery_1.mayReadDiscovery)(message, instance, user, group);
+    if (principal === 'system.user.admin') {
+        return authorize();
+    }
+    const [user, group] = await Promise.all([
+        A.adapter.getForeignObjectAsync(principal).catch(() => null),
+        A.adapter.getForeignObjectAsync('system.group.administrator').catch(() => null),
+    ]);
+    return authorize(user?.type === 'user' ? user : null, group?.type === 'group' ? group : null);
+}
 async function unavailablePingFamilies() {
     if (!pingHealthCheck) {
         const families = new Set();
@@ -155,14 +196,19 @@ A.init(module, {
         else if (['repairL2pingPermission', 'repairArpScanPermission', 'repairHcitoolPermission'].includes(message.command)) {
             const arp = message.command === 'repairArpScanPermission';
             const hci = message.command === 'repairHcitoolPermission';
-            const missing = arp
+            const missing = () => arp
                 ? network.arpScanPermissionMissing
                 : hci
                     ? bluetooth.hcitoolPermissionMissing
                     : bluetooth.l2pingPermissionMissing;
             const repair = arp ? bluetoothPermission_1.repairArpScanPermission : hci ? bluetoothPermission_1.repairHcitoolPermission : bluetoothPermission_1.repairL2pingPermission;
             const program = arp ? 'ARP scan' : hci ? 'hcitool' : 'Bluetooth';
-            if (!(0, bluetoothPermission_1.mayRepairBluetooth)(message) || repairingSystemPermission || !missing) {
+            if (repairingSystemPermission ||
+                !missing() ||
+                !(await mayReadAdminDiscovery(message, true)) ||
+                repairingSystemPermission ||
+                !missing() ||
+                A.signal.aborted) {
                 result = { status: 'denied', error: 'denied' };
             }
             else {
@@ -181,12 +227,12 @@ A.init(module, {
             }
         }
         else if (message.command === 'getBluetoothControllers') {
-            result = (0, deviceDiscovery_1.mayReadDiscovery)(message)
+            result = (await mayReadAdminDiscovery(message))
                 ? await (0, bluetoothControllers_1.listBluetoothControllers)()
                 : { status: 'unavailable', ids: [] };
         }
         else if (message.command === 'getDiscoveredDevices') {
-            if ((0, deviceDiscovery_1.mayReadDiscovery)(message)) {
+            if (await mayReadAdminDiscovery(message)) {
                 await discovery.enrichNetworkNames(A.signal);
                 result = discovery.options();
             }
@@ -196,13 +242,13 @@ A.init(module, {
         }
         else if (message.command === 'refreshDiscoveredDevices') {
             result =
-                (0, deviceDiscovery_1.mayReadDiscovery)(message) && (0, deviceDiscovery_1.isDiscoveryKind)(message.message)
+                (await mayReadAdminDiscovery(message)) && (0, deviceDiscovery_1.isDiscoveryKind)(message.message)
                     ? await refreshDiscovery(message.message)
                     : { error: 'denied' };
         }
         else if (message.command === 'addSelectedDiscovery') {
             result =
-                (0, deviceDiscovery_1.mayReadDiscovery)(message) && (0, deviceDiscovery_1.isDiscoveryKind)(message.message)
+                (await mayReadAdminDiscovery(message)) && (0, deviceDiscovery_1.isDiscoveryKind)(message.message)
                     ? {
                         native: {
                             [message.message === 'network' ? '_addNetwork' : '_addBluetooth']: (lastDiscoveryAdd =
@@ -212,24 +258,27 @@ A.init(module, {
                     : { error: 'denied' };
         }
         else if (message.command === 'migrateLegacyServices') {
-            const migrated = (0, deviceDiscovery_1.mayReadDiscovery)(message) ? (0, serviceConfig_1.migrateLegacyServices)(message.message) : null;
+            const migrated = (await mayReadAdminDiscovery(message)) ? (0, serviceConfig_1.migrateLegacyServices)(message.message) : null;
             result = migrated ? { native: migrated } : { error: 'invalid' };
         }
         else if (message.command === 'getBluetoothPermissionStatus') {
             result = {
                 missing: bluetooth.l2pingPermissionMissing,
+                platform: process.platform,
                 result: bluetooth.l2pingPermissionMissing ? 'missing' : 'ok',
             };
         }
         else if (message.command === 'getArpScanPermissionStatus') {
             result = {
                 missing: network.arpScanPermissionMissing,
+                platform: process.platform,
                 result: network.arpScanPermissionMissing ? 'missing' : 'ok',
             };
         }
         else if (message.command === 'getHcitoolPermissionStatus') {
             result = {
                 missing: bluetooth.hcitoolPermissionMissing,
+                platform: process.platform,
                 result: bluetooth.hcitoolPermissionMissing ? 'missing' : 'ok',
             };
         }
@@ -293,8 +342,8 @@ async function scanExtIP() {
     }
     return null;
 }
-async function scanECBs() {
-    for (const item of devices) {
+async function scanECBs(currencies) {
+    for (const item of currencies) {
         if (A.signal.aborted) {
             return;
         }
@@ -323,8 +372,25 @@ async function scanECBs() {
     }
     return A.wait(1);
 }
-async function scanHPs() {
-    for (const pitem of devices) {
+/** Explicit website cadence records completed HTTP evidence independently of the global scan.
+ * State writes remain in the serialized presence summary; no competing writer. */
+async function scanWebsite(item) {
+    let lastSuccess;
+    for (const url of item.ip || []) {
+        A.signal.throwIfAborted();
+        await A.wait(10);
+        A.signal.throwIfAborted();
+        await A.get(url.trim(), { method: 'HEAD' }).then(() => {
+            if (!A.signal.aborted) {
+                lastSuccess = Date.now();
+            }
+        }, () => null);
+    }
+    A.signal.throwIfAborted();
+    websiteEvidence.set(item, (0, websitePolling_1.recordWebsiteCheck)(websiteEvidence.get(item), lastSuccess !== undefined, lastSuccess ?? Date.now()));
+}
+async function scanHPs(printers) {
+    for (const pitem of printers) {
         if (A.signal.aborted) {
             return;
         }
@@ -632,7 +698,7 @@ async function refreshDiscovery(kind) {
         return response('busy (refresh after scan)');
     }
     if (Date.now() - lastDiscoveryScan[kind] < 30_000) {
-        return response('cached (30-second cooldown)');
+        return response(['cached (30-second cooldown)', lastDiscoveryStatus[kind]].filter(Boolean).join(' · '));
     }
     lastDiscoveryScan[kind] = Date.now();
     const status = [];
@@ -641,18 +707,34 @@ async function refreshDiscovery(kind) {
         try {
             const jobs = [];
             if (kind === 'network') {
+                let fallback = !discoveryArpArgs;
                 if (discoveryArpArgs) {
-                    jobs.push(network
-                        .arpScan(discoveryArpArgs)
-                        .then(() => {
-                        status.push(network.arpScanPermissionMissing ? 'ARP permission missing' : 'ARP scan completed');
-                    })
-                        .catch(() => {
+                    try {
+                        await network.arpScan(discoveryArpArgs);
+                        fallback = network.arpScanPermissionMissing;
+                        status.push(fallback ? 'ARP permission missing' : 'ARP scan completed');
+                    }
+                    catch {
+                        fallback = true;
                         status.push('ARP failed');
-                    }));
+                    }
                 }
-                else {
-                    status.push('ARP unavailable/disabled');
+                if (fallback && !A.signal.aborted) {
+                    if (process.platform === 'linux' && !discoveryArpArgs) {
+                        status.push(discoveryArpUnavailable);
+                    }
+                    try {
+                        const result = await (0, localNetworkDiscovery_1.scanLocalNetwork)(A.signal);
+                        for (const observation of result.observations) {
+                            discovery.network(observation);
+                        }
+                        status.push(result.status);
+                    }
+                    catch {
+                        if (!A.signal.aborted) {
+                            status.push('Local network search failed');
+                        }
+                    }
                 }
             }
             else {
@@ -666,7 +748,7 @@ async function refreshDiscovery(kind) {
                     }));
                 }
                 else if (bluetooth.gateway) {
-                    status.push('BLE Gateway (cached observations)');
+                    status.push(bluetooth.gatewayAlive ? 'BLE Gateway (cached observations)' : 'BLE Gateway unavailable');
                 }
                 else if (!automaticBluetoothUnavailable && (scanBt || bluetooth.hasNoble)) {
                     const previous = bluetooth.scanTime;
@@ -696,7 +778,8 @@ async function refreshDiscovery(kind) {
         }
     });
     await task;
-    return response(status.join(' · '));
+    lastDiscoveryStatus[kind] = status.join(' · ');
+    return response(lastDiscoveryStatus[kind]);
 }
 async function runScanAll() {
     A.signal.throwIfAborted();
@@ -721,7 +804,7 @@ async function runScanAll() {
         : A.wait(1));
     prom.push(A.wait(1).then(async () => {
         for (const item of Object.values(scanList)) {
-            if (item.type === 'URL' && item.enabled) {
+            if (item.type === 'URL' && item.enabled && websiteInterval(item) === undefined) {
                 for (const url of item.ip || []) {
                     if (A.signal.aborted) {
                         return;
@@ -810,13 +893,24 @@ async function runScanAll() {
         }
         const nDel = item.enabled < 0 ? delayAway : item.enabled;
         const d = new Date(), n = d.getTime();
-        if (!item.lasthere) {
-            item.lasthere = new Date(n - nDel * 1001 * 60);
+        if (item.type === 'URL' && websiteInterval(item) !== undefined) {
+            const evidence = websiteEvidence.get(item);
+            item.anwesend = (0, websitePolling_1.websitePresence)(evidence, n, nDel);
+            if (evidence?.lastSuccessMs !== undefined && item.lasthere?.getTime() !== evidence.lastSuccessMs) {
+                item.lasthere = new Date(evidence.lastSuccessMs);
+                await A.makeState(`${item.id}._lastHere`, A.dateTime(item.lasthere), true);
+                if (item.anwesend) {
+                    await A.makeState(`${item.id}._whatHere`, 'IP', true);
+                }
+            }
         }
-        const dd = n - item.lasthere.getTime();
-        //                    A.I(A.F('item ',item.name, item.lasthere, d));
-        if (dd > nDel * 1000 * 60) {
-            item.anwesend = false;
+        else {
+            if (!item.lasthere) {
+                item.lasthere = new Date(n - nDel * 1001 * 60);
+            }
+            if (n - item.lasthere.getTime() > nDel * 1000 * 60) {
+                item.anwesend = false;
+            }
         }
         if (item.anwesend) {
             allHere.push(item.id);
@@ -915,6 +1009,7 @@ process.on('unhandledRejection', (reason, promise) => {
 });
 async function main(adapter) {
     hierarchyReady = false;
+    websiteEvidence.clear();
     const presenceDevices = [];
     let firstScanComplete = false;
     const scanPresence = async () => {
@@ -983,7 +1078,6 @@ async function main(adapter) {
         bluetooth.stop();
     };
 */
-    let numecb = [], numhp = [];
     //    Network.updateMacdb()
     //    A.wait(1)
     //    await Network.updateMacdb();
@@ -1064,12 +1158,14 @@ async function main(adapter) {
         }
         return delayAway;
     }
-    delayAway = updatedelaway(A.toInteger(A.C.delayaway));
+    const standardAwaySeconds = (0, standardAwayDelay_1.explicitStandardAwaySeconds)(A.C.delayawaySeconds);
+    delayAway =
+        standardAwaySeconds === undefined ? updatedelaway(A.toInteger(A.C.delayaway)) : standardAwaySeconds / 60;
     A.D(`radar2 set to flag items away if they are not seen for ${delayAway} minutes`);
     if (!A.C.printerdelay || parseInt(String(A.C.printerdelay)) < 100) {
         A.C.printerdelay = 100;
     }
-    printerDelay = parseInt(String(A.C.printerdelay));
+    printerDelay = (0, printerIntervals_1.legacyInkInterval)(A.C.printerdelay);
     if (A.C.knownBTs) {
         knownBTs =
             typeof A.C.knownBTs === 'string'
@@ -1107,8 +1203,12 @@ async function main(adapter) {
     // A one-shot administrator request may use explicitly configured ARP arguments even
     // when the legacy knownIPs list disables periodic ARP. No default scan is added.
     const configuredDiscoveryArp = (0, deviceDiscovery_1.explicitArpArguments)(A.C.arp_scan_cmd);
-    if (configuredDiscoveryArp && (doArp || ((await testLinux('arp-scan')) && (await A.exec('arp-scan --version'))))) {
+    const discoveryArpInstalled = !!doArp || (await testLinux('arp-scan'));
+    if (configuredDiscoveryArp && (doArp || (discoveryArpInstalled && (await A.exec('arp-scan --version'))))) {
         discoveryArpArgs = configuredDiscoveryArp;
+    }
+    else if (process.platform === 'linux' && !discoveryArpInstalled) {
+        discoveryArpUnavailable = 'ARP package missing';
     }
     A.D(`radar2 set to scan every ${A.C.scandelay} seconds and printers every ${printerDelay} minutes.`);
     suBt = Boolean(A.C.suBT);
@@ -1253,16 +1353,20 @@ async function main(adapter) {
             if (configured.serviceKind === 'printer' ||
                 (item.ip.length && item.name.startsWith('HP-') && !configured.serviceKind)) {
                 item.type = 'printer';
-                numhp = numhp.concat(item.name);
+                item.inkIntervalMinutes =
+                    configured.serviceKind === 'printer' ? configured.inkIntervalMinutes : undefined;
             }
             else if (configured.serviceKind === 'ECB' ||
                 (item.ip.length && item.name.startsWith('ECB-') && !configured.serviceKind)) {
                 item.type = 'ECB';
-                numecb = numecb.concat(item.ip);
+                item.pollIntervalMinutes =
+                    configured.serviceKind === 'ECB' ? configured.pollIntervalMinutes : undefined;
             }
             else if (configured.serviceKind === 'URL' ||
                 (item.ip.length && item.ip[0].startsWith('http') && !configured.serviceKind)) {
                 item.type = 'URL';
+                item.pollIntervalMinutes =
+                    configured.serviceKind === 'URL' ? configured.pollIntervalMinutes : undefined;
             }
             else if (item.ip.length) {
                 if (item.type !== 'BT') {
@@ -1376,7 +1480,7 @@ async function main(adapter) {
         else {
             delayuwz = parseInt(A.C.delayuwz);
             numuwz = parseInt(A.C.numuwz);
-            longuwz = Boolean(A.C.longuwz);
+            longuwz = (0, weatherWarningConfig_1.isLongWeatherWarning)(A.C.longuwz);
             lang = A.C.lang || '';
             if (A.C.latitude && A.C.longitude) {
                 const res = await A.get(`http://feed.alertspro.meteogroup.com/AlertsPro/AlertsProPollService.php?method=lookupCoord&lat=${A.C.latitude}&lon=${A.C.longitude}`, 2).catch((e) => A.W(`Culd not get UWZ Area ID: ${A.O(e)} for Laenge: ${A.C.longitude} Breite: ${A.C.latitude}`, null));
@@ -1391,19 +1495,44 @@ async function main(adapter) {
                 A.W('No geo location data found configured in admin to calculate UWZ AREA ID or ID not valid!');
             }
         }
-        if (numecb.length && parseInt(A.C.external) > 0) {
-            A.I(A.F('Will scan ECB for ', numecb, ' every ', A.C.external, ' minutes'));
-            await scanECBs();
-            void A.poll(scanECBs, parseInt(A.C.external) * 1000 * 60);
+        const currencyDefault = A.C.currencyIntervalMinutes ?? A.C.external;
+        const currencyGroups = (0, servicePollIntervals_1.serviceIntervalGroups)(devices, 'ECB', scanDelay, currencyDefault);
+        for (const [interval, currencies] of currencyGroups) {
+            A.signal.throwIfAborted();
+            A.I(A.F('Will scan ECB for ', currencies.flatMap((item) => item.ip || []), ' every ', interval / 60000, ' minutes'));
+            await scanECBs(currencies);
+            A.signal.throwIfAborted();
+            void A.poll(() => scanECBs(currencies), interval);
         }
-        if (numhp.length && printerDelay > 0) {
-            A.I(A.F('will scan printers ', numhp, ' every ', printerDelay, ' minutes'));
-            await scanHPs();
-            void A.poll(scanHPs, printerDelay * 1000 * 60);
+        // A legacy out-of-range global timer had one startup check but no recurring poll.
+        if (parseInt(String(currencyDefault)) * 60000 > 2_147_483_647) {
+            const startupOnly = devices.filter((item) => item.type === 'ECB' &&
+                item.enabled &&
+                (0, servicePollIntervals_1.explicitServiceInterval)('ECB', item.pollIntervalMinutes) === undefined);
+            if (startupOnly.length) {
+                await scanECBs(startupOnly);
+            }
+        }
+        for (const [interval, printers] of (0, printerIntervals_1.inkIntervalGroups)(devices, printerDelay)) {
+            A.signal.throwIfAborted();
+            A.I(A.F('will scan printers ', printers.map((printer) => printer.name), ' every ', interval, ' minutes'));
+            await scanHPs(printers);
+            A.signal.throwIfAborted();
+            void A.poll(() => scanHPs(printers), interval * 1000 * 60);
         }
         A.I(`radar2 found ${Object.keys(scanList).length} devices in config (${Object.keys(scanList).join(', ')}) and ${Object.entries(scanList).filter((i) => !!i[1].enabled).length} enabled.`);
         A.I(`radar2 set use of noble(${!!bluetooth.hasNoble}), ble-gateway(${bluetooth.gateway || 'no'}), doArp(${doArp}), btid(${btid}) and doUwz(${doUwz},${delayuwz},${numuwz},${lang},${longuwz}).`);
         A.signal.throwIfAborted();
+        // Initialize explicit websites before the first summary; each poll owns only its HTTP evidence.
+        for (const item of devices) {
+            const interval = item.type === 'URL' && item.enabled ? websiteInterval(item) : undefined;
+            if (interval === undefined) {
+                continue;
+            }
+            await scanWebsite(item);
+            A.signal.throwIfAborted();
+            void A.poll(() => scanWebsite(item), interval * 60000);
+        }
         const started = Date.now();
         await scanPresence();
         const ms = Date.now() - started;
@@ -1411,7 +1540,9 @@ async function main(adapter) {
         A.I(`first scan took ${ms / 1000} seconds`);
         if (scanDelay <= ms) {
             scanDelay = A.toInteger(ms + 2000);
-            delayAway = updatedelaway(delayAway);
+            if (standardAwaySeconds === undefined) {
+                delayAway = updatedelaway(delayAway);
+            }
             A.W(`scanDelay increased to ${scanDelay / 1000} seconds, delayAway to ${delayAway} minutes!`);
         }
         void A.poll(scanPresence, scanDelay);

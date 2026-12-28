@@ -187,17 +187,30 @@ describe('classic Bluetooth repair authorization and diagnostics', () => {
         ])
             assert.equal(isHcitoolPermissionError(error), false, error);
     });
-    it('requires an authenticated built-in admin, Admin instance source and explicit confirmation', () => {
-        const allowed = { from: 'system.adapter.admin.0', user: 'system.user.admin', message: 'confirm' };
-        assert.equal(mayRepairBluetooth(allowed), true);
+    it('requires an explicitly confirmed request from an authenticated administrator, including group members', () => {
+        const from = 'system.adapter.admin.0';
+        const user = {_id:'system.user.fixture',type:'user',common:{enabled:true}};
+        const group = {_id:'system.group.administrator',type:'group',common:{members:[user._id]}};
+        const instance = {_id:from,type:'instance',common:{enabled:true,name:'admin'},native:{auth:true}};
+        const allowed = {from,user:'system.user.admin',message:'confirm'};
+        assert.equal(mayRepairBluetooth(allowed,instance),true);
+        assert.equal(mayRepairBluetooth({...allowed,user:user._id},instance,user,group),true);
         for (const change of [
-            { from: 'system.adapter.javascript.0' },
-            { user: undefined },
-            { user: 'system.user.guest' },
-            { message: true },
-            { message: { user: 'system.user.admin', command: 'sudo' } },
+            {from:'system.adapter.javascript.0'},
+            {user:undefined},
+            {user:'system.user.guest'},
+            {message:true},
+            {message:{user:'system.user.admin',command:'sudo'}},
         ]) {
-            assert.equal(mayRepairBluetooth({ ...allowed, ...change }), false);
+            assert.equal(mayRepairBluetooth({...allowed,...change},instance,user,group),false);
+        }
+        const named = {...allowed,user:user._id};
+        assert.equal(mayRepairBluetooth(named,instance,user,null),false);
+        assert.equal(mayRepairBluetooth(named,instance,{...user,common:{enabled:false}},group),false);
+        assert.equal(mayRepairBluetooth(named,instance,user,{...group,common:{members:[]}}),false);
+        for (const bad of [null,{...instance,native:{auth:false,defaultUser:'fixture'}},{...instance,common:{enabled:false,name:'admin'}}]) {
+            assert.equal(mayRepairBluetooth(named,bad,user,group),false);
+            assert.equal(mayRepairBluetooth(allowed,bad),false);
         }
     });
     it('does not attempt file-capability repair on non-Linux hosts', async function () {

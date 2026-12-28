@@ -12,6 +12,7 @@ const promises_1 = require("node:fs/promises");
 const node_path_1 = require("node:path");
 const node_fs_1 = require("node:fs");
 const node_util_1 = require("node:util");
+const deviceDiscovery_1 = require("./deviceDiscovery");
 const exec = (0, node_util_1.promisify)(node_child_process_1.execFile);
 const PATHS = ['/usr/bin', '/usr/sbin', '/bin', '/sbin'];
 /**
@@ -81,10 +82,11 @@ function isArpScanPermissionError(message) {
  * @param message.user
  * @param message.message
  */
-function mayRepairBluetooth(message) {
-    return (/^system\.adapter\.admin\.\d+$/.test(message.from) &&
-        message.user === 'system.user.admin' &&
-        message.message === 'confirm');
+function mayRepairBluetooth(message, instance, user, group) {
+    return (message.user !== undefined &&
+        message.message === 'confirm' &&
+        (0, deviceDiscovery_1.hasAuthenticatedAdminInstance)(message.from, instance) &&
+        (0, deviceDiscovery_1.mayReadDiscovery)(message, instance, user, group));
 }
 /**
  * Only after an explicit authenticated request and an observed classic BT permission error.

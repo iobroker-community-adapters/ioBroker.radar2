@@ -5,6 +5,10 @@ export type ConfiguredDevice = {
     name: string;
     /** Legacy enable flag or individual presence delay. */
     enabled?: string | number;
+    /** Optional interval for separated HP ink-monitoring entries. */
+    inkIntervalMinutes?: string | number;
+    /** Optional interval for separated website and ECB entries. */
+    pollIntervalMinutes?: string | number;
     /** Legacy IP, URL or currency values. */
     ip?: string | string[];
     /** Configured network MAC addresses. */
@@ -152,7 +156,11 @@ export function migrateLegacyServices(config: unknown): Record<string, unknown> 
             return null;
         }
         // Never overwrite an existing metadata field just because its name matches the new input.
-        if (Object.hasOwn(row, group.field)) {
+        if (
+            Object.hasOwn(row, group.field) ||
+            (group.kind === 'printer' && Object.hasOwn(row, 'inkIntervalMinutes')) ||
+            (group.kind !== 'printer' && Object.hasOwn(row, 'pollIntervalMinutes'))
+        ) {
             return null;
         }
         const serviceValue = group.kind === 'ECB' ? currencyCodes(row.ip as string | string[]) : row.ip;

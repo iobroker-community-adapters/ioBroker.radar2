@@ -1,3 +1,5 @@
+import { configuredStandardAwaySeconds } from '../../src/standardAwayDelay';
+import SectionHeading, { sectionLabel } from './SectionHeading';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     Alert,
@@ -19,9 +21,12 @@ import {
     TableRow,
     TextField,
     Typography,
+    useMediaQuery,
 } from '@mui/material';
 import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
+import DelayControl from './DelayControl';
+import { applyDelayToNewRows, initialDelayDraft } from './deviceDelay';
 import {
     appendDiscoverySelection,
     isAlreadyConfigured,
@@ -265,6 +270,19 @@ const words: Record<string, string[]> = {
     ],
 };
 
+const deniedText: Record<string, string> = {
+    en: 'Device search requires administrator rights. Sign in as an administrator or check the Admin instance’s configured user.',
+    de: 'Die Gerätesuche benötigt Administratorrechte. Melde dich als Administrator an oder prüfe den eingestellten Benutzer der Admin-Instanz.',
+    ru: 'Поиск доступен только администратору. Войдите как Admin или используйте Admin без входа и ограничений.',
+    pt: 'A pesquisa só está disponível para Admin. Inicie sessão como Admin ou utilize uma instância sem autenticação e sem restrições.',
+    nl: 'Apparaten zoeken is alleen beschikbaar voor Admin. Meld u aan als Admin of gebruik een Admin-instantie zonder aanmelding en beperkingen.',
+    fr: 'La recherche est réservée à Admin. Connectez-vous comme Admin ou utilisez une instance Admin sans connexion ni restrictions.',
+    it: 'La ricerca è disponibile solo per Admin. Accedi come Admin o usa un’istanza Admin senza accesso e restrizioni.',
+    es: 'La búsqueda solo está disponible para Admin. Inicia sesión como Admin o usa una instancia Admin sin inicio de sesión ni restricciones.',
+    pl: 'Wyszukiwanie jest dostępne tylko dla Admin. Zaloguj się jako Admin lub użyj instancji bez logowania i ograniczeń.',
+    uk: 'Пошук доступний лише адміністратору. Увійдіть як Admin або використовуйте Admin без входу й обмежень.',
+    'zh-cn': '只有 Admin 可以搜索设备。请以 Admin 登录，或使用已配置为无需登录且不受限制的 Admin 实例。',
+};
 const expiredText: Record<string, string> = {
     en: 'Selected results are no longer available. Search again.',
     de: 'Ausgewählte Ergebnisse sind nicht mehr verfügbar. Erneut suchen.',
@@ -286,13 +304,15 @@ function isResult(value: unknown): value is DiscoveryResult {
 
 export default function Discovery(props: ConfigGenericProps) {
     const t = words[I18n.getLanguage()] || words.en;
+    const compact = useMediaQuery('(max-width:820px)');
     const [kind, setKind] = useState<DiscoveryKind | null>(null);
     const [rows, setRows] = useState<DiscoveryResult[]>([]);
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [filter, setFilter] = useState('');
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState('');
-    const [error, setError] = useState(false);
+    const [error, setError] = useState<string>('');
+    const [delay, setDelay] = useState(() => initialDelayDraft(-1));
     const generation = useRef(0);
     const mounted = useRef(true);
     const cancelRequest = useRef<AbortController | null>(null);
@@ -327,7 +347,7 @@ export default function Discovery(props: ConfigGenericProps) {
         setRows([]);
         setSelected(new Set());
         setStatus('');
-        setError(false);
+        setError('');
         setFilter('');
         try {
             const response = (await Promise.race([
@@ -345,19 +365,20 @@ export default function Discovery(props: ConfigGenericProps) {
             const prefix = target === 'network' ? 'Network' : 'Bluetooth';
             const results = response?.native?.[`_discovered${prefix}`];
             if (!Array.isArray(results) || response.error) {
-                setError(true);
+                setError(response?.error === 'denied' ? deniedText[I18n.getLanguage()] || deniedText.en : t[14]);
                 return;
             }
             setRows(results.filter(isResult));
             setStatus(String(response.native?.[`_discovery${prefix}Status`] || ''));
         } catch {
-            if (mounted.current && sequence === generation.current) setError(true);
+            if (mounted.current && sequence === generation.current) setError(t[14]);
         } finally {
             clearTimeout(timer);
             if (mounted.current && sequence === generation.current) setLoading(false);
         }
     };
     const open = (target: DiscoveryKind) => {
+        setDelay(initialDelayDraft(-1));
         setKind(target);
         void scan(target);
     };
@@ -368,12 +389,13 @@ export default function Discovery(props: ConfigGenericProps) {
         setRows([]);
         setSelected(new Set());
         setLoading(false);
-        setError(false);
+        setError('');
         setStatus('');
     };
     const add = () => {
-        if (!kind || loading || !validDraft || props.disabled) return;
-        const devices = appendDiscoverySelection(existing, choices, kind, Date.now(), props.data);
+        if (!kind || loading || !validDraft || props.disabled || delay.invalid) return;
+        const appended = appendDiscoverySelection(existing, choices, kind, Date.now(), props.data);
+        const devices = applyDelayToNewRows(existing, appended, delay);
         if (devices !== existing) {
             // Admin's normal config callback; only the devices attribute changes, no adapter object/state writes.
             const next = { ...props.data, devices };
@@ -404,13 +426,14 @@ export default function Discovery(props: ConfigGenericProps) {
         });
     return (
         <>
+            <SectionHeading title={sectionLabel(0)} />
             <Box
                 sx={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
                     gap: 1,
                     width: '100%',
-                    '@media (max-width: 379px)': { gridTemplateColumns: '1fr' },
+                    '@media (max-width: 319px)': { gridTemplateColumns: '1fr' },
                 }}
             >
                 <Button
@@ -422,7 +445,13 @@ export default function Discovery(props: ConfigGenericProps) {
                             <path d="M4 10h16v6H4zM7 16h2v3H7zm8 0h2v3h-2zM11 5h2v5h-2zM8 3h8v3H8zM1 18h6v2H1zm16 0h6v2h-6zM9 18h6v2H9z" />
                         </SvgIcon>
                     }
-                    sx={{ minWidth: 0, minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+                    sx={{
+                        minWidth: 0,
+                        minHeight: 44,
+                        whiteSpace: 'normal',
+                        overflowWrap: 'anywhere',
+                        '@media (max-width:600px)': { fontSize: '0.75rem', px: 1, lineHeight: 1.2 },
+                    }}
                     disabled={!props.alive || props.disabled || !validDraft}
                     onClick={() => open('network')}
                 >
@@ -437,7 +466,13 @@ export default function Discovery(props: ConfigGenericProps) {
                             <path d="M12 2v8.24L6.76 5 5.34 6.42 10.93 12l-5.59 5.59L6.76 19 12 13.76V22l6-6-4-4 4-4-6-6Zm2 4.83L15.17 8 14 9.17V6.83Zm0 8L15.17 16 14 17.17v-2.34Z" />
                         </SvgIcon>
                     }
-                    sx={{ minWidth: 0, minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+                    sx={{
+                        minWidth: 0,
+                        minHeight: 44,
+                        whiteSpace: 'normal',
+                        overflowWrap: 'anywhere',
+                        '@media (max-width:600px)': { fontSize: '0.75rem', px: 1, lineHeight: 1.2 },
+                    }}
                     disabled={!props.alive || props.disabled || !validDraft}
                     onClick={() => open('bluetooth')}
                 >
@@ -451,28 +486,61 @@ export default function Discovery(props: ConfigGenericProps) {
                 maxWidth="lg"
                 scroll="paper"
                 aria-labelledby="radar-discovery-title"
+                slotProps={{
+                    paper: {
+                        sx: {
+                            '@media (max-width:820px)': {
+                                m: 1,
+                                width: 'calc(100% - 16px)',
+                                maxHeight: 'calc(100% - 16px)',
+                            },
+                        },
+                    },
+                }}
             >
-                <DialogTitle id="radar-discovery-title">{kind === 'network' ? t[0] : t[1]}</DialogTitle>
-                <DialogContent dividers>
-                    <Stack spacing={2}>
+                <DialogTitle
+                    id="radar-discovery-title"
+                    sx={{ overflowWrap: 'anywhere', ...(compact && { px: 1.5, py: 1.25, fontSize: '1.1rem' }) }}
+                >
+                    {kind === 'network' ? t[0] : t[1]}
+                </DialogTitle>
+                <DialogContent dividers sx={compact ? { px: 1.5, py: 1.25, minWidth: 0 } : undefined}>
+                    <Stack spacing={compact ? 1.5 : 2} sx={{ minWidth: 0 }}>
                         <Typography variant="body2" color="text.secondary">
                             {t[15]}
                         </Typography>
-                        <Stack
-                            direction={{ xs: 'column', sm: 'row' }}
-                            spacing={1}
-                            sx={{ alignItems: { sm: 'center' } }}
+                        <Box
+                            sx={{
+                                maxWidth: 440,
+                                minWidth: 0,
+                                ...(compact && { '& .MuiFormControl-root': { flexBasis: '100%' } }),
+                            }}
                         >
+                            <DelayControl
+                                draft={delay}
+                                globalMinutes={
+                                    configuredStandardAwaySeconds(props.data.delayaway, props.data.delayawaySeconds) /
+                                    60
+                                }
+                                onChange={setDelay}
+                                disabled={props.disabled}
+                                label
+                                batch
+                            />
+                        </Box>
+                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
                             <TextField
                                 fullWidth
                                 size="small"
                                 label={t[3]}
+                                sx={{ minWidth: 0 }}
                                 value={filter}
                                 onChange={(e) => setFilter(e.target.value)}
                                 disabled={loading}
                             />
                             <Button
                                 variant="outlined"
+                                sx={{ flexShrink: 0 }}
                                 disabled={loading || !kind || !props.alive}
                                 onClick={() => kind && void scan(kind)}
                             >
@@ -485,14 +553,117 @@ export default function Discovery(props: ConfigGenericProps) {
                                 <Typography>{t[12]}</Typography>
                             </Stack>
                         ) : error ? (
-                            <Alert severity="error">{t[14]}</Alert>
+                            <Alert severity="error">{error}</Alert>
                         ) : (
                             <Typography role="status" variant="body2">
                                 {status || `${rows.length} ${t[18]}`}
                             </Typography>
                         )}
                         {!loading && !error && !filtered.length && <Alert severity="info">{t[13]}</Alert>}
-                        {filtered.length > 0 && (
+                        {filtered.length > 0 && compact && (
+                            <Box sx={{ minWidth: 0 }}>
+                                <Stack
+                                    direction="row"
+                                    sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider' }}
+                                >
+                                    <Checkbox
+                                        slotProps={{ input: { 'aria-label': t[16] } }}
+                                        checked={allVisible}
+                                        indeterminate={!allVisible && eligible.some((row) => selected.has(row.token))}
+                                        disabled={!eligible.length}
+                                        onChange={toggleVisible}
+                                    />
+                                    <Typography variant="body2">{t[16]}</Typography>
+                                </Stack>
+                                <Box
+                                    component="ul"
+                                    sx={{ listStyle: 'none', p: 0, m: 0 }}
+                                    aria-label={kind === 'network' ? t[0] : t[1]}
+                                >
+                                    {filtered.map((row, index) => {
+                                        const configured = isAlreadyConfigured(row, existing);
+                                        const fields =
+                                            kind === 'network'
+                                                ? [
+                                                      [t[5], row.ip],
+                                                      [t[6], row.macs],
+                                                      [t[8], row.source],
+                                                  ]
+                                                : [
+                                                      [t[7], row.bluetooth],
+                                                      [t[8], row.source],
+                                                  ];
+                                        return (
+                                            <Box
+                                                component="li"
+                                                key={row.token}
+                                                sx={{
+                                                    display: 'grid',
+                                                    gridTemplateColumns: '40px minmax(0, 1fr)',
+                                                    alignItems: 'start',
+                                                    py: 1,
+                                                    borderBottom: 2,
+                                                    borderColor: 'divider',
+                                                    backgroundColor:
+                                                        !configured && selected.has(row.token)
+                                                            ? 'action.selected'
+                                                            : index % 2
+                                                              ? 'action.hover'
+                                                              : 'transparent',
+                                                }}
+                                            >
+                                                <Checkbox
+                                                    slotProps={{ input: { 'aria-label': row.name } }}
+                                                    checked={!configured && selected.has(row.token)}
+                                                    disabled={configured}
+                                                    onChange={() => toggle(row.token)}
+                                                />
+                                                <Box sx={{ minWidth: 0, overflowWrap: 'anywhere', pr: 1 }}>
+                                                    <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
+                                                        {row.name}
+                                                    </Typography>
+                                                    {fields
+                                                        .filter(([, value]) => value)
+                                                        .map(([label, value]) => (
+                                                            <Box
+                                                                key={label}
+                                                                sx={{
+                                                                    display: 'grid',
+                                                                    gridTemplateColumns:
+                                                                        'minmax(0, 1fr) minmax(0, 1.65fr)',
+                                                                    columnGap: 0.75,
+                                                                    mb: 0.25,
+                                                                }}
+                                                            >
+                                                                <Typography
+                                                                    variant="caption"
+                                                                    color="text.secondary"
+                                                                    component="div"
+                                                                >
+                                                                    {label}
+                                                                </Typography>
+                                                                <Typography
+                                                                    variant="caption"
+                                                                    component="div"
+                                                                    color="text.primary"
+                                                                >
+                                                                    {value}
+                                                                </Typography>
+                                                            </Box>
+                                                        ))}
+                                                    {configured && (
+                                                        <Typography variant="caption" color="text.secondary">
+                                                            ✓ {t[9]}
+                                                        </Typography>
+                                                    )}
+                                                </Box>
+                                            </Box>
+                                        );
+                                    })}
+                                </Box>
+                            </Box>
+                        )}
+                        {filtered.length > 0 && !compact && (
                             <TableContainer sx={{ overflowX: 'auto' }}>
                                 <Table
                                     size="small"
@@ -568,17 +739,38 @@ export default function Discovery(props: ConfigGenericProps) {
                         )}
                     </Stack>
                 </DialogContent>
-                <DialogActions sx={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+                <DialogActions
+                    sx={{
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        ...(compact && { px: 1.5, gap: 1 }),
+                    }}
+                >
                     <Typography variant="body2" color="text.secondary">
                         {t[17]}: {choices.length}
                     </Typography>
-                    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            gap: 1,
+                            flexWrap: 'wrap',
+                            ...(compact && {
+                                width: '100%',
+                                '& button': {
+                                    flex: '1 1 110px',
+                                    minWidth: 0,
+                                    overflowWrap: 'anywhere',
+                                    fontSize: '0.8rem',
+                                },
+                            }),
+                        }}
+                    >
                         <Button variant="outlined" onClick={close}>
                             {t[11]}
                         </Button>
                         <Button
                             variant="contained"
-                            disabled={loading || !choices.length || !validDraft || props.disabled}
+                            disabled={loading || !choices.length || !validDraft || props.disabled || delay.invalid}
                             onClick={add}
                         >
                             {t[10]}
