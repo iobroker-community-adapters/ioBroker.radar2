@@ -1,0 +1,840 @@
+{
+  "i18n": false,
+  "type": "tabs",
+  "items": {
+    "_devices": {
+      "type": "panel",
+      "label": {
+        "en": "Devices",
+        "de": "Geräte",
+        "ru": "Устройства",
+        "pt": "Dispositivos",
+        "nl": "Apparaten",
+        "fr": "Appareils",
+        "it": "Dispositivi",
+        "es": "Dispositivos",
+        "pl": "Urządzenia",
+        "uk": "Пристрої",
+        "zh-cn": "设备"
+      },
+      "items": {
+        "_legacyServiceHint": {
+          "type": "staticText",
+          "text": {
+            "en": "Existing website, currency or HP settings are still in Devices. Move them to the new service tables; the changes are applied only when you save.",
+            "de": "Bestehende Website-, Währungs- oder HP-Einträge stehen noch unter Geräte. Verschiebe sie in die neuen Dienstetabellen. Die Änderungen werden erst beim Speichern übernommen.",
+            "ru": "Существующие записи сайтов, валют или HP пока находятся в устройствах. Перенесите их в новые таблицы служб; изменения применяются после сохранения.",
+            "pt": "Os sites, moedas ou HP existentes ainda estão em Dispositivos. Mova-os para as novas tabelas de serviços; as alterações são aplicadas ao guardar.",
+            "nl": "Bestaande websites, valuta of HP staan nog onder Apparaten. Verplaats ze naar de nieuwe dienstentabellen; pas bij opslaan worden wijzigingen toegepast.",
+            "fr": "Les sites, devises ou HP existants sont encore dans Appareils. Déplacez-les vers les nouvelles tables de services ; les modifications seront appliquées à l’enregistrement.",
+            "it": "I siti, le valute o HP esistenti sono ancora in Dispositivi. Spostarli nelle nuove tabelle dei servizi; le modifiche si applicano al salvataggio.",
+            "es": "Los sitios, divisas o HP existentes siguen en Dispositivos. Muévalos a las nuevas tablas de servicios; los cambios se aplican al guardar.",
+            "pl": "Istniejące witryny, waluty i HP nadal są w Urządzeniach. Przenieś je do nowych tabel usług; zmiany są stosowane przy zapisie.",
+            "uk": "Наявні сайти, валюти чи HP ще є у Пристроях. Перенесіть їх у нові таблиці служб; зміни застосуються при збереженні.",
+            "zh-cn": "现有网站、货币或 HP 设置仍在设备中。将其移至新的服务表，保存后才应用更改。"
+          },
+          "xs": 12,
+          "hidden": "return !(Array.isArray(data.devices) && data.devices.some(row => { if (!row || typeof row.name !== \"string\") return false; const name = row.name.trim().replace(/[\\s.]/g, \"_\"); const ip = (Array.isArray(row.ip) ? row.ip : String(row.ip || \"\").split(\",\")).map(value => String(value).trim()); return !!(ip.length && (ip.length > 1 || ip[0]) && (name.startsWith(\"HP-\") || name.startsWith(\"ECB-\") || ip[0].startsWith(\"http\"))); }));"
+        },
+        "_migrateLegacy": {
+          "type": "sendTo",
+          "label": {
+            "en": "Move existing service settings",
+            "de": "Bestehende Dienste verschieben",
+            "ru": "Перенести настройки служб",
+            "pt": "Mover serviços existentes",
+            "nl": "Bestaande diensten verplaatsen",
+            "fr": "Déplacer les services existants",
+            "it": "Sposta servizi esistenti",
+            "es": "Mover servicios existentes",
+            "pl": "Przenieś istniejące usługi",
+            "uk": "Перенести наявні служби",
+            "zh-cn": "迁移现有服务设置"
+          },
+          "command": "migrateLegacyServices",
+          "jsonData": "{\"devices\":${JSON.stringify(data.devices)},\"websites\":${JSON.stringify(data.websites || [])},\"currencies\":${JSON.stringify(data.currencies || [])},\"printers\":${JSON.stringify(data.printers || [])}}",
+          "hidden": "return !(Array.isArray(data.devices) && data.devices.some(row => { if (!row || typeof row.name !== \"string\") return false; const name = row.name.trim().replace(/[\\s.]/g, \"_\"); const ip = (Array.isArray(row.ip) ? row.ip : String(row.ip || \"\").split(\",\")).map(value => String(value).trim()); return !!(ip.length && (ip.length > 1 || ip[0]) && (name.startsWith(\"HP-\") || name.startsWith(\"ECB-\") || ip[0].startsWith(\"http\"))); }));",
+          "useNative": true,
+          "timeout": 20000,
+          "showProcess": true,
+          "variant": "outlined",
+          "xs": 12,
+          "confirm": {
+            "type": "warning",
+            "text": {
+              "en": "Existing website, currency or HP settings are still in Devices. Move them to the new service tables; the changes are applied only when you save.",
+              "de": "Bestehende Website-, Währungs- oder HP-Einträge stehen noch unter Geräte. Verschiebe sie in die neuen Dienstetabellen. Die Änderungen werden erst beim Speichern übernommen.",
+              "ru": "Существующие записи сайтов, валют или HP пока находятся в устройствах. Перенесите их в новые таблицы служб; изменения применяются после сохранения.",
+              "pt": "Os sites, moedas ou HP existentes ainda estão em Dispositivos. Mova-os para as novas tabelas de serviços; as alterações são aplicadas ao guardar.",
+              "nl": "Bestaande websites, valuta of HP staan nog onder Apparaten. Verplaats ze naar de nieuwe dienstentabellen; pas bij opslaan worden wijzigingen toegepast.",
+              "fr": "Les sites, devises ou HP existants sont encore dans Appareils. Déplacez-les vers les nouvelles tables de services ; les modifications seront appliquées à l’enregistrement.",
+              "it": "I siti, le valute o HP esistenti sono ancora in Dispositivi. Spostarli nelle nuove tabelle dei servizi; le modifiche si applicano al salvataggio.",
+              "es": "Los sitios, divisas o HP existentes siguen en Dispositivos. Muévalos a las nuevas tablas de servicios; los cambios se aplican al guardar.",
+              "pl": "Istniejące witryny, waluty i HP nadal są w Urządzeniach. Przenieś je do nowych tabel usług; zmiany są stosowane przy zapisie.",
+              "uk": "Наявні сайти, валюти чи HP ще є у Пристроях. Перенесіть їх у нові таблиці служб; зміни застосуються при збереженні.",
+              "zh-cn": "现有网站、货币或 HP 设置仍在设备中。将其移至新的服务表，保存后才应用更改。"
+            }
+          },
+          "error": {
+            "invalid": {
+              "en": "Conversion not possible: check duplicate IDs, mixed MAC/Bluetooth service entries, invalid URLs or conflicting fields. No settings changed.",
+              "de": "Verschieben nicht möglich: Prüfe doppelte IDs, gemischte MAC-/Bluetooth-Diensteinträge, ungültige URLs oder widersprüchliche Felder. Keine Einstellungen geändert.",
+              "ru": "Перенос невозможен: проверьте дубликаты ID, смешанные записи MAC/Bluetooth, неверные URL или конфликт полей. Настройки не изменены.",
+              "pt": "Conversão impossível: verifique IDs duplicados, serviços mistos MAC/Bluetooth, URLs inválidas ou campos em conflito. Nenhuma alteração.",
+              "nl": "Conversie onmogelijk: controleer dubbele ID’s, gemengde MAC/Bluetooth-diensten, ongeldige URL’s of conflicterende velden. Niets gewijzigd.",
+              "fr": "Conversion impossible : vérifiez les ID en double, services mixtes MAC/Bluetooth, URL invalides ou champs en conflit. Aucun changement.",
+              "it": "Conversione impossibile: verificare ID duplicati, servizi misti MAC/Bluetooth, URL non validi o campi in conflitto. Nessuna modifica.",
+              "es": "Conversión imposible: compruebe ID duplicados, servicios mixtos MAC/Bluetooth, URLs inválidas o campos en conflicto. Sin cambios.",
+              "pl": "Konwersja niemożliwa: sprawdź duplikaty ID, mieszane usługi MAC/Bluetooth, błędne URL lub konflikty pól. Brak zmian.",
+              "uk": "Перенесення неможливе: перевірте дублікати ID, змішані служби MAC/Bluetooth, недійсні URL або конфліктні поля. Немає змін.",
+              "zh-cn": "无法迁移：检查重复 ID、混合 MAC/蓝牙服务、无效 URL 或冲突字段。未更改设置。"
+            }
+          }
+        },
+        "_discoveryDialog": {
+          "type": "custom",
+          "url": "discovery/654988b2c8ab712f4d0c/customComponents.js",
+          "name": "Radar2Discovery_654988b2c8ab712f4d0c/Components/Discovery",
+          "guiApi": 2,
+          "i18n": false,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "doNotSave": true
+        },
+        "_devicesEditor": {
+          "type": "custom",
+          "url": "discovery/654988b2c8ab712f4d0c/customComponents.js",
+          "name": "Radar2Discovery_654988b2c8ab712f4d0c/Components/DeviceEditor",
+          "guiApi": 2,
+          "i18n": false,
+          "xs": 12,
+          "doNotSave": true
+        },
+        "devices": {
+          "type": "table",
+          "xs": 12,
+          "compact": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "name",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": {
+                "en": "Name",
+                "de": "Name",
+                "ru": "Имя",
+                "pt": "Nome",
+                "nl": "Naam",
+                "fr": "Nom",
+                "it": "Nome",
+                "es": "Nombre",
+                "pl": "Nazwa",
+                "uk": "Назва",
+                "zh-cn": "名称"
+              },
+              "width": "22%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "ip",
+              "title": {
+                "en": "IP / hostname",
+                "de": "IP / Hostname",
+                "ru": "IP / имя хоста",
+                "pt": "IP / nome de host",
+                "nl": "IP / hostnaam",
+                "fr": "IP / nom d’hôte",
+                "it": "IP / nome host",
+                "es": "IP / nombre de host",
+                "pl": "IP / nazwa hosta",
+                "uk": "IP / ім’я хоста",
+                "zh-cn": "IP / 主机名"
+              },
+              "width": "28%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "macs",
+              "title": {
+                "en": "Network MAC",
+                "de": "Netzwerk-MAC",
+                "ru": "MAC сети",
+                "pt": "MAC de rede",
+                "nl": "Netwerk-MAC",
+                "fr": "MAC réseau",
+                "it": "MAC di rete",
+                "es": "MAC de red",
+                "pl": "MAC sieci",
+                "uk": "MAC мережі",
+                "zh-cn": "网络 MAC"
+              },
+              "width": "25%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "bluetooth",
+              "title": {
+                "en": "Bluetooth MAC",
+                "de": "Bluetooth-MAC",
+                "ru": "MAC Bluetooth",
+                "pt": "MAC Bluetooth",
+                "nl": "Bluetooth-MAC",
+                "fr": "MAC Bluetooth",
+                "it": "MAC Bluetooth",
+                "es": "MAC Bluetooth",
+                "pl": "MAC Bluetooth",
+                "uk": "MAC Bluetooth",
+                "zh-cn": "蓝牙 MAC"
+              },
+              "width": "25%",
+              "default": "",
+              "trim": false
+            }
+          ],
+          "hidden": true
+        },
+        "websites": {
+          "type": "table",
+          "xs": 12,
+          "compact": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "name",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": {
+                "en": "Name",
+                "de": "Name",
+                "ru": "Имя",
+                "pt": "Nome",
+                "nl": "Naam",
+                "fr": "Nom",
+                "it": "Nome",
+                "es": "Nombre",
+                "pl": "Nazwa",
+                "uk": "Назва",
+                "zh-cn": "名称"
+              },
+              "width": "25%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "url",
+              "title": {
+                "en": "HTTP(S) URL",
+                "de": "HTTP(S)-URL",
+                "ru": "HTTP(S) URL",
+                "pt": "URL HTTP(S)",
+                "nl": "HTTP(S)-URL",
+                "fr": "URL HTTP(S)",
+                "it": "URL HTTP(S)",
+                "es": "URL HTTP(S)",
+                "pl": "URL HTTP(S)",
+                "uk": "HTTP(S)-URL",
+                "zh-cn": "HTTP(S) URL"
+              },
+              "width": "50%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "enabled",
+              "title": {
+                "en": "Away delay (min)",
+                "de": "Ausfallzeit (min)",
+                "ru": "Задержка отказа (мин)",
+                "pt": "Atraso de falha (min)",
+                "nl": "Uitvalvertraging (min)",
+                "fr": "Délai d’arrêt (min)",
+                "it": "Ritardo guasto (min)",
+                "es": "Retraso de fallo (min)",
+                "pl": "Opóźnienie awarii (min)",
+                "uk": "Затримка відмови (хв)",
+                "zh-cn": "故障延迟（分钟）"
+              },
+              "width": "25%",
+              "default": -1,
+              "trim": false
+            }
+          ],
+          "hidden": true
+        },
+        "currencies": {
+          "type": "table",
+          "xs": 12,
+          "compact": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "name",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": {
+                "en": "Name",
+                "de": "Name",
+                "ru": "Имя",
+                "pt": "Nome",
+                "nl": "Naam",
+                "fr": "Nom",
+                "it": "Nome",
+                "es": "Nombre",
+                "pl": "Nazwa",
+                "uk": "Назва",
+                "zh-cn": "名称"
+              },
+              "width": "30%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "codes",
+              "title": {
+                "en": "Country / currency",
+                "de": "Land / Währung",
+                "ru": "Страна / валюта",
+                "pt": "País / moeda",
+                "nl": "Land / valuta",
+                "fr": "Pays / devise",
+                "it": "Paese / valuta",
+                "es": "País / divisa",
+                "pl": "Kraj / waluta",
+                "uk": "Країна / валюта",
+                "zh-cn": "国家 / 货币"
+              },
+              "width": "45%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "enabled",
+              "title": {
+                "en": "Enabled (-1) / off (0)",
+                "de": "Aktiv (-1) / aus (0)",
+                "ru": "Вкл. (-1) / выкл. (0)",
+                "pt": "Ativo (-1) / desligado (0)",
+                "nl": "Aan (-1) / uit (0)",
+                "fr": "Actif (-1) / arrêt (0)",
+                "it": "Attivo (-1) / spento (0)",
+                "es": "Activo (-1) / apagado (0)",
+                "pl": "Włączone (-1) / wył. (0)",
+                "uk": "Увімк. (-1) / вимк. (0)",
+                "zh-cn": "启用 (-1) / 禁用 (0)"
+              },
+              "width": "25%",
+              "default": -1,
+              "trim": false
+            }
+          ],
+          "hidden": true
+        },
+        "printers": {
+          "type": "table",
+          "xs": 12,
+          "compact": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "name",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": {
+                "en": "Name",
+                "de": "Name",
+                "ru": "Имя",
+                "pt": "Nome",
+                "nl": "Naam",
+                "fr": "Nom",
+                "it": "Nome",
+                "es": "Nombre",
+                "pl": "Nazwa",
+                "uk": "Назва",
+                "zh-cn": "名称"
+              },
+              "width": "30%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "address",
+              "title": {
+                "en": "Printer IP / hostname",
+                "de": "Drucker-IP / Hostname",
+                "ru": "IP / имя принтера",
+                "pt": "IP / nome da impressora",
+                "nl": "Printer-IP / hostnaam",
+                "fr": "IP / nom d’hôte imprimante",
+                "it": "IP / nome host stampante",
+                "es": "IP / nombre de impresora",
+                "pl": "IP / nazwa drukarki",
+                "uk": "IP / ім’я принтера",
+                "zh-cn": "打印机 IP / 主机名"
+              },
+              "width": "45%",
+              "default": "",
+              "trim": false
+            },
+            {
+              "type": "text",
+              "attr": "enabled",
+              "title": {
+                "en": "Enabled (-1) / off (0)",
+                "de": "Aktiv (-1) / aus (0)",
+                "ru": "Вкл. (-1) / выкл. (0)",
+                "pt": "Ativo (-1) / desligado (0)",
+                "nl": "Aan (-1) / uit (0)",
+                "fr": "Actif (-1) / arrêt (0)",
+                "it": "Attivo (-1) / spento (0)",
+                "es": "Activo (-1) / apagado (0)",
+                "pl": "Włączone (-1) / wył. (0)",
+                "uk": "Увімк. (-1) / вимк. (0)",
+                "zh-cn": "启用 (-1) / 禁用 (0)"
+              },
+              "width": "25%",
+              "default": -1,
+              "trim": false
+            }
+          ],
+          "hidden": true
+        },
+        "scandelay": {
+          "type": "text",
+          "hidden": true
+        },
+        "delayaway": {
+          "type": "text",
+          "hidden": true
+        },
+        "printerdelay": {
+          "type": "text",
+          "hidden": true
+        },
+        "external": {
+          "type": "text",
+          "hidden": true
+        },
+        "delayuwz": {
+          "type": "text",
+          "hidden": true
+        },
+        "numuwz": {
+          "type": "text",
+          "hidden": true
+        },
+        "longuwz": {
+          "type": "text",
+          "hidden": true
+        },
+        "websiteIntervalMinutes": {
+          "type": "text",
+          "hidden": true
+        },
+        "currencyIntervalMinutes": {
+          "type": "text",
+          "hidden": true
+        },
+        "delayawaySeconds": {
+          "type": "text",
+          "hidden": true
+        }
+      }
+    },
+    "_network": {
+      "type": "panel",
+      "label": {
+        "en": "Network & Bluetooth",
+        "de": "Netzwerk & Bluetooth",
+        "ru": "Сеть и Bluetooth",
+        "pt": "Rede e Bluetooth",
+        "nl": "Netwerk & Bluetooth",
+        "fr": "Réseau et Bluetooth",
+        "it": "Rete e Bluetooth",
+        "es": "Red y Bluetooth",
+        "pl": "Sieć i Bluetooth",
+        "uk": "Мережа й Bluetooth",
+        "zh-cn": "网络与蓝牙"
+      },
+      "items": {
+        "_deviceRowsValidation": {
+          "type": "custom",
+          "url": "discovery/654988b2c8ab712f4d0c/customComponents.js",
+          "name": "Radar2Discovery_654988b2c8ab712f4d0c/Components/DeviceRowsValidation",
+          "guiApi": 2,
+          "i18n": false,
+          "xs": 12,
+          "doNotSave": true
+        },
+        "_networkHeader": {
+          "type": "header",
+          "text": {
+            "en": "Network",
+            "de": "Netzwerk",
+            "ru": "Сеть",
+            "pt": "Rede",
+            "nl": "Netwerk",
+            "fr": "Réseau",
+            "it": "Rete",
+            "es": "Red",
+            "pl": "Sieć",
+            "uk": "Мережа",
+            "zh-cn": "网络"
+          },
+          "size": 4,
+          "xs": 12
+        },
+        "arp_scan_cmd": {
+          "type": "text",
+          "label": {
+            "en": "ARP scan arguments",
+            "de": "ARP-Scan-Argumente",
+            "ru": "Аргументы ARP-сканирования",
+            "pt": "Argumentos ARP",
+            "nl": "ARP-scanargumenten",
+            "fr": "Arguments ARP",
+            "it": "Argomenti ARP",
+            "es": "Argumentos ARP",
+            "pl": "Argumenty ARP",
+            "uk": "Аргументи ARP",
+            "zh-cn": "ARP 扫描参数"
+          },
+          "help": {
+            "en": "Arp-Scan command line, need to be changed if default interface is not first",
+            "de": "arp-scan Kommandozeile, muss aber geändert werden falls das 1. Netwerkinterface nicht default ist.",
+            "ru": "ARP сканирование командной строки, должны быть изменены, если интерфейс по умолчанию не первый",
+            "pt": "Arp-Scan de linha de comando, precisa ser alterado se o padrão de interface não é, em primeiro",
+            "nl": "Arp-Scan command line, moeten worden gewijzigd als de standaard interface is het niet de eerste",
+            "fr": "Arp-Scan en ligne de commande, besoin d'être changé si par défaut de l'interface n'est pas la première",
+            "it": "Arp-Scan riga di comando, deve essere cambiato se di default l'interfaccia non è il primo",
+            "es": "Arp-Scan de la línea de comandos, necesita ser cambiado si predeterminado de la interfaz no es la primera",
+            "pl": "ARP skanowanie z wiersza polecenia, muszą być zmienione, jeśli domyślny interfejs nie pierwszy",
+            "zh-cn": "Arp扫描命令行，需要改变，如果默认接口不是第一个",
+            "uk": "Аргументи командного рядка ARP-сканування; змініть їх, якщо потрібний інший мережевий інтерфейс."
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "trim": false
+        },
+        "knownIPs": {
+          "type": "text",
+          "hidden": true
+        },
+        "_knownIPsChips": {
+          "type": "custom",
+          "url": "discovery/654988b2c8ab712f4d0c/customComponents.js",
+          "name": "Radar2Discovery_654988b2c8ab712f4d0c/Components/KnownIpChips",
+          "guiApi": 2,
+          "i18n": false,
+          "doNotSave": true,
+          "label": {
+            "en": "Known IP addresses",
+            "de": "Bekannte IP-Adressen",
+            "ru": "Известные IP-адреса",
+            "pt": "Endereços IP conhecidos",
+            "nl": "Bekende IP-adressen",
+            "fr": "Adresses IP connues",
+            "it": "Indirizzi IP noti",
+            "es": "Direcciones IP conocidas",
+            "pl": "Znane adresy IP",
+            "uk": "Відомі IP-адреси",
+            "zh-cn": "已知 IP 地址"
+          },
+          "help": {
+            "en": "Press Enter or + to add addresses. Paste comma-, space- or line-separated entries.",
+            "de": "Adressen mit Enter oder + hinzufügen. Mehrere Einträge durch Komma, Leerzeichen oder Zeilenumbruch trennen.",
+            "ru": "Нажмите Enter или + для добавления адресов. Вставляйте записи через запятую, пробел или перевод строки.",
+            "pt": "Prima Enter ou + para adicionar endereços. Cole entradas separadas por vírgula, espaço ou quebra de linha.",
+            "nl": "Voeg adressen toe met Enter of +. Plak items gescheiden door komma, spatie of regeleinde.",
+            "fr": "Appuyez sur Entrée ou + pour ajouter des adresses. Collez des entrées séparées par une virgule, un espace ou un saut de ligne.",
+            "it": "Premi Invio o + per aggiungere indirizzi. Incolla voci separate da virgola, spazio o nuova riga.",
+            "es": "Pulsa Entrar o + para añadir direcciones. Pega entradas separadas por coma, espacio o salto de línea.",
+            "pl": "Naciśnij Enter lub +, aby dodać adresy. Wklej wpisy oddzielone przecinkiem, spacją lub nową linią.",
+            "uk": "Натисніть Enter або +, щоб додати адреси. Вставляйте записи через кому, пробіл або новий рядок.",
+            "zh-cn": "按 Enter 或 + 添加地址。粘贴时可用逗号、空格或换行分隔条目。"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 8
+        },
+        "suIP": {
+          "type": "checkbox",
+          "label": {
+            "en": "Save unknown IP devices",
+            "de": "Unbekannte IP-Geräte speichern",
+            "ru": "Сохранять неизвестные IP-устройства",
+            "pt": "Guardar dispositivos IP desconhecidos",
+            "nl": "Onbekende IP-apparaten opslaan",
+            "fr": "Enregistrer les appareils IP inconnus",
+            "it": "Salva dispositivi IP sconosciuti",
+            "es": "Guardar dispositivos IP desconocidos",
+            "pl": "Zapisuj nieznane urządzenia IP",
+            "uk": "Зберігати невідомі IP-пристрої",
+            "zh-cn": "保存未知 IP 设备"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4
+        },
+        "_btHeader": {
+          "type": "header",
+          "text": {
+            "en": "Bluetooth",
+            "de": "Bluetooth",
+            "ru": "Bluetooth",
+            "pt": "Bluetooth",
+            "nl": "Bluetooth",
+            "fr": "Bluetooth",
+            "it": "Bluetooth",
+            "es": "Bluetooth",
+            "pl": "Bluetooth",
+            "uk": "Bluetooth",
+            "zh-cn": "蓝牙"
+          },
+          "size": 4,
+          "xs": 12
+        },
+        "bluetoothMethod": {
+          "type": "text",
+          "hidden": true
+        },
+        "_controllerChoice": {
+          "type": "custom",
+          "url": "discovery/654988b2c8ab712f4d0c/customComponents.js",
+          "name": "Radar2Discovery_654988b2c8ab712f4d0c/Components/ControllerChoice",
+          "guiApi": 2,
+          "i18n": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8
+        },
+        "autoGatewayInstance": {
+          "type": "text",
+          "hidden": true
+        },
+        "btadapterid": {
+          "type": "text",
+          "hidden": true
+        },
+        "hcionly": {
+          "type": "checkbox",
+          "label": {
+            "en": "use hcitool lescan instead of 'Noble'",
+            "de": "hcitool lescan anstelle von 'Noble' verwenden",
+            "ru": "использовать Hcitool lescan вместо \"благородных\"",
+            "pt": "use Hcitool lescan em vez de 'Nobre'",
+            "nl": "gebruik Hcitool lescan in plaats van 'Nobele'",
+            "fr": "utilisation Hcitool lescan au lieu de \"Noble\"",
+            "it": "utilizzare Hcitool lescan invece di 'Nobile'",
+            "es": "uso Hcitool lescan en lugar de 'Noble'",
+            "pl": "używać Hcitool lescan zamiast \"szlachetnych\"",
+            "zh-cn": "使用Hcitool lescan而不是'贵族'",
+            "uk": "Використовувати hcitool lescan замість Noble"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "expertMode": true,
+          "hidden": "data.bluetoothMethod === 'auto'"
+        },
+        "blegateway": {
+          "type": "text",
+          "hidden": true
+        },
+        "suBT": {
+          "type": "checkbox",
+          "label": {
+            "en": "Save unknown Bluetooth devices",
+            "de": "Unbekannte Bluetooth-Geräte speichern",
+            "ru": "Сохранять неизвестные Bluetooth-устройства",
+            "pt": "Guardar dispositivos Bluetooth desconhecidos",
+            "nl": "Onbekende Bluetooth-apparaten opslaan",
+            "fr": "Enregistrer les appareils Bluetooth inconnus",
+            "it": "Salva dispositivi Bluetooth sconosciuti",
+            "es": "Guardar dispositivos Bluetooth desconocidos",
+            "pl": "Zapisuj nieznane urządzenia Bluetooth",
+            "uk": "Зберігати невідомі Bluetooth-пристрої",
+            "zh-cn": "保存未知蓝牙设备"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4
+        },
+        "knownBTs": {
+          "type": "text",
+          "hidden": true
+        },
+        "_knownBTsChips": {
+          "type": "custom",
+          "url": "discovery/654988b2c8ab712f4d0c/customComponents.js",
+          "name": "Radar2Discovery_654988b2c8ab712f4d0c/Components/KnownBluetoothChips",
+          "guiApi": 2,
+          "i18n": false,
+          "doNotSave": true,
+          "label": {
+            "en": "Exclude Bluetooth addresses from unknown-device saving",
+            "de": "Bluetooth-Adressen vom Speichern unbekannter Geräte ausschließen",
+            "ru": "Исключить Bluetooth-адреса из сохранения неизвестных устройств",
+            "pt": "Excluir endereços Bluetooth ao guardar dispositivos desconhecidos",
+            "nl": "Bluetooth-adressen uitsluiten bij opslaan onbekende apparaten",
+            "fr": "Exclure les adresses Bluetooth de l’enregistrement des inconnus",
+            "it": "Escludi indirizzi Bluetooth dal salvataggio dei dispositivi sconosciuti",
+            "es": "Excluir direcciones Bluetooth al guardar dispositivos desconocidos",
+            "pl": "Wyklucz adresy Bluetooth z zapisywania nieznanych urządzeń",
+            "uk": "Виключити Bluetooth-адреси із збереження невідомих пристроїв",
+            "zh-cn": "保存未知设备时排除蓝牙地址"
+          },
+          "help": {
+            "en": "Press Enter or + to add addresses. Paste comma-, space- or line-separated entries. Configured device monitoring is unaffected.",
+            "de": "Adressen mit Enter oder + hinzufügen. Mehrere Einträge durch Komma, Leerzeichen oder Zeilenumbruch trennen. Die Überwachung konfigurierter Geräte bleibt unverändert.",
+            "ru": "Нажмите Enter или + для добавления адресов. Вставляйте записи через запятую, пробел или перевод строки. Мониторинг настроенных устройств не изменится.",
+            "pt": "Prima Enter ou + para adicionar endereços. Cole entradas separadas por vírgula, espaço ou quebra de linha. A monitorização dos dispositivos configurados não muda.",
+            "nl": "Voeg adressen toe met Enter of +. Plak items gescheiden door komma, spatie of regeleinde. Bewaking van ingestelde apparaten blijft ongewijzigd.",
+            "fr": "Appuyez sur Entrée ou + pour ajouter des adresses. Collez des entrées séparées par une virgule, un espace ou un saut de ligne. La surveillance des appareils configurés reste inchangée.",
+            "it": "Premi Invio o + per aggiungere indirizzi. Incolla voci separate da virgola, spazio o nuova riga. Il monitoraggio dei dispositivi configurati non cambia.",
+            "es": "Pulsa Entrar o + para añadir direcciones. Pega entradas separadas por coma, espacio o salto de línea. La supervisión de dispositivos configurados no cambia.",
+            "pl": "Naciśnij Enter lub +, aby dodać adresy. Wklej wpisy oddzielone przecinkiem, spacją lub nową linią. Monitorowanie skonfigurowanych urządzeń pozostaje bez zmian.",
+            "uk": "Натисніть Enter або +, щоб додати адреси. Вставляйте записи через кому, пробіл або новий рядок. Моніторинг налаштованих пристроїв не змінюється.",
+            "zh-cn": "按 Enter 或 + 添加地址。粘贴时可用逗号、空格或换行分隔条目。 已配置设备的监测不受影响。"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "hidden": "!data.suBT"
+        }
+      }
+    },
+    "_diagnose": {
+      "type": "panel",
+      "label": {
+        "en": "Diagnostics & permissions",
+        "de": "Diagnose & Berechtigungen",
+        "ru": "Диагностика и разрешения",
+        "pt": "Diagnóstico e permissões",
+        "nl": "Diagnose & rechten",
+        "fr": "Diagnostic et permissions",
+        "it": "Diagnostica e permessi",
+        "es": "Diagnóstico y permisos",
+        "pl": "Diagnostyka i uprawnienia",
+        "uk": "Діагностика й дозволи",
+        "zh-cn": "诊断与权限"
+      },
+      "items": {
+        "_deviceRowsValidation": {
+          "type": "custom",
+          "url": "discovery/654988b2c8ab712f4d0c/customComponents.js",
+          "name": "Radar2Discovery_654988b2c8ab712f4d0c/Components/DeviceRowsValidation",
+          "guiApi": 2,
+          "i18n": false,
+          "xs": 12,
+          "doNotSave": true
+        },
+        "debug": {
+          "type": "checkbox",
+          "label": {
+            "en": "Debug mode",
+            "de": "Debug-Modus",
+            "ru": "Включается режим отладки!",
+            "pt": "Parâmetros no modo de depuração!",
+            "nl": "Schakelaars op de debug mode!",
+            "fr": "Commute sur le mode de débogage!",
+            "it": "Passa in modalità di debug!",
+            "es": "Interruptores en modo de depuración!",
+            "pl": "Zostanie włączony tryb debugowania!",
+            "zh-cn": "开关在调试模式！",
+            "uk": "Увімкнути режим налагодження"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4
+        },
+        "_permissionHeader": {
+          "type": "header",
+          "text": {
+            "en": "System permissions",
+            "de": "Systemberechtigungen",
+            "ru": "Системные разрешения",
+            "pt": "Permissões do sistema",
+            "nl": "Systeemmachtigingen",
+            "fr": "Autorisations système",
+            "it": "Autorizzazioni di sistema",
+            "es": "Permisos del sistema",
+            "pl": "Uprawnienia systemowe",
+            "uk": "Системні дозволи",
+            "zh-cn": "系统权限"
+          },
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 6,
+          "newLine": true
+        },
+        "_permissionsHelp": {
+          "type": "staticText",
+          "text": {
+            "en": "Start the instance before checking permissions. Repair requires administrator access and is available only for a detected permission error.",
+            "de": "Zum Prüfen der Berechtigungen die Instanz starten. Eine Reparatur erfordert Administratorrechte und ist nur bei einem erkannten Berechtigungsfehler möglich.",
+            "ru": "Запустите экземпляр перед проверкой. Исправление требует прав администратора и обнаруженной ошибки.",
+            "pt": "Inicie a instância antes de verificar. A reparação exige acesso de administrador e um erro detetado.",
+            "nl": "Start de instantie vóór controle. Herstel vereist beheerderstoegang en een gedetecteerde fout.",
+            "fr": "Démarrez l’instance avant la vérification. La réparation nécessite les droits administrateur et une erreur détectée.",
+            "it": "Avviare l’istanza prima del controllo. La riparazione richiede i diritti di amministratore e un errore rilevato.",
+            "es": "Inicie la instancia antes de comprobar. La reparación requiere acceso de administrador y un error detectado.",
+            "pl": "Uruchom instancję przed sprawdzeniem. Naprawa wymaga uprawnień administratora i wykrytego błędu.",
+            "uk": "Запустіть екземпляр перед перевіркою. Виправлення потребує прав адміністратора й виявленої помилки.",
+            "zh-cn": "检查权限前先启动实例。修复需要管理员权限且必须检测到权限错误。"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 6,
+          "newLine": true,
+          "controlStyle": {
+            "display": "block",
+            "lineHeight": 1.5
+          }
+        },
+        "_permissions": {
+          "type": "custom",
+          "url": "discovery/654988b2c8ab712f4d0c/customComponents.js",
+          "name": "Radar2Discovery_654988b2c8ab712f4d0c/Components/PermissionDiagnostics",
+          "guiApi": 2,
+          "i18n": false,
+          "doNotSave": true,
+          "xs": 12
+        }
+      }
+    }
+  }
+}

@@ -1,8 +1,78 @@
 {
   "common": {
     "name": "radar2",
-    "version": "2.4.0",
+    "version": "2.5.0",
+    "messages": [
+      {
+        "condition": {
+          "operand": "and",
+          "rules": [
+            "installed",
+            "oldVersion<3.0.0-0",
+            "newVersion>=3.0.0-0"
+          ]
+        },
+        "title": {
+          "en": "Important: Radar2 data point migration",
+          "de": "Wichtig: Radar2-Datenpunktmigration",
+          "ru": "Важно: миграция точек данных Radar2",
+          "pt": "Importante: migração de pontos de dados do Radar2",
+          "nl": "Belangrijk: migratie van Radar2-datapunten",
+          "fr": "Important : migration des points de données Radar2",
+          "it": "Importante: migrazione dei punti dati Radar2",
+          "es": "Importante: migración de puntos de datos de Radar2",
+          "pl": "Ważne: migracja punktów danych Radar2",
+          "uk": "Важливо: міграція точок даних Radar2",
+          "zh-cn": "重要：Radar2 数据点迁移"
+        },
+        "text": {
+          "en": "Create an ioBroker backup before updating. Some Radar2 values move from parent states to child states. Scripts, aliases, visualizations, scenes and history settings that reference the former parent states must be adapted. Existing leaf IDs remain unchanged. Read the migration guide before continuing.",
+          "de": "Erstelle vor dem Update ein ioBroker-Backup. Einige Radar2-Werte werden von übergeordneten Datenpunkten in untergeordnete Datenpunkte verschoben. Skripte, Aliase, Visualisierungen, Szenen und Verlaufseinstellungen, die die bisherigen übergeordneten Datenpunkte verwenden, müssen angepasst werden. Bestehende untergeordnete Datenpunkt-IDs bleiben unverändert. Lies vor dem Update die Migrationsanleitung.",
+          "ru": "Перед обновлением создайте резервную копию ioBroker. Некоторые значения Radar2 перемещаются из родительских в дочерние состояния. Скрипты, псевдонимы, визуализации, сцены и настройки истории, использующие прежние родительские состояния, необходимо изменить. Идентификаторы существующих конечных состояний остаются неизменными. Прочитайте руководство по миграции.",
+          "pt": "Crie uma cópia de segurança do ioBroker antes de atualizar. Alguns valores do Radar2 passam dos estados principais para os estados subordinados. Scripts, aliases, visualizações, cenas e configurações do histórico que usam os estados principais anteriores precisam ser adaptados. Os IDs dos estados finais existentes permanecem inalterados. Leia o guia de migração.",
+          "nl": "Maak vóór de update een ioBroker-back-up. Sommige Radar2-waarden verhuizen van bovenliggende naar onderliggende states. Scripts, aliassen, visualisaties, scènes en geschiedenisinstellingen die de voormalige bovenliggende states gebruiken, moeten worden aangepast. Bestaande IDs van eindstates blijven ongewijzigd. Lees de migratiehandleiding.",
+          "fr": "Créez une sauvegarde ioBroker avant la mise à jour. Certaines valeurs Radar2 passent des états parents aux états enfants. Les scripts, alias, visualisations, scènes et paramètres d’historique utilisant les anciens états parents doivent être adaptés. Les identifiants des états terminaux existants restent inchangés. Consultez le guide de migration.",
+          "it": "Crea un backup di ioBroker prima dell’aggiornamento. Alcuni valori Radar2 vengono spostati dagli stati padre agli stati figli. Script, alias, visualizzazioni, scene e impostazioni dello storico che usano i precedenti stati padre devono essere adattati. Gli ID degli stati finali esistenti rimangono invariati. Leggi la guida alla migrazione.",
+          "es": "Crea una copia de seguridad de ioBroker antes de actualizar. Algunos valores de Radar2 se trasladan de los estados principales a los secundarios. Los scripts, alias, visualizaciones, escenas y ajustes del historial que usan los antiguos estados principales deben adaptarse. Los IDs de los estados finales existentes permanecen intactos. Lee la guía de migración.",
+          "pl": "Przed aktualizacją utwórz kopię zapasową ioBroker. Niektóre wartości Radar2 zostaną przeniesione ze stanów nadrzędnych do podrzędnych. Skrypty, aliasy, wizualizacje, sceny i ustawienia historii korzystające z dawnych stanów nadrzędnych wymagają dostosowania. Identyfikatory istniejących stanów końcowych pozostają bez zmian. Przeczytaj instrukcję migracji.",
+          "uk": "Перед оновленням створіть резервну копію ioBroker. Деякі значення Radar2 переміщуються з батьківських станів до дочірніх. Скрипти, псевдоніми, візуалізації, сцени та налаштування історії, які використовують колишні батьківські стани, потрібно адаптувати. Ідентифікатори наявних кінцевих станів залишаються незмінними. Прочитайте інструкцію з міграції.",
+          "zh-cn": "更新前请创建 ioBroker 备份。部分 Radar2 数值将从父状态移至子状态。引用原有父状态的脚本、别名、可视化、场景和历史记录设置必须进行调整。现有叶子状态的 ID 保持不变。请在继续之前阅读迁移指南。"
+        },
+        "link": "https://github.com/iobroker-community-adapters/ioBroker.radar2#migration-of-parent-states",
+        "linkText": {
+          "en": "Migration guide",
+          "de": "Migrationsanleitung",
+          "ru": "Руководство по миграции",
+          "pt": "Guia de migração",
+          "nl": "Migratiehandleiding",
+          "fr": "Guide de migration",
+          "it": "Guida alla migrazione",
+          "es": "Guía de migración",
+          "pl": "Instrukcja migracji",
+          "uk": "Інструкція з міграції",
+          "zh-cn": "迁移指南"
+        },
+        "level": "warn",
+        "buttons": [
+          "agree",
+          "cancel"
+        ]
+      }
+    ],
     "news": {
+      "2.5.0": {
+        "en": "BT-LE devices can be received through the ble-gateway adapter, which shares one Bluetooth stick with other adapters\nAdapter requires node.js >= 22.19.0 now\nAdapter requires node.js >= 22 now\nAdapter requires admin >= 7.7.22 now",
+        "de": "BT-LE-Geräte können über den ble-gateway-Adapter empfangen werden, der einen Bluetooth-Stick mit anderen Adaptern teilt\nAdapter benötigt jetzt node.js >= 22.19.0\nAdapter benötigt jetzt node.js >= 22\nAdapter benötigt jetzt admin >= 7.7.22",
+        "ru": "Устройства BT-LE можно принимать через адаптер ble-gateway, который делит один Bluetooth-адаптер с другими адаптерами\nТеперь для адаптера требуется node.js >= 22.19.0\nТеперь для адаптера требуется node.js >= 22\nТеперь для адаптера требуется admin >= 7.7.22",
+        "pt": "Os dispositivos BT-LE podem ser recebidos pelo adaptador ble-gateway, que compartilha um adaptador Bluetooth com outros adaptadores\nO adaptador exige node.js >= 22.19.0 agora\nO adaptador exige node.js >= 22 agora\nO adaptador exige admin >= 7.7.22 agora",
+        "nl": "BT-LE-apparaten kunnen worden ontvangen via de ble-gateway-adapter, die één Bluetooth-stick deelt met andere adapters\nVoor de adapter is nu node.js >= 22.19.0 nodig\nVoor de adapter is nu node.js >= 22 nodig\nAdapter vereist nu admin >= 7.7.22",
+        "fr": "Les appareils BT-LE peuvent être reçus via l'adaptateur ble-gateway, qui partage une clé Bluetooth avec d'autres adaptateurs\nAdapter nécessite node.js >= 22.19.0\nAdapter nécessite node.js >= 22\nAdapter nécessite admin >= 7.7.22",
+        "it": "I dispositivi BT-LE possono essere ricevuti tramite l'adattatore ble-gateway, che condivide una chiavetta Bluetooth con altri adattatori\nL'adattatore richiede ora node.js >= 22.19.0\nL'adattatore richiede ora node.js >= 22\nL'adattatore richiede ora admin >= 7.7.22",
+        "es": "Los dispositivos BT-LE se reciben a través del adaptador ble-gateway, que comparte un dispositivo Bluetooth con otros adaptadores\nEl adaptador ahora necesita node.js >= 22.19.0\nEl adaptador necesita node.js >= 22 ahora\nEl adaptador necesita admin >= 7.7.22 ahora",
+        "pl": "Urządzenia BT-LE mogą być odbierane przez adapter ble-gateway, który współdzieli jeden adapter Bluetooth z innymi adapterami\nAdapter wymaga teraz node.js >= 22.19.0\nAdapter wymaga teraz node.js >= 22\nAdapter wymaga teraz admin >= 7.7.22",
+        "uk": "Пристрої BT-LE можна приймати через адаптер ble-gateway, який ділить один Bluetooth-адаптер з іншими адаптерами\nАдаптер тепер вимагає node.js >= 22.19.0\nАдаптер тепер вимагає node.js >= 22\nАдаптер тепер вимагає admin >= 7.7.22",
+        "zh-cn": "BT-LE 设备可以通过 ble-gateway 适配器接收，该适配器与其他适配器共享一根蓝牙棒\n适配器现在需要 node.js >= 22.19.0\n适配器现在需要 node.js >= 22\n适配器现在需要管理员 >= 7.7.22"
+      },
       "2.4.0": {
         "en": "Only execute arpscan if there are IPs configured\nAdapter requires admin >= 7.6.17 now\n'debug:' logs are recorded with level 'debug' now [#391].\nSeveral issues reported by adapter checker have been fixed.\nDependencies have been updated",
         "de": "Nur arpscan ausführen, wenn IPs konfiguriert sind\nAdapter benötigt admin >= 7.6.17 jetzt\n'debug:' protokolle werden jetzt mit level 'debug' aufgenommen [#391].\nMehrere Probleme, die von Adapter Checker gemeldet wurden, wurden behoben.\nAbhängigkeiten wurden aktualisiert",
@@ -127,17 +197,20 @@
     "compact": false,
     "connectionType": "local",
     "dataSource": "push",
+    "messagebox": true,
+    "supportedMessages": { "health": true, "deviceManager": true },
+    "osDependencies": { "linux": ["iputils-ping", "arp-scan"] },
     "adminUI": {
-      "config": "materialize"
+      "config": "json"
     },
     "dependencies": [
       {
-        "js-controller": ">=6.0.11"
+        "js-controller": ">=7.2.5"
       }
     ],
     "globalDependencies": [
       {
-        "admin": ">=7.7.22"
+        "admin": ">=8.3.5"
       }
     ]
   },
@@ -172,26 +245,6 @@
         "enabled": -1
       },
       {
-        "name": "HP-5230-",
-        "ip": [
-          "192.168.178.100"
-        ],
-        "macs": [],
-        "bluetooth": [],
-        "enabled": -1
-      },
-      {
-        "name": "ECB-",
-        "ip": [
-          "USD",
-          "RUB",
-          "GBP"
-        ],
-        "macs": [],
-        "bluetooth": [],
-        "enabled": -1
-      },
-      {
         "name": "Handy-Paul",
         "ip": [
           "192.168.178.99"
@@ -209,6 +262,8 @@
     "arp_scan_cmd": "-lgq --retry=5 --timeout=400",
     "btadapterid": "-1",
     "printerdelay": "720",
+    "websiteIntervalMinutes": null,
+    "currencyIntervalMinutes": null,
     "debug": true,
     "knownIPs": [
       "192.168.178.10",
@@ -219,13 +274,20 @@
     ],
     "external": "60",
     "delayaway": "3",
+    "delayawaySeconds": null,
     "delayuwz": "120",
     "numuwz": "0",
     "hcionly": true,
+    "blegateway": "",
     "l2ponly": false,
     "longuwz": "false",
     "suBT": false,
-    "suIP": true
+    "suIP": true,
+    "websites": [],
+    "currencies": [],
+    "printers": [],
+    "bluetoothMethod": "configured",
+    "autoGatewayInstance": ""
   },
   "objects": [],
   "instanceObjects": [
@@ -242,7 +304,19 @@
       "type": "state",
       "common": {
         "role": "indicator.connected",
-        "name": "If connected to Meross Cloud",
+        "name": {
+          "en": "Adapter connected",
+          "de": "Adapter verbunden",
+          "ru": "Адаптер подключён",
+          "pt": "Adaptador ligado",
+          "nl": "Adapter verbonden",
+          "fr": "Adaptateur connecté",
+          "it": "Adattatore connesso",
+          "es": "Adaptador conectado",
+          "pl": "Adapter połączony",
+          "uk": "Адаптер підключено",
+          "zh-cn": "适配器已连接"
+        },
         "type": "boolean",
         "read": true,
         "write": false,
