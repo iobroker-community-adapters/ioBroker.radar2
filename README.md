@@ -196,7 +196,7 @@ The cards are read-only and use the states already maintained by normal Radar2 s
 
 ## Development
 
-The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run build`, `npm run check`, `npm run lint` and `npm test` locally. To rebuild the discovery-dialog component, run `npm ci --prefix src-admin` and `npm run build:admin`. The small GUI API 2 federated component reuses Admin’s React/MUI/GUI modules and its generated files are included in a fingerprinted `admin/discovery/<build-id>/` directory. The build updates all schema references to the same module URL and remote name to avoid stale caches after installing a different build with the same adapter version. Use `npm run test:integration` for tests in an isolated ioBroker controller. A build creates JavaScript in `build/`, which is used by ioBroker at runtime. Use `npm pack` after a successful build to generate a test installation archive. Real Bluetooth, printer and LAN tests require compatible hardware and a suitable test network. See the [validation and hardware test matrix](docs/test-matrix.md) for the development candidate, including the verified permission repair, restart behavior and remaining test coverage.
+The Node.js adapter backend is written in TypeScript. Run `npm ci` and `npm ci --prefix src-admin`, then `npm run build`, `npm run check`, `npm run lint` and `npm test` locally. The shared ioBroker Oxlint/Oxfmt configuration checks the backend and Admin sources; run `npm run format` to apply the formatter. The backend uses TypeScript 7, while the separate Admin build retains its compiler-API-compatible TypeScript version for Vite/module federation. To rebuild the discovery-dialog component, run `npm ci --prefix src-admin` and `npm run build:admin`. The small GUI API 2 federated component reuses Admin’s React/MUI/GUI modules and its generated files are included in a fingerprinted `admin/discovery/<build-id>/` directory. The build updates all schema references to the same module URL and remote name to avoid stale caches after installing a different build with the same adapter version. Use `npm run test:integration` for tests in an isolated ioBroker controller. A build creates JavaScript in `build/`, which is used by ioBroker at runtime. Use `npm pack` after a successful build to generate a test installation archive. Real Bluetooth, printer and LAN tests require compatible hardware and a suitable test network. See the [validation and hardware test matrix](docs/test-matrix.md) for the development candidate, including the verified permission repair, restart behavior and remaining test coverage.
 
 
 ## Changelog
@@ -205,6 +205,7 @@ The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run bui
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- (@Voodoo2man) Migrated the development toolchain to the shared ioBroker Oxlint/Oxfmt configuration and TypeScript 7.
 - (Voodoo2man) Simplified Bluetooth source selection with an automatic mode, detected local controllers and BLE Gateway instances while preserving existing configurations.
 - (Voodoo2man) Refreshed the adapter icon.
 - (Voodoo2man) Simplified device editing with one labeled Add device button below the list without a duplicate settings view and prevented saving empty device rows.
