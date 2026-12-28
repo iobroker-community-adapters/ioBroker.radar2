@@ -173,7 +173,7 @@ const icons = {
     status: glyph('<circle cx="12" cy="12" r="5" fill="currentColor"/>'),
     unknown: glyph('<circle cx="12" cy="12" r="5"/>'),
 };
-const entries = (value) => (Array.isArray(value) ? value : (value || '').split(',')).map((value) => value.trim()).filter(Boolean);
+const entries = (value) => (Array.isArray(value) ? value : (value || '').split(',')).map(value => value.trim()).filter(Boolean);
 const mac = /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/i;
 /**
  * Use only configured methods, not incidental MAC/host resolution from runtime scans.
@@ -188,10 +188,10 @@ function detectionMethods(config, type) {
     const bluetooth = entries(config.bluetooth);
     return [
         ...(entries(config.ip).length ? ['IP / DNS'] : []),
-        ...(entries(config.macs).some((value) => mac.test(value)) ? ['MAC / ARP'] : []),
-        ...(bluetooth.some((value) => mac.test(value)) ? ['Bluetooth / BLE'] : []),
-        ...(!bluetooth.some((value) => mac.test(value)) &&
-            bluetooth.some((value) => value.startsWith('!') && mac.test(value.slice(1).trim()))
+        ...(entries(config.macs).some(value => mac.test(value)) ? ['MAC / ARP'] : []),
+        ...(bluetooth.some(value => mac.test(value)) ? ['Bluetooth / BLE'] : []),
+        ...(!bluetooth.some(value => mac.test(value)) &&
+            bluetooth.some(value => value.startsWith('!') && mac.test(value.slice(1).trim()))
             ? ['BLE']
             : []),
     ];
@@ -274,7 +274,7 @@ class RadarDeviceManagement extends dm_utils_1.DeviceManagement {
             : {};
     }
     getDeviceInfo(id) {
-        const device = this.presenceDevices().find((device) => device.id === id);
+        const device = this.presenceDevices().find(device => device.id === id);
         if (!device) {
             // No state references derived from an unrecognized or caller-supplied ID.
             return { id, name: labels.unavailable };
@@ -282,7 +282,7 @@ class RadarDeviceManagement extends dm_utils_1.DeviceManagement {
         return this.info(device);
     }
     getDeviceStatus(id) {
-        const device = this.presenceDevices().find((device) => device.id === id);
+        const device = this.presenceDevices().find(device => device.id === id);
         return device ? this.status(device) : {};
     }
     state(id, suffix) {
@@ -296,7 +296,7 @@ class RadarDeviceManagement extends dm_utils_1.DeviceManagement {
         };
     }
     getDeviceDetails(id) {
-        const device = this.presenceDevices().find((device) => device.id === id);
+        const device = this.presenceDevices().find(device => device.id === id);
         if (!device) {
             return { error: 'Device unavailable' };
         }

@@ -64,7 +64,7 @@ async function resolveBluetoothGateway(config, host, loadInstances) {
         const instances = await loadInstances();
         if (!Array.isArray(instances) ||
             !host ||
-            instances.some((instance) => !instance ||
+            instances.some(instance => !instance ||
                 typeof instance._id !== 'string' ||
                 (/^system\.adapter\.ble-gateway\.\d+$/.test(instance._id) &&
                     (instance.type !== 'instance' ||
@@ -141,7 +141,7 @@ function selectBluetoothSource(config, value) {
  */
 function enabledGatewayChoices(instances) {
     return [
-        ...new Set(instances.flatMap((instance) => instance?.type === 'instance' &&
+        ...new Set(instances.flatMap(instance => instance?.type === 'instance' &&
             instance.common?.enabled === true &&
             typeof instance._id === 'string' &&
             /^system\.adapter\.ble-gateway\.\d+$/.test(instance._id)

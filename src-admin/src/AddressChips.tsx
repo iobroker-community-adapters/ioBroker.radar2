@@ -89,7 +89,9 @@ const labels: Record<string, [string, string, string, string, string, string]> =
 };
 
 function translated(value: unknown, language: string): string {
-    if (typeof value === 'string') return value;
+    if (typeof value === 'string') {
+        return value;
+    }
     const texts = value as Record<string, string> | undefined;
     return texts?.[language] || texts?.en || '';
 }
@@ -120,7 +122,9 @@ function AddressChips({
         }
     };
     const commit = (text: string) => {
-        if (disabled || !text.trim()) return;
+        if (disabled || !text.trim()) {
+            return;
+        }
         const result = addAddresses(original, text, kind);
         setInvalid(result.invalid);
         if (result.invalid.length) {
@@ -138,7 +142,12 @@ function AddressChips({
             disabled={disabled}
             sx={{ minWidth: 0 }}
         >
-            <Typography component="label" htmlFor={id} variant="caption" color="text.secondary">
+            <Typography
+                component="label"
+                htmlFor={id}
+                variant="caption"
+                color="text.secondary"
+            >
                 {label}
             </Typography>
             <Box
@@ -183,11 +192,11 @@ function AddressChips({
                             },
                         }}
                         sx={{ flex: '1 1 auto', minWidth: 0, fontSize: '0.875rem' }}
-                        onChange={(event) => {
+                        onChange={event => {
                             setInput(event.target.value);
                             setInvalid([]);
                         }}
-                        onKeyDown={(event) => {
+                        onKeyDown={event => {
                             if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
                                 event.preventDefault();
                                 event.stopPropagation();
@@ -195,9 +204,11 @@ function AddressChips({
                             }
                         }}
                         onBlur={() => commit(input)}
-                        onPaste={(event) => {
+                        onPaste={event => {
                             const text = event.clipboardData.getData('text');
-                            if (!text.trim()) return;
+                            if (!text.trim()) {
+                                return;
+                            }
                             event.preventDefault();
                             const target = event.target as HTMLInputElement;
                             // Paste can replace the selected part of a pending draft.
@@ -212,16 +223,22 @@ function AddressChips({
                         aria-label={t[0]}
                         title={t[0]}
                         disabled={disabled || !input.trim()}
-                        onMouseDown={(event) => event.preventDefault()}
+                        onMouseDown={event => event.preventDefault()}
                         onClick={() => commit(input)}
                     >
-                        <Box component="span" sx={{ fontSize: 22, lineHeight: 1 }}>
+                        <Box
+                            component="span"
+                            sx={{ fontSize: 22, lineHeight: 1 }}
+                        >
                             +
                         </Box>
                     </IconButton>
                 </Box>
             </Box>
-            <FormHelperText id={`${id}-help`} sx={{ mx: 0 }}>
+            <FormHelperText
+                id={`${id}-help`}
+                sx={{ mx: 0 }}
+            >
                 {invalid.length ? `${t[4]}: ${invalid.join(', ')}. ${help}` : help}
             </FormHelperText>
         </FormControl>
@@ -229,9 +246,21 @@ function AddressChips({
 }
 
 export function KnownIpChips(props: ConfigGenericProps) {
-    return <AddressChips props={props} field="knownIPs" kind="network" />;
+    return (
+        <AddressChips
+            props={props}
+            field="knownIPs"
+            kind="network"
+        />
+    );
 }
 export function KnownBluetoothChips(props: ConfigGenericProps) {
     // Custom component visibility formulas are not consistently applied by supported Admin versions.
-    return props.data.suBT ? <AddressChips props={props} field="knownBTs" kind="bluetooth" /> : null;
+    return props.data.suBT ? (
+        <AddressChips
+            props={props}
+            field="knownBTs"
+            kind="bluetooth"
+        />
+    ) : null;
 }

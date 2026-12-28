@@ -209,7 +209,7 @@ interface ConfiguredDetection {
 }
 
 const entries = (value: string | string[] | undefined): string[] =>
-    (Array.isArray(value) ? value : (value || '').split(',')).map((value) => value.trim()).filter(Boolean);
+    (Array.isArray(value) ? value : (value || '').split(',')).map(value => value.trim()).filter(Boolean);
 const mac = /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/i;
 
 /**
@@ -225,10 +225,10 @@ export function detectionMethods(config: ConfiguredDetection, type: PresenceDevi
     const bluetooth = entries(config.bluetooth);
     return [
         ...(entries(config.ip).length ? ['IP / DNS'] : []),
-        ...(entries(config.macs).some((value) => mac.test(value)) ? ['MAC / ARP'] : []),
-        ...(bluetooth.some((value) => mac.test(value)) ? ['Bluetooth / BLE'] : []),
-        ...(!bluetooth.some((value) => mac.test(value)) &&
-        bluetooth.some((value) => value.startsWith('!') && mac.test(value.slice(1).trim()))
+        ...(entries(config.macs).some(value => mac.test(value)) ? ['MAC / ARP'] : []),
+        ...(bluetooth.some(value => mac.test(value)) ? ['Bluetooth / BLE'] : []),
+        ...(!bluetooth.some(value => mac.test(value)) &&
+        bluetooth.some(value => value.startsWith('!') && mac.test(value.slice(1).trim()))
             ? ['BLE']
             : []),
     ];
@@ -318,7 +318,7 @@ export class RadarDeviceManagement extends DeviceManagement {
     }
 
     protected getDeviceInfo(id: string): DeviceInfo<string> {
-        const device = this.presenceDevices().find((device) => device.id === id);
+        const device = this.presenceDevices().find(device => device.id === id);
         if (!device) {
             // No state references derived from an unrecognized or caller-supplied ID.
             return { id, name: labels.unavailable };
@@ -327,7 +327,7 @@ export class RadarDeviceManagement extends DeviceManagement {
     }
 
     protected getDeviceStatus(id: string): DeviceStatus {
-        const device = this.presenceDevices().find((device) => device.id === id);
+        const device = this.presenceDevices().find(device => device.id === id);
         return device ? this.status(device) : {};
     }
 
@@ -343,7 +343,7 @@ export class RadarDeviceManagement extends DeviceManagement {
     }
 
     protected getDeviceDetails(id: string): DeviceDetails<string> | UnavailableDetails {
-        const device = this.presenceDevices().find((device) => device.id === id);
+        const device = this.presenceDevices().find(device => device.id === id);
         if (!device) {
             return { error: 'Device unavailable' };
         }

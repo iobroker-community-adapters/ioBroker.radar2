@@ -10,17 +10,17 @@ const groups = [
     { key: 'printers', field: 'address', kind: 'printer' },
 ];
 const record = (value) => !!value && typeof value === 'object' && !Array.isArray(value);
-const addresses = (value) => typeof value === 'string' || (Array.isArray(value) && value.every((part) => typeof part === 'string'));
+const addresses = (value) => typeof value === 'string' || (Array.isArray(value) && value.every(part => typeof part === 'string'));
 const validRow = (value) => record(value) && typeof value.name === 'string';
-const values = (value) => addresses(value) ? (Array.isArray(value) ? value : value.split(',')).map((part) => part.trim()) : [];
+const values = (value) => addresses(value) ? (Array.isArray(value) ? value : value.split(',')).map(part => part.trim()) : [];
 /** Convert a typed currency value to individual codes without filtering historical codes.
  *
  * @param input - legacy comma-separated string or array
  */
 function currencyCodes(input) {
     return (Array.isArray(input) ? input : [input])
-        .flatMap((value) => value.split(','))
-        .map((value) => value.trim())
+        .flatMap(value => value.split(','))
+        .map(value => value.trim())
         .filter(Boolean);
 }
 /**
@@ -54,14 +54,14 @@ function configuredServiceRows(config) {
     if (!record(config) || !Array.isArray(config.devices) || !config.devices.every(validRow)) {
         return null;
     }
-    const rows = config.devices.map((row) => ({
+    const rows = config.devices.map(row => ({
         ...row,
         serviceKind: undefined,
         serviceDisplayName: undefined,
     }));
     for (const group of groups) {
         const list = config[group.key] ?? [];
-        if (!Array.isArray(list) || !list.every((row) => validRow(row) && addresses(row[group.field]))) {
+        if (!Array.isArray(list) || !list.every(row => validRow(row) && addresses(row[group.field]))) {
             return null;
         }
         for (const entry of list) {
@@ -110,7 +110,7 @@ function migrateLegacyServices(config) {
     }
     const devices = [];
     for (const row of config.devices) {
-        const group = groups.find((candidate) => candidate.kind === legacyServiceKind(row));
+        const group = groups.find(candidate => candidate.kind === legacyServiceKind(row));
         if (!group) {
             devices.push({ ...row });
             continue;
@@ -123,7 +123,7 @@ function migrateLegacyServices(config) {
         }
         // A legacy URL row may contain malformed URLs. Conversion must not disable its
         // otherwise valid monitoring by enforcing the explicit HTTP(S) format afterwards.
-        if (group.kind === 'URL' && values(row.ip).some((url) => !/^https?:\/\//i.test(url))) {
+        if (group.kind === 'URL' && values(row.ip).some(url => !/^https?:\/\//i.test(url))) {
             return null;
         }
         // Never overwrite an existing metadata field just because its name matches the new input.

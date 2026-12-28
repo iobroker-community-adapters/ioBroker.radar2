@@ -15,7 +15,7 @@ function ipNumber(ip) {
     return ip.split('.').reduce((value, octet) => value * 256 + Number(octet), 0);
 }
 function ipString(value) {
-    return [24, 16, 8, 0].map((shift) => (value >>> shift) & 255).join('.');
+    return [24, 16, 8, 0].map(shift => (value >>> shift) & 255).join('.');
 }
 function privateIp(ip) {
     const [a, b] = ip.split('.').map(Number);
@@ -25,7 +25,7 @@ function validMac(value) {
     const mac = value
         .replace(/-/g, ':')
         .split(':')
-        .map((part) => part.toLowerCase().padStart(2, '0'))
+        .map(part => part.toLowerCase().padStart(2, '0'))
         .join(':');
     if (!/^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(mac) || mac === '00:00:00:00:00:00') {
         return undefined;
@@ -36,8 +36,8 @@ function validMac(value) {
 function localDiscoveryTargets(interfaces) {
     const addresses = new Set();
     const ourAddresses = new Set(Object.values(interfaces)
-        .flatMap((entries) => entries ?? [])
-        .map((entry) => entry.address));
+        .flatMap(entries => entries ?? [])
+        .map(entry => entry.address));
     let limited = false;
     for (const entries of Object.values(interfaces)) {
         for (const entry of entries ?? []) {
@@ -101,7 +101,7 @@ function parseLocalNeighbors(output) {
     return mappings;
 }
 function run(program, args, signal, timeout) {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
         if (signal.aborted) {
             resolve(undefined);
             return;

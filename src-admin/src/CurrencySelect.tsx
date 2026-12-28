@@ -4,7 +4,7 @@ import type { ConfigGenericProps } from '@iobroker/json-config';
 import { I18n } from '@iobroker/gui-components';
 import currencyOptions from './currencyOptions.json';
 
-const options = currencyOptions.filter((option) => option.value !== 'RUB');
+const options = currencyOptions.filter(option => option.value !== 'RUB');
 const pickerLabel: Record<string, string> = {
     en: 'Country / currency',
     de: 'Land / Währung',
@@ -41,8 +41,8 @@ export default function CurrencySelect(props: ConfigGenericProps) {
             ...new Set(
                 (Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : [])
                     .filter((value): value is string => typeof value === 'string')
-                    .flatMap((value) => value.split(','))
-                    .map((value) => value.trim())
+                    .flatMap(value => value.split(','))
+                    .map(value => value.trim())
                     .filter(Boolean),
             ),
         ],
@@ -50,9 +50,9 @@ export default function CurrencySelect(props: ConfigGenericProps) {
     );
     // Only currently published codes are offered for new selection. Unknown and
     // suspended codes appear if already selected and can be retained or removed.
-    const available = [...new Set([...options.map((option) => option.value), ...selected])];
+    const available = [...new Set([...options.map(option => option.value), ...selected])];
     const getLabel = (code: string): string => {
-        const labels = currencyOptions.find((option) => option.value === code)?.label as
+        const labels = currencyOptions.find(option => option.value === code)?.label as
             | Record<string, string>
             | undefined;
         return labels?.[language] || labels?.en || `${code} – ${unknown[language] || unknown.en}`;
@@ -68,7 +68,7 @@ export default function CurrencySelect(props: ConfigGenericProps) {
             getOptionLabel={getLabel}
             disableCloseOnSelect
             onChange={(_, codes) => props.onChange(props.attr || 'codes', codes)}
-            renderInput={(params) => (
+            renderInput={params => (
                 <TextField
                     {...params}
                     variant="standard"

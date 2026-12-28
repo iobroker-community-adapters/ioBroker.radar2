@@ -83,7 +83,7 @@ export async function resolveBluetoothGateway(
             !Array.isArray(instances) ||
             !host ||
             instances.some(
-                (instance) =>
+                instance =>
                     !instance ||
                     typeof instance._id !== 'string' ||
                     (/^system\.adapter\.ble-gateway\.\d+$/.test(instance._id) &&
@@ -177,7 +177,7 @@ export function selectBluetoothSource(config: BluetoothSourceConfig, value: stri
 export function enabledGatewayChoices(instances: readonly GatewayInstance[]): string[] {
     return [
         ...new Set(
-            instances.flatMap((instance) =>
+            instances.flatMap(instance =>
                 instance?.type === 'instance' &&
                 instance.common?.enabled === true &&
                 typeof instance._id === 'string' &&

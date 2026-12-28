@@ -42,12 +42,12 @@
     "@alcalzone/release-script-plugin-license": "^5.2.2",
     "@alcalzone/release-script-plugin-manual-review": "^5.2.0",
     "@iobroker/adapter-dev": "^2.0.0",
-    "@iobroker/eslint-config": "^2.3.4",
+    "@iobroker/ox-config": "0.1.0",
     "@iobroker/testing": "^6.3.6",
+    "@iobroker/types": "^8.0.2",
     "@tsconfig/node20": "^20.1.10",
     "@types/node": "^20.19.43",
-    "typescript": "~5.9.3",
-    "@iobroker/types": "^8.0.2"
+    "typescript": "~7.1.2"
   },
   "optionalDependencies": {
     "@stoprocent/noble": "1.19.1"
@@ -70,11 +70,12 @@
     "test:integration": "mocha test/integration --exit",
     "test": "npm run test:js && npm run test:package",
     "check": "tsc --noEmit -p tsconfig.json",
-    "lint": "eslint src",
+    "lint": "oxlint && oxfmt --check",
     "translate": "translate-adapter",
     "release": "release-script",
     "build": "tsc -p tsconfig.json",
-    "build:admin": "npm --prefix src-admin run build"
+    "build:admin": "npm --prefix src-admin run build",
+    "format": "oxfmt"
   },
   "bugs": {
     "url": "https://github.com/iobroker-community-adapters/ioBroker.radar2/issues"

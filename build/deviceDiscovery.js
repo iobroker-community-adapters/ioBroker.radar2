@@ -36,7 +36,7 @@ const normalizeMac = (value) => (value && MAC.test(value.trim()) ? value.trim().
 const cleanName = (value) => {
     const name = value
         ?.split('')
-        .filter((char) => char.charCodeAt(0) >= 32 && char.charCodeAt(0) !== 127)
+        .filter(char => char.charCodeAt(0) >= 32 && char.charCodeAt(0) !== 127)
         .join('')
         .trim()
         .slice(0, 120) || '';
@@ -123,7 +123,7 @@ class DeviceDiscovery {
             // Mark attempts before issuing queries, including hung requests. Repeated busy/cached
             // responses may not hammer the DNS server when PTR records are absent.
             let stop;
-            const stopped = new Promise((resolve) => {
+            const stopped = new Promise(resolve => {
                 stop = resolve;
             });
             const cancel = () => {
@@ -252,7 +252,7 @@ class DeviceDiscovery {
      * @param now Current timestamp for expiration.
      */
     results(kind, now = Date.now()) {
-        return this.options(now).flatMap((option) => {
+        return this.options(now).flatMap(option => {
             const row = JSON.parse(Buffer.from(option.value, 'base64url').toString('utf8'));
             return row.kind === kind
                 ? [
@@ -327,7 +327,7 @@ class DeviceDiscovery {
             groups.set(key, group);
         }
         return [...groups.values()]
-            .map((group) => {
+            .map(group => {
             const ip = [...group.ips].sort().join(',');
             const address = group.mac || ip;
             const name = group.name || `${group.kind}_${address.replace(/[^\da-z]/gi, '_')}`;
@@ -531,7 +531,7 @@ function discoveryStatusText(status, language) {
     };
     return status
         .split(' · ')
-        .map((part) => translations[language]?.[part] || part)
+        .map(part => translations[language]?.[part] || part)
         .join(' · ');
 }
 //# sourceMappingURL=deviceDiscovery.js.map

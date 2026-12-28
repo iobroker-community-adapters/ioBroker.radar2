@@ -29,8 +29,8 @@ jobs:
       - uses: ioBroker/testing-action-check@v1
         with:
           node-version: '24.x'
-          # Uncomment the following line if your adapter cannot be installed using 'npm ci'
-          # install-command: 'npm install'
+          # Oxlint checks the separate Admin TypeScript project from the root.
+          install-command: 'npm ci && npm ci --prefix src-admin'
           type-checking: true
           lint: true
 

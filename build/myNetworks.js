@@ -27,13 +27,13 @@ const systemProbe = (ip, options) => {
     if (net.isIPv6(ip) && ['linux', 'darwin', 'freebsd'].includes(platform)) {
         const program = platform === 'linux' ? 'ping' : '/sbin/ping6';
         const args = [...(platform === 'linux' ? ['-6'] : []), '-n', '-c', '1', ip];
-        return new Promise((resolve) => {
+        return new Promise(resolve => {
             cp.execFile(program, args, {
                 timeout: timeout * 1000,
                 signal: A.signal,
                 killSignal: 'SIGKILL',
                 maxBuffer: 64 * 1024,
-            }, (error) => resolve({ alive: !error }));
+            }, error => resolve({ alive: !error }));
         });
     }
     return ping.promise.probe(ip, options);
@@ -92,7 +92,7 @@ function parseArpMac(ip, output) {
             return mac
                 .replace(/-/g, ':')
                 .split(':')
-                .map((part) => part.toLowerCase().padStart(2, '0'))
+                .map(part => part.toLowerCase().padStart(2, '0'))
                 .join(':');
         }
     }
@@ -127,6 +127,7 @@ async function lookupArpMac(ip, platform = process.platform, run = runCommand) {
 const GATEWAY_MIN_INTERVAL_MS = 5000;
 class ReadLineStream extends stream.Transform {
     lineBuffer = '';
+    // oxlint-disable-next-line no-unused-private-class-members -- Preserve legacy class layout in this tooling migration.
     encoding;
     constructor(options) {
         super({ ...options, readableObjectMode: true });
@@ -177,7 +178,7 @@ class ScanCmd extends node_events_1.EventEmitter {
     _matches = {};
     _failure;
     _resolveClosed;
-    _closed = new Promise((resolve) => {
+    _closed = new Promise(resolve => {
         this._resolveClosed = resolve;
     });
     constructor(args, options) {
@@ -202,7 +203,7 @@ class ScanCmd extends node_events_1.EventEmitter {
             const pid = ++ScanCmd._cnt & 0xfffffff;
             const proc = new ScanCmd(cmd, opt);
             ScanCmd._all[pid] = proc;
-            proc.on('line', (line) => ret.push(line));
+            proc.on('line', line => ret.push(line));
             proc.once('finished', (error) => {
                 delete ScanCmd._all[pid];
                 if (error !== undefined) {
@@ -217,7 +218,7 @@ class ScanCmd extends node_events_1.EventEmitter {
             // spawn a process after cancellation, even if the lookup resolves late.
             void checkPath
                 .cacheItem(proc._args[0])
-                .then((path) => {
+                .then(path => {
                 if (proc._stop) {
                     return;
                 }
@@ -225,11 +226,11 @@ class ScanCmd extends node_events_1.EventEmitter {
                 proc._args[0] = path.trim() || proc._args[0];
                 proc.init();
             })
-                .catch((error) => proc.finish(error));
+                .catch(error => proc.finish(error));
         });
     }
     static async stopAll() {
-        await Promise.all(Object.values(ScanCmd._all).map((proc) => proc.stop()));
+        await Promise.all(Object.values(ScanCmd._all).map(proc => proc.stop()));
     }
     init() {
         function match(self, data) {
@@ -258,7 +259,7 @@ class ScanCmd extends node_events_1.EventEmitter {
         }
         const child = cp.spawn(this._args[0], this._args.slice(1), this._options.spawnOptions);
         this._cmd = child;
-        child.on('error', (error) => {
+        child.on('error', error => {
             this._failure = error;
             A.Df('ScanCmd err: %s %O', this._args.join(', '), error);
             // Node also emits close on a failed spawn; settle only after close.
@@ -268,8 +269,8 @@ class ScanCmd extends node_events_1.EventEmitter {
         });
         // Read both streams even when no stderr callback was supplied: otherwise
         // a native process could block once its stderr pipe fills up.
-        child.stdout?.pipe(new ReadLineStream()).on('data', (data) => match(this, data));
-        child.stderr?.pipe(new ReadLineStream()).on('data', (data) => this._options.onStderr?.(String(data)));
+        child.stdout?.pipe(new ReadLineStream()).on('data', data => match(this, data));
+        child.stderr?.pipe(new ReadLineStream()).on('data', data => this._options.onStderr?.(String(data)));
         child.once('close', (code, signal) => {
             if (!this._stop && (code !== 0 || signal)) {
                 A.Df('Scan command %s finished with code %s, signal %s', this._args[0], code, signal);
@@ -341,6 +342,7 @@ class Bluetooth extends node_events_1.EventEmitter {
     _device;
     _scan;
     _doHci;
+    // oxlint-disable-next-line no-unused-private-class-members -- Preserve legacy class layout in this tooling migration.
     _doL2p;
     _gateway;
     _client;
@@ -383,7 +385,7 @@ class Bluetooth extends node_events_1.EventEmitter {
             return Promise.resolve([]);
         }
         const device = this._device;
-        return new Promise((res) => device.listPairedDevices((ret) => res(ret)));
+        return new Promise(res => device.listPairedDevices(ret => res(ret)));
     }
     async startScan(macs) {
         async function scanmacs(that) {
@@ -399,7 +401,7 @@ class Bluetooth extends node_events_1.EventEmitter {
                     const res = await ScanCmd.runCmd(that._dol2ping + mac, {
                         match: [/^.*\s+((?:[\dA-F]{2}:){5}[\dA-F]{2})\s+from\s+.*$/im, 'l2ping', 'address'],
                         timeout: 4000,
-                        onStderr: (data) => {
+                        onStderr: data => {
                             if ((0, bluetoothPermission_1.isL2pingPermissionError)(data)) {
                                 if (!that.l2pingPermissionMissing) {
                                     A.W('Classic Bluetooth scan lacks l2ping permission. Open the Radar2 settings to repair it.');
@@ -435,12 +437,12 @@ class Bluetooth extends node_events_1.EventEmitter {
             const res = await ScanCmd.runCmd(`hcitool -i ${that._doHci} lescan --duplicates`, {
                 match: [/^\s*((?:[\dA-F]{2}:){5}[\dA-F]{2})\s+(.*?)\s*$/im, 'lescan', 'address', 'btName'],
                 timeout: that._len,
-                onStdout: (data) => {
+                onStdout: data => {
                     if (/^LE Scan \.\.\.$/i.test(data.trim())) {
                         scanStarted = true;
                     }
                 },
-                onStderr: (data) => {
+                onStderr: data => {
                     if ((0, bluetoothPermission_1.isHcitoolPermissionError)(data)) {
                         permissionError = true;
                         if (!that.hcitoolPermissionMissing) {
@@ -452,7 +454,7 @@ class Bluetooth extends node_events_1.EventEmitter {
                         A.Df('hcitool scan: %s', data.trim());
                     }
                 },
-            }).catch((error) => {
+            }).catch(error => {
                 if (!A.signal.aborted) {
                     A.Wf('hcitool scan failed: %O', error);
                 }
@@ -625,7 +627,7 @@ class Bluetooth extends node_events_1.EventEmitter {
             this._doHci =
                 this._btid < 0 && res.length
                     ? res[0].name || 'hci0'
-                    : res.length && res.map((x) => x.name == `hci${this._btid}`).length == 1
+                    : res.length && res.map(x => x.name == `hci${this._btid}`).length == 1
                         ? `hci${this._btid}`
                         : 'hci0';
             if (this._doHci) {
@@ -655,7 +657,7 @@ class Bluetooth extends node_events_1.EventEmitter {
                     else {
                         this._noble = noble;
                     }
-                    this._noble.on('stateChange', (state) => self.emit('stateChange', A.D(A.F('Noble State Change:', state), state)));
+                    this._noble.on('stateChange', state => self.emit('stateChange', A.D(A.F('Noble State Change:', state), state)));
                     //        this._noble.on('scanStart', () => A.D('Noble scan started'));
                     //        this._noble.on('scanStop', () => A.D('Noble scan stopped'));
                     this._noble.on('discover', function (per) {
@@ -696,23 +698,23 @@ class Bluetooth extends node_events_1.EventEmitter {
     initGateway(gateway) {
         const adapter = A.adapter;
         this._gateway = gateway;
-        this._client = new ble_gateway_client_1.BleGatewayClient(adapter, gateway, (connected) => A.I(connected ? `Receiving BLE devices through ${gateway}` : `${gateway} is not delivering BLE devices`));
+        this._client = new ble_gateway_client_1.BleGatewayClient(adapter, gateway, connected => A.I(connected ? `Receiving BLE devices through ${gateway}` : `${gateway} is not delivering BLE devices`));
         // The client needs every message (packets arrive as 'blePacket') and the gateway's alive state.
-        adapter.on('message', (obj) => {
+        adapter.on('message', obj => {
             this._client?.handleMessage(obj);
         });
         adapter.on('stateChange', (id, state) => {
             this._client?.handleStateChange(id, state);
         });
         this._client
-            .subscribe('radar2', {}, (packet) => this.emit('found', {
+            .subscribe('radar2', {}, packet => this.emit('found', {
             address: packet.address,
             btName: packet.localName || 'N/A',
             rssi: packet.rssi,
             btVendor: Network.getMacV(packet.address),
             by: 'gateway',
         }), GATEWAY_MIN_INTERVAL_MS)
-            .catch((e) => A.W(`Subscribing at ${gateway} failed: ${A.O(e)}`));
+            .catch(e => A.W(`Subscribing at ${gateway} failed: ${A.O(e)}`));
         A.I(`Will use ${gateway} for BLE scans.`);
     }
     stopNoble() {
@@ -795,7 +797,7 @@ class Dhcp extends node_events_1.EventEmitter {
         catch (e) {
             A.Wf('could not bind to address %s dhcp port 67 because of %O!', e);
         }
-        this._statusTimer = setTimeout((self) => {
+        this._statusTimer = setTimeout(self => {
             self._statusTimer = null;
             if (A.signal.aborted) {
                 return;
@@ -1007,13 +1009,13 @@ class Dhcp extends node_events_1.EventEmitter {
                 self.emit('listenState', false);
                 self._listener = false;
             });
-            this._listener.on('error', (err) => {
+            this._listener.on('error', err => {
                 //                A.Wf('Dhcp Error %O',err);
                 self.emit('error', err);
                 self.close();
             });
             //            this._listener.on('error', e => A.W(`dhcp error on address ` + A.F(addr, e)));
-            this._listener.on('message', (msg) => {
+            this._listener.on('message', msg => {
                 let data;
                 try {
                     data = parseUdp(msg);
@@ -1072,7 +1074,9 @@ class Dhcp extends node_events_1.EventEmitter {
 /** Network discovery, ping, ARP, DNS and vendor resolution. */
 class Network extends node_events_1.EventEmitter {
     static mvcache = new A.CacheP(Network.getMacVendor);
+    // oxlint-disable-next-line no-unused-private-class-members -- Preserve legacy class layout in this tooling migration.
     _dodhcp;
+    // oxlint-disable-next-line no-unused-private-class-members -- Preserve legacy class layout in this tooling migration.
     _init;
     _listener;
     _iflist;
@@ -1161,15 +1165,15 @@ class Network extends node_events_1.EventEmitter {
         A.signal.throwIfAborted();
         const self = this;
         A.I('Using system ping for IP detection.');
-        this._dnsCache = new A.CacheP((name) => {
+        this._dnsCache = new A.CacheP(name => {
             let arr = [];
             return Promise.all([
-                new Promise((res, rej) => this._resolver.resolve4(name, (err, hosts) => (err ? rej(err) : res(hosts)))).then((x) => (arr = arr.concat(x)), () => null),
-                new Promise((res, rej) => this._resolver.resolve6(name, (err, hosts) => (err ? rej(err) : res(hosts)))).then((x) => (arr = arr.concat(x)), () => null),
+                new Promise((res, rej) => this._resolver.resolve4(name, (err, hosts) => (err ? rej(err) : res(hosts)))).then(x => (arr = arr.concat(x)), () => null),
+                new Promise((res, rej) => this._resolver.resolve6(name, (err, hosts) => (err ? rej(err) : res(hosts)))).then(x => (arr = arr.concat(x)), () => null),
             ]).then(() => (arr.length > 0 ? arr : null));
         });
-        this._iprCache = new A.CacheP((ip) => A.c2p(this._resolver.reverse.bind(this._resolver))(ip).then((arr) => arr.length > 0
-            ? arr.map((x) => x.split('.')[0] !== 'fritz' && Network.isLocal(ip) && ip.split('.')[3] !== '1'
+        this._iprCache = new A.CacheP(ip => A.c2p(this._resolver.reverse.bind(this._resolver))(ip).then(arr => arr.length > 0
+            ? arr.map(x => x.split('.')[0] !== 'fritz' && Network.isLocal(ip) && ip.split('.')[3] !== '1'
                 ? x.split('.')[0]
                 : x)
             : [], () => []));
@@ -1195,8 +1199,8 @@ class Network extends node_events_1.EventEmitter {
         }
         self._listener = new Dhcp();
         self._listener
-            .on('error', (e) => self.emit('error', e))
-            .on('listenState', (s) => self.emit('listenState', s))
+            .on('error', e => self.emit('error', e))
+            .on('listenState', s => self.emit('listenState', s))
             .on('request', (req) => {
             // A.Df("Dhcp got request: %j", req); // REM
             if (req.ipAddress) {
@@ -1278,7 +1282,7 @@ class Network extends node_events_1.EventEmitter {
             im.names = names;
         }
         if (names.length === (name ? 1 : 0)) {
-            void this.dnsReverse(ip).then((list) => {
+            void this.dnsReverse(ip).then(list => {
                 //            if (list)
                 for (const l of list) {
                     if (!names.includes(l)) {
@@ -1299,8 +1303,8 @@ class Network extends node_events_1.EventEmitter {
     dnsReverse(ip) {
         const self = this;
         return (this._iprCache?.cacheItem(ip) ?? Promise.resolve([]))
-            .then((names) => (names && !names.length && self._ips.has(ip) ? self._ips.get(ip).names : names))
-            .then((names) => (!names ? [] : names), () => []);
+            .then(names => (names && !names.length && self._ips.has(ip) ? self._ips.get(ip).names : names))
+            .then(names => (!names ? [] : names), () => []);
     }
     dnsResolve(name) {
         return this._dnsCache?.cacheItem(name) ?? Promise.resolve(null);
@@ -1373,7 +1377,7 @@ class Network extends node_events_1.EventEmitter {
     }
     ip4addrs(what) {
         // 0 = interface, 1 = type:IPv4/IPv6, 2=mac-address, 3= address,
-        return this._iflist.filter((addr) => addr[1] === 'IPv4').map((i) => i[what ? what : 0]);
+        return this._iflist.filter(addr => addr[1] === 'IPv4').map(i => i[what ? what : 0]);
     }
     static async getExtIP() {
         let oldip = '';
@@ -1472,12 +1476,12 @@ class Network extends node_events_1.EventEmitter {
                 return await scan(args);
             }
             const ifl = this.ip4addrs();
-            const results = await Promise.allSettled(ifl.map((i) => scan(`${args} --interface=${i}`)));
-            const failure = results.find((result) => result.status === 'rejected');
+            const results = await Promise.allSettled(ifl.map(i => scan(`${args} --interface=${i}`)));
+            const failure = results.find(result => result.status === 'rejected');
             if (failure?.status === 'rejected') {
                 throw failure.reason;
             }
-            return results.map((result) => (result.status === 'fulfilled' ? result.value : null));
+            return results.map(result => (result.status === 'fulfilled' ? result.value : null));
         }
         finally {
             if (!A.signal.aborted) {

@@ -71,6 +71,8 @@ const guides: Record<string, [string, string, string, string]> = {
 
 export function permissionPlatformGuide(platform: string, utility: PermissionUtility, language: string): string {
     const t = guides[language] || guides.en;
-    if (utility === 'arp-scan') return t[0];
+    if (utility === 'arp-scan') {
+        return t[0];
+    }
     return platform === 'win32' ? t[1] : platform === 'darwin' ? t[2] : t[3];
 }

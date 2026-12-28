@@ -600,7 +600,7 @@ export async function ensureCurrencyRateUnit(
         include_docs: false,
     });
     signal?.throwIfAborted();
-    if (children.rows.some((row) => row.id.startsWith(prefix))) {
+    if (children.rows.some(row => row.id.startsWith(prefix))) {
         return false;
     }
     const object = await store.getObjectAsync(id);
@@ -854,7 +854,7 @@ export class ObjectHierarchy {
             include_docs: false,
         });
         this.checkActive();
-        if (children.rows.some((row) => row.id.startsWith(prefix))) {
+        if (children.rows.some(row => row.id.startsWith(prefix))) {
             throw new Error(`Cannot use ${target}: state has child objects`);
         }
         if (currentTarget) {
@@ -1017,7 +1017,7 @@ export class ObjectHierarchy {
                 );
             }
         }
-        if (Object.keys(priorCustom).some((key) => key in targetCustom)) {
+        if (Object.keys(priorCustom).some(key => key in targetCustom)) {
             this.adapter.log.warn(
                 `Both ${id} and ${target} have custom settings. Existing child settings remain unchanged; old settings are preserved in the channel migration record.`,
             );
@@ -1093,7 +1093,7 @@ export class ObjectHierarchy {
                           ? 'printer'
                           : (id === 'ECB' || id.startsWith('ECB-')) &&
                               Object.keys(objects).some(
-                                  (key) => key.startsWith(`${full}.`) && /^[A-Z]{3}$/.test(key.slice(full.length + 1)),
+                                  key => key.startsWith(`${full}.`) && /^[A-Z]{3}$/.test(key.slice(full.length + 1)),
                               )
                             ? 'ECB'
                             : undefined;

@@ -21,7 +21,9 @@ export function delayMode(value: unknown): DelayMode {
 }
 
 export function secondsText(value: unknown): string {
-    if (delayMode(value) !== 'manual') return '';
+    if (delayMode(value) !== 'manual') {
+        return '';
+    }
     const seconds = minutes(value) * 60;
     // Avoid binary arithmetic noise such as 60.00000000000001. This is display only;
     // an untouched legacy value is never rounded or rewritten.
@@ -30,7 +32,9 @@ export function secondsText(value: unknown): string {
 
 export function manualMinutes(input: string): number | undefined {
     const normalized = input.trim().replace(',', '.');
-    if (!/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(normalized)) return undefined;
+    if (!/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(normalized)) {
+        return undefined;
+    }
     const seconds = Number(normalized);
     return Number.isFinite(seconds) && seconds >= 1 ? seconds / 60 : undefined;
 }
@@ -46,7 +50,9 @@ export function initialDelayDraft(enabled: unknown): DelayDraft {
 }
 
 export function selectDelayMode(draft: DelayDraft, mode: DelayMode, globalMinutes: unknown): DelayDraft {
-    if (mode === draft.mode) return draft;
+    if (mode === draft.mode) {
+        return draft;
+    }
     // Remember the accepted manual setting for this draft when toggling modes; do not
     // persist a new field or resurrect an incomplete/invalid input as a different delay.
     const remembered = draft.mode === 'manual' ? draft.enabled : draft.manualEnabled;
@@ -65,7 +71,9 @@ export function selectDelayMode(draft: DelayDraft, mode: DelayMode, globalMinute
 }
 
 export function editDelaySeconds(draft: DelayDraft, seconds: string): DelayDraft {
-    if (draft.mode !== 'manual') return draft;
+    if (draft.mode !== 'manual') {
+        return draft;
+    }
     const next = manualMinutes(seconds);
     const enabled = next === undefined || next === minutes(draft.enabled) ? draft.enabled : next;
     return {
@@ -90,7 +98,8 @@ export function applyDelayToNewRows<T extends Record<string, unknown>>(
         appended === existing ||
         appended.length <= existing.length ||
         !existing.every((row, i) => appended[i] === row)
-    )
+    ) {
         return existing;
-    return [...existing, ...appended.slice(existing.length).map((row) => ({ ...row, enabled: draft.enabled }))];
+    }
+    return [...existing, ...appended.slice(existing.length).map(row => ({ ...row, enabled: draft.enabled }))];
 }
