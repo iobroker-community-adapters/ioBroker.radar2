@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { isIPv4 } from 'node:net';
 import { networkInterfaces, type NetworkInterfaceInfo } from 'node:os';
+import { systemPingCommand, systemPingReply, runSystemPing } from './systemPing';
 
 const MAX_TARGETS = 512;
 const CONCURRENCY = 32;
@@ -130,18 +131,16 @@ function run(program: string, args: string[], signal: AbortSignal, timeout: numb
 
 /** Platform-specific single IPv4 echo request. */
 export function localPingArguments(ip: string, platform: NodeJS.Platform): string[] {
-    return platform === 'win32'
-        ? ['-n', '1', '-w', '1000', ip]
-        : ['-n', '-c', '1', '-W', platform === 'darwin' ? '1000' : '1', ip];
+    return systemPingCommand(ip, 1000, platform)?.args ?? [];
 }
 
 /** Windows can return success for ICMP "destination unreachable" from another host. */
 export function localPingReply(output: string | undefined, platform: NodeJS.Platform): boolean {
-    return output !== undefined && (platform !== 'win32' || /\bTTL\s*=/i.test(output));
+    return systemPingReply(output, platform, '127.0.0.1');
 }
 
 async function probe(ip: string, signal: AbortSignal): Promise<boolean> {
-    return localPingReply(await run('ping', localPingArguments(ip, process.platform), signal, 1500), process.platform);
+    return runSystemPing(ip, signal, 1000);
 }
 
 async function neighbors(signal: AbortSignal): Promise<Map<string, string> | undefined> {

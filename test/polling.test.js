@@ -66,14 +66,14 @@ describe('Radar2 polling safety', () => {
     it('waits for all ping results, including resolved hostnames', async () => {
         const network = new Network();
         const release = gate();
-        const pingPromise = require('ping').promise;
-        const original = pingPromise.probe;
-        pingPromise.probe = async (ip) => {
+        const systemPing = require('../build/systemPing');
+        const original = systemPing.runSystemPing;
+        systemPing.runSystemPing = async (ip) => {
             if (ip === '192.0.2.1') {
-                return { alive: false };
+                return false;
             }
             await release.promise;
-            return { alive: true };
+            return true;
         };
         network.dnsResolve = async () => ['192.0.2.3'];
         let finished = false;
@@ -88,7 +88,7 @@ describe('Radar2 polling safety', () => {
             assert.deepEqual((await pending).sort(), ['192.0.2.2', '192.0.2.3']);
         } finally {
             release.open();
-            pingPromise.probe = original;
+            systemPing.runSystemPing = original;
             await network.stop();
         }
     });

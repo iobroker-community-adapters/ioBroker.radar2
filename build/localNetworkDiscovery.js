@@ -8,6 +8,7 @@ exports.scanLocalNetwork = scanLocalNetwork;
 const node_child_process_1 = require("node:child_process");
 const node_net_1 = require("node:net");
 const node_os_1 = require("node:os");
+const systemPing_1 = require("./systemPing");
 const MAX_TARGETS = 512;
 const CONCURRENCY = 32;
 const MAX_SWEEP_MS = 20_000;
@@ -111,16 +112,14 @@ function run(program, args, signal, timeout) {
 }
 /** Platform-specific single IPv4 echo request. */
 function localPingArguments(ip, platform) {
-    return platform === 'win32'
-        ? ['-n', '1', '-w', '1000', ip]
-        : ['-n', '-c', '1', '-W', platform === 'darwin' ? '1000' : '1', ip];
+    return (0, systemPing_1.systemPingCommand)(ip, 1000, platform)?.args ?? [];
 }
 /** Windows can return success for ICMP "destination unreachable" from another host. */
 function localPingReply(output, platform) {
-    return output !== undefined && (platform !== 'win32' || /\bTTL\s*=/i.test(output));
+    return (0, systemPing_1.systemPingReply)(output, platform, '127.0.0.1');
 }
 async function probe(ip, signal) {
-    return localPingReply(await run('ping', localPingArguments(ip, process.platform), signal, 1500), process.platform);
+    return (0, systemPing_1.runSystemPing)(ip, signal, 1000);
 }
 async function neighbors(signal) {
     const output = process.platform === 'linux'
