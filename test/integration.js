@@ -22,6 +22,46 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.ok(harness.hasLog('Discovery-only mode ready; no scheduled scans.'));
                 assert.ok(harness.isAdapterRunning());
                 assert.equal(harness.hasLog('first scan took'), false);
+                // Emulate messages from a disposable Admin instance through the isolated
+                // controller, not through a real network or a running Admin server.
+                const admin = 'system.adapter.admin.99';
+                const user = 'system.user.discoveryfixture';
+                const adminObject = {_id:admin,type:'instance',common:{name:'admin',enabled:true},native:{auth:false,defaultUser:user,accessLimit:false}};
+                await harness.objects.setObjectAsync(admin,adminObject);
+                await harness.objects.setObjectAsync(user,{_id:user,type:'user',common:{name:'Fixture',enabled:true},native:{}});
+                const groupId = 'system.group.administrator';
+                const previousGroup = await harness.objects.getObjectAsync(groupId);
+                await harness.objects.setObjectAsync(groupId,{...previousGroup,_id:groupId,type:'group',common:{...previousGroup?.common,name:'Administrators',members:[...(previousGroup?.common?.members || []),user]},native:previousGroup?.native || {}});
+                // @iobroker/testing's own sendTo uses this exact DB transport, but
+                // its public method has a fixed non-Admin sender. Use only in isolation.
+                harness.dbConnection.subscribeMessage(admin);
+                await new Promise(resolve=>setTimeout(resolve,200));
+                let id = 100;
+                const fromAdmin = (command,message,principal) => new Promise((resolve,reject)=>{
+                    const callbackId=id++;
+                    const handler=(stateId,response)=>{
+                        if(stateId!=='messagebox.'+admin || response?.callback?.id!==callbackId)return;
+                        clearTimeout(timer);harness.removeListener('stateChange',handler);resolve(response.message);
+                    };
+                    const timer=setTimeout(()=>{harness.removeListener('stateChange',handler);reject(new Error('Admin test reply timed out'));},5000);
+                    harness.on('stateChange',handler);
+                    harness.dbConnection.pushMessage('system.adapter.radar2.0',{command,message,from:admin,...(principal===undefined?{}:{user:principal}),callback:{message,id:callbackId,ack:false,time:Date.now()}},err=>{if(err){clearTimeout(timer);harness.removeListener('stateChange',handler);reject(err);}});
+                });
+                try {
+                    const selections=await fromAdmin('addSelectedDiscovery','network');
+                    assert.ok(selections.native._addNetwork);
+                    assert.ok((await fromAdmin('addSelectedDiscovery','bluetooth',user)).native._addBluetooth);
+                    assert.equal((await fromAdmin('addSelectedDiscovery','network','system.user.guest')).error,'denied');
+                    await harness.objects.setObjectAsync(admin,{...adminObject,native:{...adminObject.native,auth:true}});
+                    assert.equal((await fromAdmin('addSelectedDiscovery','network')).error,'denied');
+                    await harness.objects.setObjectAsync(admin,adminObject);
+                    assert.equal((await fromAdmin('repairL2pingPermission','confirm','system.user.admin')).error,'denied');
+                    assert.equal((await fromAdmin('repairL2pingPermission','confirm',user)).error,'denied');
+                } finally {
+                    if(previousGroup)await harness.objects.setObjectAsync(groupId,previousGroup);
+                    await harness.objects.delObjectAsync(admin);
+                    await harness.objects.delObjectAsync(user);
+                }
                 assert.equal(harness.getLogs('error').length, 0);
             });
         });
@@ -98,6 +138,49 @@ tests.integration(path.join(__dirname, '..'), {
                 }
                 assert.equal((await harness.objects.getObjectAsync(`${parent}.date`)).common.unit, undefined);
                 assert.equal(harness.getLogs('error').length, 0);
+            });
+        });
+        suite('Independent service polling in an isolated controller', (getHarness) => {
+            it('schedules per-service intervals and keeps website, currency and ink state families distinct', async function () {
+                this.timeout(60000);
+                const fs = require('node:fs');
+                const os = require('node:os');
+                const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'radar2-service-test-'));
+                const trace = path.join(dir,'requests.log');
+                const harness = getHarness();
+                try {
+                    const instance = await harness.getAdapterConfig('radar2');
+                    instance.native = {...instance.native, devices: [], knownIPs: [], knownBTs: [], external: '0', currencyIntervalMinutes: null, websiteIntervalMinutes: null, delayuwz: '0', printerdelay: '720', scandelay: '15', delayawaySeconds:45, suIP:false, suBT:false, hcionly:true, blegateway:'',
+                        websites:[{name:'Web15',url:'https://good.example.invalid/',enabled:0.25,pollIntervalMinutes:1},{name:'Web30',url:'https://other.example.invalid/',enabled:-1,pollIntervalMinutes:2},{name:'WebOff',url:'https://off.example.invalid/',enabled:0,pollIntervalMinutes:1}],
+                        currencies:[{name:'Rates60',codes:['USD'],enabled:-1,pollIntervalMinutes:60},{name:'Rates120',codes:['CHF'],enabled:-1,pollIntervalMinutes:120},{name:'RatesLegacy',codes:['USD'],enabled:-1}],
+                        printers:[{name:'First',address:'printer-one.invalid',enabled:-1,inkIntervalMinutes:100},{name:'Second',address:'printer-two.invalid',enabled:42,inkIntervalMinutes:150}]};
+                    await harness.objects.setObjectAsync(instance._id,instance);
+                    await harness.startAdapterAndWait(false,{DEBUG:'testing:radar2',RADAR2_SERVICE_TRACE:trace,NODE_OPTIONS:`--require=${JSON.stringify(path.join(__dirname,'fixtures','isolatedServiceHttp.cjs'))}`});
+                    const deadline=Date.now()+15000;
+                    let lines=[];
+                    while(Date.now()<deadline){
+                        lines=fs.existsSync(trace)?fs.readFileSync(trace,'utf8').trim().split('\n'):[];
+                        if(harness.hasLog('Adapter initialization finished!')&&lines.filter(l=>l==='HTTP https://good.example.invalid/').length>=2&&lines.filter(l=>l==='HTTP http://printer-two.invalid/DevMgmt/ConsumableConfigDyn.xml').length>=2) break;
+                        await new Promise(resolve=>setTimeout(resolve,200));
+                    }
+                    assert.ok(harness.hasLog('Adapter initialization finished!'));
+                    assert.ok(harness.hasLog('radar2 set to flag items away if they are not seen for 0.75 minutes'));
+                    for(const ms of [60000,120000,3600000,7200000,6000000,9000000]) assert.ok(lines.includes('POLL '+ms), 'interval '+ms);
+                    assert.ok(lines.filter(l=>l==='HTTP https://good.example.invalid/').length>=2);
+                    assert.ok(lines.filter(l=>l==='HTTP http://printer-two.invalid/DevMgmt/ConsumableConfigDyn.xml').length>=2);
+                    assert.ok(!lines.some(l=>l.includes('off.example.invalid')));
+                    assert.equal((await harness.states.getStateAsync('radar2.0.Web15._here')).val,true);
+                    assert.equal((await harness.states.getStateAsync('radar2.0.Web30._here')).val,true);
+                    assert.equal((await harness.states.getStateAsync('radar2.0.ECB-Rates60.USD')).val,1.125);
+                    assert.equal((await harness.states.getStateAsync('radar2.0.ECB-Rates120.CHF')).val,0.925);
+                    assert.equal(await harness.states.getStateAsync('radar2.0.ECB-RatesLegacy.USD'),null);
+                    assert.equal((await harness.states.getStateAsync('radar2.0.HP-First.ink.summary')).val,'All >10%');
+                    assert.equal(await harness.states.getStateAsync('radar2.0.HP-First._here'),null);
+                    assert.equal(harness.getLogs('error').length,0);
+                } finally {
+                    await harness.stopAdapter();
+                    fs.rmSync(dir, {recursive:true,force:true});
+                }
             });
         });
         suite('Upgrade the legacy parent states in a real controller', (getHarness) => {
@@ -236,6 +319,16 @@ tests.integration(path.join(__dirname, '..'), {
                 await harness.enableSendTo();
                 const dm = (command, message) =>
                     new Promise((resolve) => harness.sendTo('radar2.0', `dm:${command}`, message, resolve));
+                for (const command of ['getBluetoothPermissionStatus', 'getHcitoolPermissionStatus', 'getArpScanPermissionStatus']) {
+                    const status = await new Promise(resolve => harness.sendTo('radar2.0', command, {}, resolve));
+                    assert.equal(status.platform, process.platform);
+                    assert.equal(typeof status.missing, 'boolean');
+                    assert.equal(status.result, status.missing ? 'missing' : 'ok');
+                }
+                // The test sender is not an authenticated Admin instance. No system
+                // repair may be executed, even with an explicit confirmation payload.
+                const denied = await new Promise(resolve => harness.sendTo('radar2.0', 'repairL2pingPermission', 'confirm', resolve));
+                assert.equal(denied.error, 'denied');
                 const dmInfo = await dm('instanceInfo', null);
                 assert.equal(dmInfo.apiVersion, 'v3');
                 assert.equal(dmInfo.smallCards, true);

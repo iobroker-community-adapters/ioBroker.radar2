@@ -400,8 +400,104 @@ export class DeviceDiscovery {
  * @param message.from
  * @param message.user
  */
-export function mayReadDiscovery(message: { from: string; user?: string }): boolean {
-    return /^system\.adapter\.admin\.\d+$/.test(message.from) && message.user === 'system.user.admin';
+export function isAdminMessageSender(from: string): boolean {
+    return /^system\.adapter\.admin\.\d+$/.test(from);
+}
+
+type AdminInstance = {
+    _id?: string;
+    type?: string;
+    common?: { enabled?: boolean; name?: string };
+    native?: Record<string, unknown>;
+};
+
+function isMatchingAdminInstance(from: string, instance?: AdminInstance | null): boolean {
+    return (
+        isAdminMessageSender(from) &&
+        instance?._id === from &&
+        instance.type === 'instance' &&
+        instance.common?.name === 'admin' &&
+        instance.common.enabled === true
+    );
+}
+
+type AdministratorUser = { _id?: string; type?: string; common?: { enabled?: boolean } };
+type AdministratorGroup = { _id?: string; type?: string; common?: { enabled?: boolean; members?: unknown[] } };
+
+function userId(value: unknown): string | undefined {
+    return typeof value === 'string' &&
+        value.startsWith('system.user.') &&
+        value.length > 'system.user.'.length &&
+        !/[\s*]/.test(value)
+        ? value
+        : undefined;
+}
+
+// Older Admin/controller combinations can omit message.user when authentication
+// is disabled. Read the actual settings instead of trusting an identity in the request.
+export function discoveryPrincipal(
+    message: { from: string; user?: string },
+    instance?: AdminInstance | null,
+): string | undefined {
+    if (!isAdminMessageSender(message.from)) {
+        return undefined;
+    }
+    if (message.user !== undefined) {
+        return userId(message.user);
+    }
+    if (!isMatchingAdminInstance(message.from, instance)) {
+        return undefined;
+    }
+    const native = instance?.native;
+    if (
+        native?.auth !== false ||
+        native.accessLimit !== false ||
+        native.accessApplyRights === true ||
+        native.whiteListEnabled === true ||
+        (native.whiteListSettings !== undefined &&
+            (native.whiteListSettings === null ||
+                typeof native.whiteListSettings !== 'object' ||
+                Array.isArray(native.whiteListSettings) ||
+                Object.keys(native.whiteListSettings).length !== 0))
+    ) {
+        return undefined;
+    }
+    const configured = native.defaultUser;
+    return typeof configured === 'string' && configured
+        ? userId(configured.startsWith('system.user.') ? configured : `system.user.${configured}`)
+        : undefined;
+}
+
+// Admin's own authorization model recognizes enabled members of the
+// administrators group. An explicitly identified non-admin never gets a fallback.
+export function mayReadDiscovery(
+    message: { from: string; user?: string },
+    instance?: AdminInstance | null,
+    user?: AdministratorUser | null,
+    group?: AdministratorGroup | null,
+): boolean {
+    const principal = discoveryPrincipal(message, instance);
+    if (!principal) {
+        return false;
+    }
+    if (principal === 'system.user.admin') {
+        return true;
+    }
+    return (
+        user?._id === principal &&
+        user.type === 'user' &&
+        user.common?.enabled === true &&
+        group?._id === 'system.group.administrator' &&
+        group.type === 'group' &&
+        group.common?.enabled !== false &&
+        Array.isArray(group.common?.members) &&
+        group.common.members.includes(principal)
+    );
+}
+
+/** A default admin ACL without login is not enough for privileged system repair. */
+export function hasAuthenticatedAdminInstance(from: string, instance?: AdminInstance | null): boolean {
+    return isMatchingAdminInstance(from, instance) && instance?.native?.auth === true;
 }
 
 /**
@@ -500,6 +596,12 @@ export function discoveryStatusText(status: string, language: string): string {
             'ARP scan completed': 'ARP-Suche abgeschlossen',
             'ARP failed': 'ARP-Suche fehlgeschlagen',
             'ARP unavailable/disabled': 'ARP nicht verfügbar/deaktiviert',
+            'ARP package missing': 'arp-scan nicht installiert',
+            'No eligible local IPv4 network': 'Kein geeignetes lokales IPv4-Netz',
+            'Local network search: ping unavailable': 'Lokale Netzwerksuche: Ping nicht verfügbar',
+            'Local network search completed': 'Lokale Netzwerksuche beendet',
+            'Local network search completed (limited range)': 'Lokale Netzwerksuche beendet (begrenzter Adressbereich)',
+            'Local network search failed': 'Lokale Netzwerksuche fehlgeschlagen',
             'BLE Gateway unavailable': 'BLE Gateway nicht verfügbar',
             'BLE Gateway scan requested': 'BLE-Gateway-Suche beendet',
             'BLE Gateway failed': 'BLE-Gateway-Suche fehlgeschlagen',
@@ -510,5 +612,8 @@ export function discoveryStatusText(status: string, language: string): string {
             'BLE unavailable': 'BLE nicht verfügbar',
         },
     };
-    return translations[language]?.[status] || status;
+    return status
+        .split(' · ')
+        .map(part => translations[language]?.[part] || part)
+        .join(' · ');
 }

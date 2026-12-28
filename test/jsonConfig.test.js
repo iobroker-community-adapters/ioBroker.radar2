@@ -10,7 +10,7 @@ describe('Native Admin JSONConfig', () => {
     it('activates native JSONConfig while preserving all previously editable keys and their storage types', () => {
         assert.equal(metadata.common.adminUI.config, 'json');
         assert.equal(config.type, 'tabs');
-        assert.equal(Object.keys(config.items).length, 4);
+        assert.equal(Object.keys(config.items).length, 3);
         const editableKeys = Object.keys(fields).filter(key => !key.startsWith('_'));
         assert.deepEqual(editableKeys.sort(), Object.keys(metadata.native).filter(key => key !== 'l2ponly').sort());
         for (const key of editableKeys) {
@@ -38,7 +38,24 @@ describe('Native Admin JSONConfig', () => {
         assert.equal(fields._controllerChoice.expertMode,undefined);
         assert.equal(fields._autoGatewayChoice,undefined);
         assert.equal(fields.hcionly.expertMode,true);
-        assert.equal(fields.knownBTs.hidden,'!data.suBT');
+        assert.equal(fields.knownBTs.hidden,true);
+        assert.equal(fields._knownBTsChips.hidden,'!data.suBT');
+    });
+
+    it('offers controlled address chips and retains the hidden weather detail key', () => {
+        for (const [key, custom] of [['knownIPs','_knownIPsChips'], ['knownBTs','_knownBTsChips']]) {
+            assert.equal(fields[key].hidden,true);
+            assert.equal(fields[key].doNotSave,undefined);
+            assert.equal(fields[key].default,undefined);
+            assert.equal(fields[custom].type,'custom');
+            assert.equal(fields[custom].guiApi,2);
+            assert.equal(fields[custom].doNotSave,true);
+        }
+        assert.deepEqual(metadata.native.knownIPs,['192.168.178.10','192.168.178.10']);
+        assert.deepEqual(metadata.native.knownBTs,['01:12:23:34:45:56']);
+        assert.equal(metadata.native.longuwz,'false');
+        assert.equal(fields._knownIPsChips.hidden,undefined);
+        assert.equal(fields._knownBTsChips.hidden,'!data.suBT');
     });
 
     it('uses the existing device row format without mutating hidden values', () => {
@@ -70,7 +87,7 @@ describe('Native Admin JSONConfig', () => {
         const match = dialog.url.match(/^discovery\/([a-f0-9]{20})\/customComponents\.js$/);
         assert.ok(match);
         const remote = 'Radar2Discovery_' + match[1];
-        for (const [component, schema] of [['Discovery', dialog], ['DeviceEditor', fields._devicesEditor], ['ControllerChoice', fields._controllerChoice]]) {
+        for (const [component, schema] of [['Discovery', dialog], ['DeviceEditor', fields._devicesEditor], ['ControllerChoice', fields._controllerChoice], ['KnownIpChips', fields._knownIPsChips], ['KnownBluetoothChips', fields._knownBTsChips], ['PermissionDiagnostics', fields._permissions]]) {
             assert.equal(schema.url, dialog.url);
             assert.equal(schema.name, remote + '/Components/' + component);
         }
@@ -102,8 +119,11 @@ describe('Native Admin JSONConfig', () => {
     });
 
     it('only exposes narrowly scoped, explicitly confirmed repairs and bounded read-only checks', () => {
-        const buttons = Object.values(fields).filter(field => field.type === 'sendTo');
-        assert.equal(buttons.length, 7);
+        const buttons = require('../src-admin/src/permissionDefinitions.json').flatMap(row => [row.check, row.repair]);
+        assert.equal(buttons.length, 6);
+        assert.equal(fields._permissions.type, 'custom');
+        assert.equal(fields._permissions.doNotSave, true);
+        assert.equal(fields._permissions.guiApi, 2);
         for (const suffix of ['L2ping', 'ArpScan', 'Hcitool']) {
             const check = buttons.find(button => button.command === (suffix === 'L2ping'
                 ? 'getBluetoothPermissionStatus' : 'get' + suffix + 'PermissionStatus'));
@@ -123,14 +143,32 @@ describe('Native Admin JSONConfig', () => {
         }
     });
 
+    it('offers only the exact capability for each supported manual repair', () => {
+        const { permissionManualCommand } = require('../src-admin/src/permissionManualCommand.ts');
+        for (const [utility, capability] of [
+            ['l2ping', 'cap_net_raw=ep'],
+            ['hcitool', 'cap_net_admin,cap_net_raw=ep'],
+            ['arp-scan', 'cap_net_raw=p'],
+        ]) {
+            const command = permissionManualCommand(utility);
+            assert.ok(command.includes('trusted ' + utility));
+            assert.ok(command.includes('"$set" ' + capability + ' "$p"'));
+            assert.ok(command.includes('[ -z "$existing" ] || fail'));
+            assert.ok(command.includes('Linux'));
+            if (utility === 'arp-scan') assert.ok(command.includes('libcap'));
+        }
+        assert.throws(() => permissionManualCommand('node'), /Unsupported utility/);
+    });
+
     it('shows service editors alongside devices and keeps native service settings hidden', () => {
         const services = config.items._devices.items;
         assert.deepEqual(services.websites.items.map(item => item.attr), ['name', 'url', 'enabled']);
         assert.deepEqual(services.currencies.items.map(item => item.attr), ['name', 'codes', 'enabled']);
         assert.deepEqual(services.printers.items.map(item => item.attr), ['name', 'address', 'enabled']);
-        for (const key of ['external', 'printerdelay', 'delayuwz', 'numuwz', 'longuwz']) {
-            assert.equal(services[key],undefined);
-            assert.ok(config.items._intervals.items[key]);
+        for (const key of ['scandelay','delayaway','delayawaySeconds','external', 'printerdelay', 'delayuwz', 'numuwz', 'longuwz','websiteIntervalMinutes','currencyIntervalMinutes']) {
+            assert.equal(services[key].hidden, true);
+            assert.equal(services[key].doNotSave, undefined);
+            assert.equal(services[key].default, undefined);
         }
         const migrate = services._migrateLegacy;
         assert.equal(migrate.command, 'migrateLegacyServices');
@@ -171,5 +209,6 @@ describe('Native Admin JSONConfig', () => {
             }
         }
         validateLabels(config);
+        validateLabels(require('../src-admin/src/permissionDefinitions.json'));
     });
 });

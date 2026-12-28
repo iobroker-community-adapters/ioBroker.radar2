@@ -169,7 +169,7 @@ export default function ControllerChoice(props: ConfigGenericProps) {
         let timer: ReturnType<typeof setTimeout> | undefined;
         let retryTimer: ReturnType<typeof setTimeout> | undefined;
         let generation = 0;
-        // oxlint-disable-next-line react/set-state-in-effect -- Reset the external controller inventory when the instance changes.
+        // oxlint-disable-next-line react/set-state-in-effect -- Preserve synchronization of existing state with external configuration or instance changes.
         setStatus('loading');
         setIds([]);
         setGateways([]);

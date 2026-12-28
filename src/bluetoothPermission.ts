@@ -3,6 +3,7 @@ import { access, realpath, stat } from 'node:fs/promises';
 import { dirname, resolve, delimiter } from 'node:path';
 import { constants } from 'node:fs';
 import { promisify } from 'node:util';
+import { hasAuthenticatedAdminInstance, mayReadDiscovery } from './deviceDiscovery';
 
 const exec = promisify(execFile);
 const PATHS = ['/usr/bin', '/usr/sbin', '/bin', '/sbin'];
@@ -83,11 +84,17 @@ export function isArpScanPermissionError(message: string): boolean {
  * @param message.user
  * @param message.message
  */
-export function mayRepairBluetooth(message: { from: string; user?: string; message: unknown }): boolean {
+export function mayRepairBluetooth(
+    message: { from: string; user?: string; message: unknown },
+    instance?: Parameters<typeof mayReadDiscovery>[1],
+    user?: Parameters<typeof mayReadDiscovery>[2],
+    group?: Parameters<typeof mayReadDiscovery>[3],
+): boolean {
     return (
-        /^system\.adapter\.admin\.\d+$/.test(message.from) &&
-        message.user === 'system.user.admin' &&
-        message.message === 'confirm'
+        message.user !== undefined &&
+        message.message === 'confirm' &&
+        hasAuthenticatedAdminInstance(message.from, instance) &&
+        mayReadDiscovery(message, instance, user, group)
     );
 }
 
