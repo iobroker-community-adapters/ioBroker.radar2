@@ -166,9 +166,10 @@ const icon = (name: keyof typeof paths) => (
     </SvgIcon>
 );
 const text = (value: unknown): string =>
+    // oxlint-disable-next-line typescript/no-base-to-string -- Keep the display of legacy configuration values.
     Array.isArray(value) ? value.join(',') : value === undefined || value === null ? '' : String(value);
 const validRows = (value: unknown): value is DeviceRow[] =>
-    Array.isArray(value) && value.every((row) => !!row && typeof row === 'object' && !Array.isArray(row));
+    Array.isArray(value) && value.every(row => !!row && typeof row === 'object' && !Array.isArray(row));
 
 const deviceRowsError = (rows: unknown, t: string[]): string | undefined =>
     validRows(rows) && rows.some(isEmptyDeviceRow) ? t[10] : undefined;
@@ -190,8 +191,10 @@ function reportDeviceRowsError(
     } else {
         const tabs = reportedTabs.get(dialog);
         reportedTabs.delete(dialog);
-        tabs?.forEach((report) => report('devices'));
-        if (!tabs?.has(onError)) onError('devices');
+        tabs?.forEach(report => report('devices'));
+        if (!tabs?.has(onError)) {
+            onError('devices');
+        }
     }
 }
 
@@ -220,7 +223,9 @@ export default function DeviceEditor(props: ConfigGenericProps) {
     const [narrow, setNarrow] = useState(false);
     useEffect(() => {
         const node = container.current;
-        if (!node) return;
+        if (!node) {
+            return;
+        }
         const measure = () => setNarrow(node.getBoundingClientRect().width < 900);
         measure();
         if (typeof ResizeObserver === 'undefined') {
@@ -233,22 +238,30 @@ export default function DeviceEditor(props: ConfigGenericProps) {
     }, []);
     const rows = props.data.devices;
     const error = useDeviceRowsError(props, t);
-    if (!validRows(rows)) return <Alert severity="warning">{t[9]}</Alert>;
+    if (!validRows(rows)) {
+        return <Alert severity="warning">{t[9]}</Alert>;
+    }
     const disabled = !!props.disabled;
     const change = (devices: DeviceRow[]) => {
-        if (disabled) return;
+        if (disabled) {
+            return;
+        }
         const next = { ...props.data, devices };
         // Report synchronously with the draft change rather than waiting for rendering.
         reportDeviceRowsError(props.oContext.forceUpdate, props.onError, deviceRowsError(devices, t));
         props.onChange(next, undefined, () => props.oContext.forceUpdate(['devices'], next));
     };
     const edit = (index: number, field: Field, value: string) => {
-        if (text(rows[index]?.[field]) === value) return;
+        if (text(rows[index]?.[field]) === value) {
+            return;
+        }
         change(rows.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
     };
     const move = (index: number, direction: -1 | 1) => {
         const target = index + direction;
-        if (target < 0 || target >= rows.length) return;
+        if (target < 0 || target >= rows.length) {
+            return;
+        }
         const result = [...rows];
         [result[index], result[target]] = [result[target], result[index]];
         change(result);
@@ -291,7 +304,7 @@ export default function DeviceEditor(props: ConfigGenericProps) {
             error={isEmptyDeviceRow(row)}
             label={narrow ? t[fieldIndex] : undefined}
             value={text(row[field])}
-            onChange={(event) => edit(index, field, event.target.value)}
+            onChange={event => edit(index, field, event.target.value)}
             slotProps={{
                 htmlInput: { 'aria-label': `${t[fieldIndex]} ${index + 1}` },
                 input: {
@@ -315,9 +328,23 @@ export default function DeviceEditor(props: ConfigGenericProps) {
     );
     const columns = 'minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.15fr) minmax(0, 1.15fr) 108px';
     return (
-        <Box ref={container} data-radar-device-editor="true" sx={{ width: '100%', minWidth: 0 }}>
-            {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
-            <Paper variant="outlined" sx={{ width: '100%', minWidth: 0 }}>
+        <Box
+            ref={container}
+            data-radar-device-editor="true"
+            sx={{ width: '100%', minWidth: 0 }}
+        >
+            {error && (
+                <Alert
+                    severity="error"
+                    sx={{ mb: 1 }}
+                >
+                    {error}
+                </Alert>
+            )}
+            <Paper
+                variant="outlined"
+                sx={{ width: '100%', minWidth: 0 }}
+            >
                 {!narrow && (
                     <Box
                         role="row"
@@ -332,7 +359,12 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                         }}
                     >
                         {fields.map((field, index) => (
-                            <Typography role="columnheader" key={field} variant="body2" sx={{ fontWeight: 500 }}>
+                            <Typography
+                                role="columnheader"
+                                key={field}
+                                variant="body2"
+                                sx={{ fontWeight: 500 }}
+                            >
                                 {t[index]}
                             </Typography>
                         ))}

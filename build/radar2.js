@@ -57,7 +57,7 @@ async function unavailablePingFamilies() {
             }
         }
         pingHealthCheck = Promise.all([...families].map(async (family) => ((await (0, myNetworks_1.checkSystemPing)(family)) ? 0 : family)))
-            .then((results) => results.filter(Boolean))
+            .then(results => results.filter(Boolean))
             .finally(() => {
             pingHealthCheck = undefined;
         });
@@ -66,7 +66,7 @@ async function unavailablePingFamilies() {
 }
 function observe(task) {
     // ARP and Bluetooth events are asynchronous even though their emitter has finished.
-    const pending = task.catch((error) => {
+    const pending = task.catch(error => {
         if (!A.signal.aborted) {
             A.Wf('Device observation failed: %O', error);
         }
@@ -138,7 +138,7 @@ A.init(module, {
             }
             const missing = await unavailablePingFamilies();
             if (missing.length) {
-                const versions = missing.map((family) => `IPv${family}`).join(', ');
+                const versions = missing.map(family => `IPv${family}`).join(', ');
                 findings.push({
                     check: 'systemPingUnavailable',
                     severity: 'warning',
@@ -250,14 +250,14 @@ async function xmlParseString(body) {
             explicitArray: false,
             trim: true,
             tagNameProcessors: [
-                (item) => {
+                item => {
                     const parts = item.split(':');
                     return parts.length === 2 ? parts[1] : parts[0];
                 },
             ],
             //                attrNameProcessors: [tagnames],  // can but not must be same as tagNameProcessor
             valueProcessors: [
-                (str) => (!isNaN(Number(str)) ? (Number(str) % 1 === 0 ? parseInt(str) : parseFloat(str)) : str),
+                str => (!isNaN(Number(str)) ? (Number(str) % 1 === 0 ? parseInt(str) : parseFloat(str)) : str),
             ],
         });
         return await new Promise((resolve, reject) => parser.parseString(body, (error, result) => (error ? reject(error) : resolve(result))));
@@ -374,7 +374,7 @@ async function getUWZ() {
         if (!wr) {
             throw new Error(`UWZ data err: ${A.O(data)}`);
         }
-        const w = wr.map((i) => (lang === 'de'
+        const w = wr.map(i => (lang === 'de'
             ? longuwz
                 ? i.payload.translationsLongText.DE
                 : i.payload.translationsShortText.DE
@@ -485,7 +485,7 @@ async function foundIpMac(what) {
             }
         }
         else {
-            await network.dnsReverse(ip).then((names) => (what.hosts = names), () => null);
+            await network.dnsReverse(ip).then(names => (what.hosts = names), () => null);
             if (!A.signal.aborted) {
                 discovery.network(what);
             }
@@ -585,7 +585,7 @@ async function discoverViaGateway(gateway) {
     };
     stopTemporaryGateway = cleanup;
     try {
-        await client.subscribe('radar2-discovery', {}, (packet) => {
+        await client.subscribe('radar2-discovery', {}, packet => {
             if (!A.signal.aborted) {
                 discovery.bluetooth({ address: packet.address, btName: packet.localName, by: 'gateway' });
             }
@@ -658,7 +658,7 @@ async function refreshDiscovery(kind) {
             else {
                 if (emptyGateway) {
                     jobs.push(discoverViaGateway(emptyGateway)
-                        .then((value) => {
+                        .then(value => {
                         status.push(value);
                     })
                         .catch(() => {
@@ -716,8 +716,8 @@ async function runScanAll() {
     //    prom.push(btl ? bluetooth.startNoble(scanDelay * 0.8).catch(e => A.W(`noble error: ${A.O(e)}`)) : A.wait(1));
     prom.push(btl
         ? bluetooth
-            .startScan(A.ownKeys(scansBTs).filter((mac) => !!scansBTs[mac].enabled))
-            .catch((e) => A.W(`bl scan error: ${A.O(e)}`))
+            .startScan(A.ownKeys(scansBTs).filter(mac => !!scansBTs[mac].enabled))
+            .catch(e => A.W(`bl scan error: ${A.O(e)}`))
         : A.wait(1));
     prom.push(A.wait(1).then(async () => {
         for (const item of Object.values(scanList)) {
@@ -747,7 +747,7 @@ async function runScanAll() {
         prom.push(A.wait(1).then(async () => {
             A.signal.throwIfAborted();
             if (doArp) {
-                await network.arpScan(arpcmd).catch((error) => {
+                await network.arpScan(arpcmd).catch(error => {
                     if (!A.signal.aborted) {
                         A.Wf('ARP discovery failed; continuing with IP ping: %O', error);
                     }
@@ -907,7 +907,7 @@ A.timer = [];
    });
 
  */
-process.on('uncaughtException', (err) => {
+process.on('uncaughtException', err => {
     A.W(`Uncaught Exception: ${err.message}`);
 });
 process.on('unhandledRejection', (reason, promise) => {
@@ -1025,7 +1025,7 @@ async function main(adapter) {
             if (!result || !Array.isArray(result.rows)) {
                 throw new Error('Cannot read BLE Gateway instances');
             }
-            return result.rows.map((row) => ({ ...row.value, _id: row.id }));
+            return result.rows.map(row => ({ ...row.value, _id: row.id }));
         });
     A.signal.throwIfAborted();
     automaticBluetoothUnavailable = !gatewayPlan.bleEnabled;
@@ -1182,11 +1182,11 @@ async function main(adapter) {
             item.id = item.name.endsWith('-') ? item.name.slice(0, -1) : item.name;
             if (['info', '_ExternalNetwork', '_uIPs', '_uBTs', '_allHere', '_isHere', '_notHere', '_nHere'].includes(item.id) ||
                 /^_UWZ\d*$/.test(item.id) ||
-                devices.some((existing) => existing.id === item.id)) {
+                devices.some(existing => existing.id === item.id)) {
                 A.Wf("Device '%s' conflicts with another or reserved object ID '%s'; skipping it without changing its ID", item.name, item.id);
                 continue;
             }
-            item.ip = (item.ip || []).map((i) => i.trim());
+            item.ip = (item.ip || []).map(i => i.trim());
             if (item.ip.length === 1 && !item.ip[0]) {
                 item.ip.splice(0, 1);
             }
@@ -1194,14 +1194,14 @@ async function main(adapter) {
                 A.W(`Incomplete service configuration for ${item.name}; skipping it`);
                 continue;
             }
-            if (configured.serviceKind === 'URL' && item.ip.some((url) => !/^https?:\/\//i.test(url))) {
+            if (configured.serviceKind === 'URL' && item.ip.some(url => !/^https?:\/\//i.test(url))) {
                 A.W(`Invalid HTTP(S) URL in service ${item.name}; skipping it`);
                 continue;
             }
             item.type = '';
             item.macs = item.macs ? item.macs : [];
             let mmacs = Array.isArray(item.macs) ? item.macs : item.macs.split(',');
-            mmacs = mmacs.map((i) => i.trim().toLowerCase());
+            mmacs = mmacs.map(i => i.trim().toLowerCase());
             if (mmacs.length === 1 && !mmacs[0]) {
                 mmacs.splice(0, 1);
             }
@@ -1224,7 +1224,7 @@ async function main(adapter) {
                 }
             }
             delete item.macs;
-            item.bluetooth = item.bluetooth.map((x) => x.trim().toLowerCase());
+            item.bluetooth = item.bluetooth.map(x => x.trim().toLowerCase());
             if (item.bluetooth.length === 1 && !item.bluetooth[0]) {
                 item.bluetooth.splice(0, 1);
             }
@@ -1287,7 +1287,7 @@ async function main(adapter) {
                         }
                     }
                 }
-                item.rip.forEach((ip) => ipList[ip] && ipList[ip] !== item
+                item.rip.forEach(ip => ipList[ip] && ipList[ip] !== item
                     ? A.W(`ip address ${ip} in ${item.name} was used already for another device ${ipList[ip].name}, this is forbidden!`)
                     : (ipList[ip] = item));
                 for (const ip of item.rip) {
@@ -1354,7 +1354,7 @@ async function main(adapter) {
         A.signal.throwIfAborted();
         const missingPing = await unavailablePingFamilies();
         if (missingPing.length) {
-            A.W(`System ping unavailable for ${missingPing.map((family) => `IPv${family}`).join(', ')}. Check the executable and permissions; see System Health and README.`);
+            A.W(`System ping unavailable for ${missingPing.map(family => `IPv${family}`).join(', ')}. Check the executable and permissions; see System Health and README.`);
         }
         A.signal.throwIfAborted();
         hierarchyReady = true;
@@ -1379,7 +1379,7 @@ async function main(adapter) {
             longuwz = Boolean(A.C.longuwz);
             lang = A.C.lang || '';
             if (A.C.latitude && A.C.longitude) {
-                const res = await A.get(`http://feed.alertspro.meteogroup.com/AlertsPro/AlertsProPollService.php?method=lookupCoord&lat=${A.C.latitude}&lon=${A.C.longitude}`, 2).catch((e) => A.W(`Culd not get UWZ Area ID: ${A.O(e)} for Laenge: ${A.C.longitude} Breite: ${A.C.latitude}`, null));
+                const res = await A.get(`http://feed.alertspro.meteogroup.com/AlertsPro/AlertsProPollService.php?method=lookupCoord&lat=${A.C.latitude}&lon=${A.C.longitude}`, 2).catch(e => A.W(`Culd not get UWZ Area ID: ${A.O(e)} for Laenge: ${A.C.longitude} Breite: ${A.C.latitude}`, null));
                 doUwz = res?.[0]?.AREA_ID ?? null;
                 if (doUwz && delayuwz > 0) {
                     A.I(`will scan UWZ with code ${doUwz} every ${delayuwz} minutes`);
@@ -1401,7 +1401,7 @@ async function main(adapter) {
             await scanHPs();
             void A.poll(scanHPs, printerDelay * 1000 * 60);
         }
-        A.I(`radar2 found ${Object.keys(scanList).length} devices in config (${Object.keys(scanList).join(', ')}) and ${Object.entries(scanList).filter((i) => !!i[1].enabled).length} enabled.`);
+        A.I(`radar2 found ${Object.keys(scanList).length} devices in config (${Object.keys(scanList).join(', ')}) and ${Object.entries(scanList).filter(i => !!i[1].enabled).length} enabled.`);
         A.I(`radar2 set use of noble(${!!bluetooth.hasNoble}), ble-gateway(${bluetooth.gateway || 'no'}), doArp(${doArp}), btid(${btid}) and doUwz(${doUwz},${delayuwz},${numuwz},${lang},${longuwz}).`);
         A.signal.throwIfAborted();
         const started = Date.now();

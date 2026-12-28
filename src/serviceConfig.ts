@@ -29,10 +29,10 @@ const groups = [
 const record = (value: unknown): value is Record<string, unknown> =>
     !!value && typeof value === 'object' && !Array.isArray(value);
 const addresses = (value: unknown): value is string | string[] =>
-    typeof value === 'string' || (Array.isArray(value) && value.every((part) => typeof part === 'string'));
+    typeof value === 'string' || (Array.isArray(value) && value.every(part => typeof part === 'string'));
 const validRow = (value: unknown): value is TypedService => record(value) && typeof value.name === 'string';
 const values = (value: unknown): string[] =>
-    addresses(value) ? (Array.isArray(value) ? value : value.split(',')).map((part) => part.trim()) : [];
+    addresses(value) ? (Array.isArray(value) ? value : value.split(',')).map(part => part.trim()) : [];
 
 /** Convert a typed currency value to individual codes without filtering historical codes.
  *
@@ -40,8 +40,8 @@ const values = (value: unknown): string[] =>
  */
 export function currencyCodes(input: string | string[]): string[] {
     return (Array.isArray(input) ? input : [input])
-        .flatMap((value) => value.split(','))
-        .map((value) => value.trim())
+        .flatMap(value => value.split(','))
+        .map(value => value.trim())
         .filter(Boolean);
 }
 
@@ -77,14 +77,14 @@ export function configuredServiceRows(config: unknown): ServiceRuntimeRow[] | nu
     if (!record(config) || !Array.isArray(config.devices) || !config.devices.every(validRow)) {
         return null;
     }
-    const rows: ServiceRuntimeRow[] = config.devices.map((row) => ({
+    const rows: ServiceRuntimeRow[] = config.devices.map(row => ({
         ...row,
         serviceKind: undefined,
         serviceDisplayName: undefined,
     }));
     for (const group of groups) {
         const list = config[group.key] ?? [];
-        if (!Array.isArray(list) || !list.every((row) => validRow(row) && addresses(row[group.field]))) {
+        if (!Array.isArray(list) || !list.every(row => validRow(row) && addresses(row[group.field]))) {
             return null;
         }
         for (const entry of list) {
@@ -135,7 +135,7 @@ export function migrateLegacyServices(config: unknown): Record<string, unknown> 
     }
     const devices: TypedService[] = [];
     for (const row of config.devices as TypedService[]) {
-        const group = groups.find((candidate) => candidate.kind === legacyServiceKind(row));
+        const group = groups.find(candidate => candidate.kind === legacyServiceKind(row));
         if (!group) {
             devices.push({ ...row });
             continue;
@@ -148,7 +148,7 @@ export function migrateLegacyServices(config: unknown): Record<string, unknown> 
         }
         // A legacy URL row may contain malformed URLs. Conversion must not disable its
         // otherwise valid monitoring by enforcing the explicit HTTP(S) format afterwards.
-        if (group.kind === 'URL' && values(row.ip).some((url) => !/^https?:\/\//i.test(url))) {
+        if (group.kind === 'URL' && values(row.ip).some(url => !/^https?:\/\//i.test(url))) {
             return null;
         }
         // Never overwrite an existing metadata field just because its name matches the new input.

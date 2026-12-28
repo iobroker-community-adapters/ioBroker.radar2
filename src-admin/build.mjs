@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 
@@ -46,9 +46,16 @@ const directory = join(root, 'admin', 'discovery');
 const output = join(directory, id);
 const configFile = join(root, 'admin', 'jsonConfig.json');
 const schema = JSON.parse(readFileSync(configFile, 'utf8'));
-const expected = new Map([['Discovery', 1], ['DeviceEditor', 1], ['ControllerChoice', 1], ['DeviceRowsValidation', 3]]);
+const expected = new Map([
+    ['Discovery', 1],
+    ['DeviceEditor', 1],
+    ['ControllerChoice', 1],
+    ['DeviceRowsValidation', 3],
+]);
 function update(node) {
-    if (!node || typeof node !== 'object') return;
+    if (!node || typeof node !== 'object') {
+        return;
+    }
     if (
         node.type === 'custom' &&
         typeof node.name === 'string' &&
@@ -56,16 +63,25 @@ function update(node) {
     ) {
         const component = node.name.split('/').at(-1);
         const remaining = expected.get(component) || 0;
-        if (!remaining) throw Error(`Unexpected or duplicate Radar2 component: ${component}`);
-        if (remaining === 1) expected.delete(component);
-        else expected.set(component, remaining - 1);
+        if (!remaining) {
+            throw Error(`Unexpected or duplicate Radar2 component: ${component}`);
+        }
+        if (remaining === 1) {
+            expected.delete(component);
+        } else {
+            expected.set(component, remaining - 1);
+        }
         node.name = `${remote}/Components/${component}`;
         node.url = `discovery/${id}/customComponents.js`;
     }
-    for (const child of Object.values(node)) update(child);
+    for (const child of Object.values(node)) {
+        update(child);
+    }
 }
 update(schema);
-if (expected.size) throw Error(`Missing component references: ${[...expected.keys()].join(', ')}`);
+if (expected.size) {
+    throw Error(`Missing component references: ${[...expected.keys()].join(', ')}`);
+}
 
 process.env.RADAR2_ADMIN_BUILD_ID = id;
 process.chdir(frontend);
@@ -77,7 +93,7 @@ if (!existsSync(join(output, 'customComponents.js')) || !existsSync(join(output,
 // Publish the schema only after the referenced build succeeded. Do not retain
 // previous generated artifacts in newly packed archives.
 const temporary = `${configFile}.tmp`;
-writeFileSync(temporary, JSON.stringify(schema, null, 2) + '\n');
+writeFileSync(temporary, `${JSON.stringify(schema, null, 2)}\n`);
 renameSync(temporary, configFile);
 const oldLayout = new Set([
     'customComponents.js',

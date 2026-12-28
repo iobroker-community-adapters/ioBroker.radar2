@@ -279,9 +279,11 @@ const expiredText: Record<string, string> = {
     'zh-cn': '所选结果已不可用。请重新搜索。',
 };
 function isResult(value: unknown): value is DiscoveryResult {
-    if (!value || typeof value !== 'object') return false;
+    if (!value || typeof value !== 'object') {
+        return false;
+    }
     const row = value as Record<string, unknown>;
-    return ['name', 'ip', 'macs', 'bluetooth', 'source', 'token'].every((key) => typeof row[key] === 'string');
+    return ['name', 'ip', 'macs', 'bluetooth', 'source', 'token'].every(key => typeof row[key] === 'string');
 }
 
 export default function Discovery(props: ConfigGenericProps) {
@@ -308,15 +310,15 @@ export default function Discovery(props: ConfigGenericProps) {
     const existing = validDraft ? props.data.devices : [];
     const filtered = useMemo(
         () =>
-            rows.filter((row) =>
-                [row.name, row.ip, row.macs, row.bluetooth, row.source].some((value) =>
+            rows.filter(row =>
+                [row.name, row.ip, row.macs, row.bluetooth, row.source].some(value =>
                     value.toLocaleLowerCase().includes(filter.toLocaleLowerCase()),
                 ),
             ),
         [rows, filter],
     );
-    const eligible = filtered.filter((row) => !isAlreadyConfigured(row, existing));
-    const choices = rows.filter((row) => selected.has(row.token) && !isAlreadyConfigured(row, existing));
+    const eligible = filtered.filter(row => !isAlreadyConfigured(row, existing));
+    const choices = rows.filter(row => selected.has(row.token) && !isAlreadyConfigured(row, existing));
     const scan = async (target: DiscoveryKind) => {
         const sequence = ++generation.current;
         cancelRequest.current?.abort();
@@ -341,7 +343,9 @@ export default function Discovery(props: ConfigGenericProps) {
                     controller.signal.addEventListener('abort', () => reject(new Error('Cancelled')), { once: true });
                 }),
             ])) as { native?: Record<string, unknown>; error?: string };
-            if (!mounted.current || sequence !== generation.current) return;
+            if (!mounted.current || sequence !== generation.current) {
+                return;
+            }
             const prefix = target === 'network' ? 'Network' : 'Bluetooth';
             const results = response?.native?.[`_discovered${prefix}`];
             if (!Array.isArray(results) || response.error) {
@@ -349,12 +353,17 @@ export default function Discovery(props: ConfigGenericProps) {
                 return;
             }
             setRows(results.filter(isResult));
+            // oxlint-disable-next-line typescript/no-base-to-string -- Retain the existing response conversion.
             setStatus(String(response.native?.[`_discovery${prefix}Status`] || ''));
         } catch {
-            if (mounted.current && sequence === generation.current) setError(true);
+            if (mounted.current && sequence === generation.current) {
+                setError(true);
+            }
         } finally {
             clearTimeout(timer);
-            if (mounted.current && sequence === generation.current) setLoading(false);
+            if (mounted.current && sequence === generation.current) {
+                setLoading(false);
+            }
         }
     };
     const open = (target: DiscoveryKind) => {
@@ -372,7 +381,9 @@ export default function Discovery(props: ConfigGenericProps) {
         setStatus('');
     };
     const add = () => {
-        if (!kind || loading || !validDraft || props.disabled) return;
+        if (!kind || loading || !validDraft || props.disabled) {
+            return;
+        }
         const devices = appendDiscoverySelection(existing, choices, kind, Date.now(), props.data);
         if (devices !== existing) {
             // Admin's normal config callback; only the devices attribute changes, no adapter object/state writes.
@@ -386,19 +397,25 @@ export default function Discovery(props: ConfigGenericProps) {
         close();
     };
     const toggle = (token: string) =>
-        setSelected((previous) => {
+        setSelected(previous => {
             const next = new Set(previous);
-            if (next.has(token)) next.delete(token);
-            else next.add(token);
+            if (next.has(token)) {
+                next.delete(token);
+            } else {
+                next.add(token);
+            }
             return next;
         });
-    const allVisible = eligible.length > 0 && eligible.every((row) => selected.has(row.token));
+    const allVisible = eligible.length > 0 && eligible.every(row => selected.has(row.token));
     const toggleVisible = () =>
-        setSelected((previous) => {
+        setSelected(previous => {
             const next = new Set(previous);
             for (const row of eligible) {
-                if (allVisible) next.delete(row.token);
-                else next.add(row.token);
+                if (allVisible) {
+                    next.delete(row.token);
+                } else {
+                    next.add(row.token);
+                }
             }
             return next;
         });
@@ -455,7 +472,10 @@ export default function Discovery(props: ConfigGenericProps) {
                 <DialogTitle id="radar-discovery-title">{kind === 'network' ? t[0] : t[1]}</DialogTitle>
                 <DialogContent dividers>
                     <Stack spacing={2}>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                        >
                             {t[15]}
                         </Typography>
                         <Stack
@@ -468,7 +488,7 @@ export default function Discovery(props: ConfigGenericProps) {
                                 size="small"
                                 label={t[3]}
                                 value={filter}
-                                onChange={(e) => setFilter(e.target.value)}
+                                onChange={e => setFilter(e.target.value)}
                                 disabled={loading}
                             />
                             <Button
@@ -480,14 +500,22 @@ export default function Discovery(props: ConfigGenericProps) {
                             </Button>
                         </Stack>
                         {loading ? (
-                            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }} role="status">
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                sx={{ alignItems: 'center' }}
+                                role="status"
+                            >
                                 <CircularProgress size={20} />
                                 <Typography>{t[12]}</Typography>
                             </Stack>
                         ) : error ? (
                             <Alert severity="error">{t[14]}</Alert>
                         ) : (
-                            <Typography role="status" variant="body2">
+                            <Typography
+                                role="status"
+                                variant="body2"
+                            >
                                 {status || `${rows.length} ${t[18]}`}
                             </Typography>
                         )}
@@ -506,7 +534,7 @@ export default function Discovery(props: ConfigGenericProps) {
                                                     slotProps={{ input: { 'aria-label': t[16] } }}
                                                     checked={allVisible}
                                                     indeterminate={
-                                                        !allVisible && eligible.some((row) => selected.has(row.token))
+                                                        !allVisible && eligible.some(row => selected.has(row.token))
                                                     }
                                                     disabled={!eligible.length}
                                                     onChange={toggleVisible}
@@ -526,7 +554,7 @@ export default function Discovery(props: ConfigGenericProps) {
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
-                                        {filtered.map((row) => {
+                                        {filtered.map(row => {
                                             const configured = isAlreadyConfigured(row, existing);
                                             return (
                                                 <TableRow
@@ -569,11 +597,17 @@ export default function Discovery(props: ConfigGenericProps) {
                     </Stack>
                 </DialogContent>
                 <DialogActions sx={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                    >
                         {t[17]}: {choices.length}
                     </Typography>
                     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                        <Button variant="outlined" onClick={close}>
+                        <Button
+                            variant="outlined"
+                            onClick={close}
+                        >
                             {t[11]}
                         </Button>
                         <Button

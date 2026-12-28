@@ -257,17 +257,17 @@ const words: Record<string, string[]> = {
     ],
 };
 const currencyRateHelp: Record<string, string> = {
-    "en": "Exchange rates show how much 1 EUR is worth in the selected currency.",
-    "de": "Die Wechselkurse geben an, wie viel 1 EUR in der ausgewählten Währung entspricht.",
-    "ru": "Курс показывает, сколько стоит 1 EUR в выбранной валюте.",
-    "pt": "As taxas de câmbio indicam quanto vale 1 EUR na moeda selecionada.",
-    "nl": "De wisselkoersen geven aan hoeveel 1 EUR waard is in de geselecteerde valuta.",
-    "fr": "Les taux de change indiquent la valeur de 1 EUR dans la devise sélectionnée.",
-    "it": "I tassi di cambio indicano quanto vale 1 EUR nella valuta selezionata.",
-    "es": "Los tipos de cambio indican cuánto vale 1 EUR en la divisa seleccionada.",
-    "pl": "Kursy wymiany pokazują, ile wart jest 1 EUR w wybranej walucie.",
-    "uk": "Курси показують, скільки коштує 1 EUR у вибраній валюті.",
-    "zh-cn": "汇率表示 1 EUR 等于所选货币的金额。"
+    en: 'Exchange rates show how much 1 EUR is worth in the selected currency.',
+    de: 'Die Wechselkurse geben an, wie viel 1 EUR in der ausgewählten Währung entspricht.',
+    ru: 'Курс показывает, сколько стоит 1 EUR в выбранной валюте.',
+    pt: 'As taxas de câmbio indicam quanto vale 1 EUR na moeda selecionada.',
+    nl: 'De wisselkoersen geven aan hoeveel 1 EUR waard is in de geselecteerde valuta.',
+    fr: 'Les taux de change indiquent la valeur de 1 EUR dans la devise sélectionnée.',
+    it: 'I tassi di cambio indicano quanto vale 1 EUR nella valuta selezionata.',
+    es: 'Los tipos de cambio indican cuánto vale 1 EUR en la divisa seleccionada.',
+    pl: 'Kursy wymiany pokazują, ile wart jest 1 EUR w wybranej walucie.',
+    uk: 'Курси показують, скільки коштує 1 EUR у вибраній валюті.',
+    'zh-cn': '汇率表示 1 EUR 等于所选货币的金额。',
 };
 const currencyReactivation: Record<string, string> = {
     en: 'Previously disabled currency group. Applying this dialog activates it when the settings are saved.',
@@ -297,18 +297,20 @@ const icon = (key: keyof typeof paths) => (
     </SvgIcon>
 );
 const text = (value: unknown): string =>
+    // oxlint-disable-next-line typescript/no-base-to-string -- Keep the display of legacy configuration values.
     Array.isArray(value) ? value.join(', ') : value === null || value === undefined ? '' : String(value);
 function rowList(data: Record<string, unknown>, kind: Kind): Row[] | null {
     const value = data[kind] ?? [];
-    return Array.isArray(value) && value.every((row) => row && typeof row === 'object' && !Array.isArray(row))
+    return Array.isArray(value) && value.every(row => row && typeof row === 'object' && !Array.isArray(row))
         ? value
         : null;
 }
 function runtimeName(name: unknown, kind?: Kind): string {
     let normalized = typeof name === 'string' ? name.trim().replace(/[\s.]/g, '_') : '';
     const prefix = kind === 'currencies' ? 'ECB' : kind === 'printers' ? 'HP' : '';
-    if (prefix && normalized && normalized !== prefix && !normalized.startsWith(prefix + '-'))
-        normalized = prefix + '-' + normalized;
+    if (prefix && normalized && normalized !== prefix && !normalized.startsWith(`${prefix}-`)) {
+        normalized = `${prefix}-${normalized}`;
+    }
     return normalized;
 }
 function normalizedId(name: unknown, kind?: Kind): string {
@@ -331,7 +333,7 @@ export default function ServiceEditor({
     const [draft, setDraft] = useState<Draft | null>(null);
     const [error, setError] = useState(false);
     const disabled = !!config.disabled;
-    const lists = Object.fromEntries(groups.map((kind) => [kind, rowList(config.data, kind)])) as Record<
+    const lists = Object.fromEntries(groups.map(kind => [kind, rowList(config.data, kind)])) as Record<
         Kind,
         Row[] | null
     >;
@@ -341,7 +343,9 @@ export default function ServiceEditor({
             index === null
                 ? { name: '', [valueKey[kind]]: kind === 'currencies' ? [] : '', enabled: -1 }
                 : lists[kind]?.[index];
-        if (!row) return;
+        if (!row) {
+            return;
+        }
         setError(false);
         setDraft({
             kind,
@@ -351,13 +355,15 @@ export default function ServiceEditor({
         });
     };
     const update = (field: string, value: unknown) =>
-        setDraft((current) => (current ? { ...current, row: { ...current.row, [field]: value } } : null));
+        setDraft(current => (current ? { ...current, row: { ...current.row, [field]: value } } : null));
     const saveRows = (kind: Kind, rows: Row[]) => {
         const next = { ...config.data, [kind]: rows };
         config.onChange(next, undefined, () => config.oContext.forceUpdate([kind], next));
     };
     const apply = () => {
-        if (!draft || disabled) return;
+        if (!draft || disabled) {
+            return;
+        }
         const { kind, index, original } = draft;
         // Reactivation requires an explicit Apply and the normal Admin Save.
         // Other edits or merely opening/canceling this dialog never change the flag.
@@ -375,22 +381,21 @@ export default function ServiceEditor({
         const name = runtimeName(row.name, kind);
         const rawValue = row[valueKey[kind]];
         const values = Array.isArray(rawValue) ? rawValue : typeof rawValue === 'string' ? rawValue.split(',') : [];
-        const input = values.some((value) => typeof value === 'string' && value.trim());
+        const input = values.some(value => typeof value === 'string' && value.trim());
         const valid =
             typeof row.name === 'string' &&
             name.length >= 2 &&
             input &&
-            (kind !== 'websites' ||
-                values.every((url) => typeof url === 'string' && /^https?:\/\//i.test(url.trim()))) &&
+            (kind !== 'websites' || values.every(url => typeof url === 'string' && /^https?:\/\//i.test(url.trim()))) &&
             (kind === 'currencies' || row.enabled === undefined || Number.isFinite(Number(row.enabled)));
         const otherIds = [
             ...((Array.isArray(config.data.devices) ? config.data.devices : []) as Row[])
                 .filter(Boolean)
-                .map((row) => normalizedId(row.name)),
-            ...groups.flatMap((type) =>
+                .map(row => normalizedId(row.name)),
+            ...groups.flatMap(type =>
                 (rowList(config.data, type) || [])
                     .filter((_, i) => type !== kind || i !== index)
-                    .map((row) => normalizedId(row.name, type)),
+                    .map(row => normalizedId(row.name, type)),
             ),
         ];
         const reserved = [
@@ -418,7 +423,7 @@ export default function ServiceEditor({
         saveRows(kind, index === null ? [...list, row] : list.map((item, i) => (i === index ? row : item)));
         setDraft(null);
     };
-    const rows = groups.flatMap((kind) => (lists[kind] || []).map((row, index) => ({ kind, row, index })));
+    const rows = groups.flatMap(kind => (lists[kind] || []).map((row, index) => ({ kind, row, index })));
     const columns = 'minmax(0, .8fr) minmax(0, 1fr) minmax(0, 2fr) 76px';
     return (
         <>
@@ -434,7 +439,7 @@ export default function ServiceEditor({
                 >
                     {addLabel}
                 </Button>
-                {groups.map((kind) => (
+                {groups.map(kind => (
                     <Button
                         key={kind}
                         variant="outlined"
@@ -449,14 +454,23 @@ export default function ServiceEditor({
                     </Button>
                 ))}
             </Box>
-            {groups.some((kind) => lists[kind] === null) && (
-                <Alert severity="warning" sx={{ mt: 1.5 }}>
+            {groups.some(kind => lists[kind] === null) && (
+                <Alert
+                    severity="warning"
+                    sx={{ mt: 1.5 }}
+                >
                     {t[18]}
                 </Alert>
             )}
             {rows.length > 0 && (
-                <Box data-radar-service-editor="true" sx={{ mt: 2, width: '100%', minWidth: 0 }}>
-                    <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 500 }}>
+                <Box
+                    data-radar-service-editor="true"
+                    sx={{ mt: 2, width: '100%', minWidth: 0 }}
+                >
+                    <Typography
+                        variant="subtitle1"
+                        sx={{ mb: 1, fontWeight: 500 }}
+                    >
                         {t[0]}
                     </Typography>
                     <Paper variant="outlined">
@@ -471,8 +485,12 @@ export default function ServiceEditor({
                                     borderColor: 'divider',
                                 }}
                             >
-                                {[t[5], t[4], t[6]].map((label) => (
-                                    <Typography key={label} variant="body2" sx={{ fontWeight: 500 }}>
+                                {[t[5], t[4], t[6]].map(label => (
+                                    <Typography
+                                        key={label}
+                                        variant="body2"
+                                        sx={{ fontWeight: 500 }}
+                                    >
                                         {label}
                                     </Typography>
                                 ))}
@@ -493,10 +511,16 @@ export default function ServiceEditor({
                                 }}
                             >
                                 <Typography variant="body2">{kindLabel(kind)}</Typography>
-                                <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                                <Typography
+                                    variant="body2"
+                                    sx={{ overflowWrap: 'anywhere' }}
+                                >
                                     {text(row.name)}
                                 </Typography>
-                                <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                                <Typography
+                                    variant="body2"
+                                    sx={{ overflowWrap: 'anywhere' }}
+                                >
                                     {text(row[valueKey[kind]])}
                                 </Typography>
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -522,11 +546,12 @@ export default function ServiceEditor({
                                                 aria-label={`${t[15]} ${kindLabel(kind)} ${text(row.name)}`}
                                                 onClick={() => {
                                                     const list = rowList(config.data, kind);
-                                                    if (list && JSON.stringify(list[index]) === JSON.stringify(row))
+                                                    if (list && JSON.stringify(list[index]) === JSON.stringify(row)) {
                                                         saveRows(
                                                             kind,
                                                             list.filter((_, i) => i !== index),
                                                         );
+                                                    }
                                                 }}
                                             >
                                                 {icon('delete')}
@@ -539,7 +564,12 @@ export default function ServiceEditor({
                     </Paper>
                 </Box>
             )}
-            <Dialog open={draft !== null} onClose={() => setDraft(null)} fullWidth maxWidth="sm">
+            <Dialog
+                open={draft !== null}
+                onClose={() => setDraft(null)}
+                fullWidth
+                maxWidth="sm"
+            >
                 {draft && (
                     <>
                         <DialogTitle>{kindLabel(draft.kind)}</DialogTitle>
@@ -551,11 +581,14 @@ export default function ServiceEditor({
                                     fullWidth
                                     label={t[4]}
                                     value={text(draft.row.name)}
-                                    onChange={(event) => update('name', event.target.value)}
+                                    onChange={event => update('name', event.target.value)}
                                 />
                                 {draft.kind === 'currencies' ? (
                                     <Box>
-                                        <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ mb: 0.5 }}
+                                        >
                                             {t[8]}
                                         </Typography>
                                         <CurrencySelect
@@ -564,7 +597,11 @@ export default function ServiceEditor({
                                             attr="codes"
                                             onChange={(_, codes) => update('codes', codes)}
                                         />
-                                        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{ mt: 1 }}
+                                        >
                                             {currencyRateHelp[I18n.getLanguage()] || currencyRateHelp.en}
                                         </Typography>
                                     </Box>
@@ -573,7 +610,7 @@ export default function ServiceEditor({
                                         fullWidth
                                         label={draft.kind === 'websites' ? t[7] : t[9]}
                                         value={text(draft.row[valueKey[draft.kind]])}
-                                        onChange={(event) => update(valueKey[draft.kind], event.target.value)}
+                                        onChange={event => update(valueKey[draft.kind], event.target.value)}
                                     />
                                 )}
                                 {draft.kind === 'currencies' ? (
@@ -587,12 +624,15 @@ export default function ServiceEditor({
                                         fullWidth
                                         label={draft.kind === 'websites' ? t[10] : t[11]}
                                         value={text(draft.row.enabled ?? -1)}
-                                        onChange={(event) => update('enabled', event.target.value)}
+                                        onChange={event => update('enabled', event.target.value)}
                                         helperText={draft.kind === 'websites' ? t[16] : undefined}
                                     />
                                 )}
                                 {draft.kind === 'printers' && (
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography
+                                        variant="body2"
+                                        color="text.secondary"
+                                    >
                                         {t[17]}
                                     </Typography>
                                 )}
@@ -600,7 +640,11 @@ export default function ServiceEditor({
                         </DialogContent>
                         <DialogActions>
                             <Button onClick={() => setDraft(null)}>{t[12]}</Button>
-                            <Button variant="contained" disabled={disabled} onClick={apply}>
+                            <Button
+                                variant="contained"
+                                disabled={disabled}
+                                onClick={apply}
+                            >
                                 {t[13]}
                             </Button>
                         </DialogActions>

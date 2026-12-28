@@ -16,6 +16,6 @@ function isEmptyDeviceRow(row) {
         }
         return value != null;
     };
-    return !['name', 'ip', 'macs', 'bluetooth'].some((field) => hasValue(row[field]));
+    return !['name', 'ip', 'macs', 'bluetooth'].some(field => hasValue(row[field]));
 }
 //# sourceMappingURL=deviceRowValidation.js.map
