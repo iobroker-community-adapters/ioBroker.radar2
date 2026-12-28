@@ -140,8 +140,9 @@ sudo setcap cap_net_raw=p /usr/sbin/arp-scan
 
 A successful scan returning zero devices is not a permission error. Normal IP ping continues if ARP capture lacks permission.
 
-There is a standard command line `-lgq --retry=5 --timeout=400` defined which would scan on all IPv4 interfaces all 254 addresses if it won't answer within 400ms it would retry 5 times!
-If you need to scan s specific interface only you can add for example ` --interface=br0` but normally bridge interfaces are used now rightfully, but still in docker environments iot might be necessary.The repeat=5 can be changed to 6 or 7 for better detection, above 7 I did not find improvement! The same is with the timeout, above 500 I could not find any improvement. 
+The default **ARP scan arguments** are `-lgq --retry=5 --timeout=400`. The retry setting limits the total attempts per host, and the timeout is the initial response timeout in milliseconds. By default, Radar2 scans its eligible IPv4 interfaces. To restrict scanning to a specific interface, append e.g. `--interface=br0` or `--interface=wlan0`.
+
+If ARP scanning causes problems on a Wi-Fi network, you can optionally append `--interval=<milliseconds>` to the existing ARP scan arguments to reduce the rate at which requests are sent. Start with a small increase and check the scan duration and results. Large intervals can make scans time out: `--interval=200` takes about 51 seconds for one pass over a /24 network, before further attempts. Radar2 limits execution of the ARP command to 60 seconds. Leave the default arguments unchanged unless tuning is necessary. For more details, see the [arp-scan manual](https://manpages.debian.org/trixie/arp-scan/arp-scan.1.en.html).
 
 ### Tip for those moving from radar to radar2-adapter or from machine one to another machine
 
