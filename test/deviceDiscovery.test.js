@@ -61,6 +61,7 @@ describe('device discovery', () => {
     it('localizes German search status and preserves English fallback', () => {
         assert.equal(discoveryStatusText('ARP scan completed','de'),'ARP-Suche abgeschlossen');
         assert.equal(discoveryStatusText('ARP scan completed','en'),'ARP scan completed');
+        assert.equal(discoveryStatusText('cached (30-second cooldown) · ARP package missing (reinstall Radar2)','de'),'Zwischenergebnis (30 s Wartezeit) · Netzwerksuche: arp-scan fehlt (Radar2 erneut installieren)');
     });
     it('allows only explicitly configured shell-safe ARP arguments on demand', () => {
         assert.equal(explicitArpArguments('-lgq --retry=5 --timeout=400'),'-lgq --retry=5 --timeout=400');

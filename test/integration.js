@@ -56,6 +56,7 @@ tests.integration(path.join(__dirname, '..'), {
                     assert.equal((await fromAdmin('addSelectedDiscovery','network')).error,'denied');
                     await harness.objects.setObjectAsync(admin,adminObject);
                     assert.equal((await fromAdmin('repairL2pingPermission','confirm','system.user.admin')).error,'denied');
+                    assert.equal((await fromAdmin('repairL2pingPermission','confirm',user)).error,'denied');
                 } finally {
                     if(previousGroup)await harness.objects.setObjectAsync(groupId,previousGroup);
                     await harness.objects.delObjectAsync(admin);

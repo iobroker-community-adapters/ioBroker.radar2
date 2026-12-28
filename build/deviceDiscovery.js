@@ -513,6 +513,7 @@ function discoveryStatusText(status, language) {
             'ARP scan completed': 'ARP-Suche abgeschlossen',
             'ARP failed': 'ARP-Suche fehlgeschlagen',
             'ARP unavailable/disabled': 'ARP nicht verfügbar/deaktiviert',
+            'ARP package missing (reinstall Radar2)': 'Netzwerksuche: arp-scan fehlt (Radar2 erneut installieren)',
             'BLE Gateway unavailable': 'BLE Gateway nicht verfügbar',
             'BLE Gateway scan requested': 'BLE-Gateway-Suche beendet',
             'BLE Gateway failed': 'BLE-Gateway-Suche fehlgeschlagen',
@@ -523,6 +524,9 @@ function discoveryStatusText(status, language) {
             'BLE unavailable': 'BLE nicht verfügbar',
         },
     };
-    return translations[language]?.[status] || status;
+    return status
+        .split(' · ')
+        .map((part) => translations[language]?.[part] || part)
+        .join(' · ');
 }
 //# sourceMappingURL=deviceDiscovery.js.map

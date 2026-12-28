@@ -38,12 +38,14 @@ const discovery = new deviceDiscovery_1.DeviceDiscovery();
 const scanLock = new deviceDiscovery_1.DiscoveryScanLock();
 let stopTemporaryGateway;
 const lastDiscoveryScan = { network: 0, bluetooth: 0 };
+const lastDiscoveryStatus = { network: '', bluetooth: '' };
 let lastDiscoveryAdd = 0;
 let emptyGateway = '';
 let automaticBluetoothUnavailable = false;
 let discoveryOnly = false;
 let explicitDiscovery = false;
 let discoveryArpArgs = '';
+let discoveryArpUnavailable = 'ARP unavailable/disabled';
 const blockedParents = new Set();
 const pendingObservations = new Set();
 let repairingSystemPermission = false;
@@ -57,23 +59,26 @@ async function adminInstance(from) {
     const object = await A.adapter.getForeignObjectAsync(from).catch(() => null);
     return object?.type === 'instance' ? object : null;
 }
-async function mayReadAdminDiscovery(message) {
+async function mayReadAdminDiscovery(message, repair = false) {
     if (!(0, deviceDiscovery_1.isAdminMessageSender)(message.from)) {
         return false;
     }
-    const instance = message.user === undefined ? await adminInstance(message.from) : null;
+    const instance = repair || message.user === undefined ? await adminInstance(message.from) : null;
     const principal = (0, deviceDiscovery_1.discoveryPrincipal)(message, instance);
     if (!principal) {
         return false;
     }
+    const authorize = (user, group) => repair
+        ? (0, bluetoothPermission_1.mayRepairBluetooth)({ ...message, message: message.message }, instance, user, group)
+        : (0, deviceDiscovery_1.mayReadDiscovery)(message, instance, user, group);
     if (principal === 'system.user.admin') {
-        return true;
+        return authorize();
     }
     const [user, group] = await Promise.all([
         A.adapter.getForeignObjectAsync(principal).catch(() => null),
         A.adapter.getForeignObjectAsync('system.group.administrator').catch(() => null),
     ]);
-    return (0, deviceDiscovery_1.mayReadDiscovery)(message, instance, user?.type === 'user' ? user : null, group?.type === 'group' ? group : null);
+    return authorize(user?.type === 'user' ? user : null, group?.type === 'group' ? group : null);
 }
 async function unavailablePingFamilies() {
     if (!pingHealthCheck) {
@@ -197,10 +202,9 @@ A.init(module, {
                     : bluetooth.l2pingPermissionMissing;
             const repair = arp ? bluetoothPermission_1.repairArpScanPermission : hci ? bluetoothPermission_1.repairHcitoolPermission : bluetoothPermission_1.repairL2pingPermission;
             const program = arp ? 'ARP scan' : hci ? 'hcitool' : 'Bluetooth';
-            if (!(0, bluetoothPermission_1.mayRepairBluetooth)(message) ||
-                repairingSystemPermission ||
+            if (repairingSystemPermission ||
                 !missing() ||
-                !(0, deviceDiscovery_1.hasAuthenticatedAdminInstance)(message.from, await adminInstance(message.from)) ||
+                !(await mayReadAdminDiscovery(message, true)) ||
                 repairingSystemPermission ||
                 !missing() ||
                 A.signal.aborted) {
@@ -693,7 +697,7 @@ async function refreshDiscovery(kind) {
         return response('busy (refresh after scan)');
     }
     if (Date.now() - lastDiscoveryScan[kind] < 30_000) {
-        return response('cached (30-second cooldown)');
+        return response(['cached (30-second cooldown)', lastDiscoveryStatus[kind]].filter(Boolean).join(' · '));
     }
     lastDiscoveryScan[kind] = Date.now();
     const status = [];
@@ -713,7 +717,7 @@ async function refreshDiscovery(kind) {
                     }));
                 }
                 else {
-                    status.push('ARP unavailable/disabled');
+                    status.push(discoveryArpUnavailable);
                 }
             }
             else {
@@ -757,7 +761,8 @@ async function refreshDiscovery(kind) {
         }
     });
     await task;
-    return response(status.join(' · '));
+    lastDiscoveryStatus[kind] = status.join(' · ');
+    return response(lastDiscoveryStatus[kind]);
 }
 async function runScanAll() {
     A.signal.throwIfAborted();
@@ -1181,8 +1186,12 @@ async function main(adapter) {
     // A one-shot administrator request may use explicitly configured ARP arguments even
     // when the legacy knownIPs list disables periodic ARP. No default scan is added.
     const configuredDiscoveryArp = (0, deviceDiscovery_1.explicitArpArguments)(A.C.arp_scan_cmd);
-    if (configuredDiscoveryArp && (doArp || ((await testLinux('arp-scan')) && (await A.exec('arp-scan --version'))))) {
+    const discoveryArpInstalled = !!doArp || (await testLinux('arp-scan'));
+    if (configuredDiscoveryArp && (doArp || (discoveryArpInstalled && (await A.exec('arp-scan --version'))))) {
         discoveryArpArgs = configuredDiscoveryArp;
+    }
+    else if (process.platform === 'linux' && !discoveryArpInstalled) {
+        discoveryArpUnavailable = 'ARP package missing (reinstall Radar2)';
     }
     A.D(`radar2 set to scan every ${A.C.scandelay} seconds and printers every ${printerDelay} minutes.`);
     suBt = Boolean(A.C.suBT);

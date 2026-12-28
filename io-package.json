@@ -142,7 +142,7 @@
     "dataSource": "push",
     "messagebox": true,
     "supportedMessages": { "health": true, "deviceManager": true },
-    "osDependencies": { "linux": ["iputils-ping"] },
+    "osDependencies": { "linux": ["iputils-ping", "arp-scan"] },
     "adminUI": {
       "config": "json"
     },
