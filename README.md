@@ -221,24 +221,16 @@ The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run bui
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-- (@Voodoo2man) Restored per-device monitoring and configurable away delays in seconds, including when adding discovered devices.
-- (@Voodoo2man) Consolidated device and service settings, added individual service polling intervals, and improved responsive discovery and permission layouts, including manual SSH repair guidance. Added automatic Linux arp-scan installation, a built-in cross-platform network search fallback, and permission repairs for authenticated administrator-group members.
-- (@Voodoo2man) Replaced the weather warning text flag with a Short/Detailed selector and corrected the interpretation of legacy string and boolean settings.
-- (@Voodoo2man) Displayed known IP and Bluetooth addresses as editable chips with validated multi-address paste and preserved existing configuration formats.
-- (@Voodoo2man) Simplified Bluetooth source selection with an automatic mode, detected local controllers and BLE Gateway instances while preserving existing configurations.
-- (@Voodoo2man) Refreshed the adapter icon.
-- (@Voodoo2man) Simplified device editing with one labeled Add device button below the list without a duplicate settings view and prevented saving empty device rows.
-- (@Voodoo2man) Added country and currency selection for ECB groups, preserving existing and historical currency codes and removing the redundant per-group enable control.
-- (@Voodoo2man) Added dedicated website, currency and legacy printer dialogs and a combined additional-services list on the Devices tab, with optional, non-destructive configuration conversion.
-- (@Voodoo2man) Replaced the legacy settings page with the native Admin JSONConfig interface.
-- (@Voodoo2man) Added read-only Device Manager cards and live presence information for configured monitors.
-- (@Voodoo2man) Added searchable network and Bluetooth device discovery in settings, with automatic address population and a bounded on-demand search for an empty instance.
-- (@Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy: former parent states are now channels, with their values moved to child states. References to the former parent states in scripts, aliases, VIS, scenes and history configurations must be updated; see the migration table above. Existing leaf IDs remain unchanged.
-- (@Voodoo2man) Migrated the adapter backend to TypeScript and gave the data points meaningful localized names while preserving personalized names.
-- (@Voodoo2man) Preserved existing child values, settings and legacy migration information, and safely removed adapter-owned objects of devices deleted from the configuration.
-- (@Voodoo2man) Added System Health findings and administrator-triggered repairs for missing classic Bluetooth, legacy hcitool BLE and ARP scan socket permissions.
-- (@Voodoo2man) Replaced the outdated native ping dependency with system ping and added diagnostics for missing or unusable ping utilities, including Docker setup guidance.
-- (@Voodoo2man) Made network discovery more robust with bounded requests and non-overlapping scans, and updated vulnerable dependencies.
+- (@Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy: former parent states are now channels, with their values moved to child states. References in scripts, aliases, VIS, scenes and history configurations must be updated; see the migration table above. Existing leaf IDs remain unchanged.
+- (@Voodoo2man) Migrated the entire adapter backend to TypeScript and updated vulnerable dependencies.
+- (@Voodoo2man) Modernized the responsive settings interface, simplified device editing and address entry, and refreshed the adapter icon.
+- (@Voodoo2man) Added network and Bluetooth device discovery with multi-selection and automatic address entry, including a built-in network search when arp-scan is unavailable.
+- (@Voodoo2man) Simplified Bluetooth source selection with automatic detection of local controllers and BLE Gateway instances.
+- (@Voodoo2man) Added configurable per-device away delays in seconds and individual polling intervals for websites, currency exchange rates and HP printer ink monitoring.
+- (@Voodoo2man) Simplified website, currency, printer and weather warning settings, including currency/country selection and weather warning detail.
+- (@Voodoo2man) Added Device Manager cards with live presence information for configured monitors.
+- (@Voodoo2man) Improved network and Bluetooth diagnostics in System Health, including guided permission repair and automatic Linux arp-scan installation.
+- (@Voodoo2man) Added meaningful localized data point names, preserved existing custom names and settings, and safely removed adapter-owned objects for deleted devices.
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 
