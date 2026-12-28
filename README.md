@@ -186,7 +186,11 @@ If you do not want these devices listed as unknown, add their addresses to the r
 
 Also new is that intervals for HP-Printer, ECB-, UWZ- and normal scans can be defined separately. In the weather warning row on **Devices**, edit the warning text and choose Short or Detailed. The existing strings `false` and `true` and legacy boolean values remain supported; unknown old values use Short until explicitly changed.
 
+<a id="migration-of-parent-states"></a>
+
 ## Breaking change: migration of states with child objects (next release)
+
+When upgrading from a 2.x or earlier version to the 3.0 migration release (including its prereleases), Admin displays a specific warning with a link to this guide and asks for confirmation.
 
 **Before upgrading, create an ioBroker backup and review scripts, aliases, visualization widgets, scenes, history settings and other integrations that reference the old parent states.** A state must be a leaf in the ioBroker object tree. Radar2 formerly stored both a value and children at the same object ID. The next release converts those parent objects into channels at the **same object IDs**, retaining the existing child IDs. The values previously stored directly at the parent IDs are now available at the following states. Direct reads and subscriptions to the former parent states **must be adapted**.
 
@@ -229,7 +233,7 @@ The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run bui
 - (@Voodoo2man) Added configurable per-device away delays in seconds and individual polling intervals for websites, currency exchange rates and HP printer ink monitoring.
 - (@Voodoo2man) Simplified website, currency, printer and weather warning settings, including currency/country selection and weather warning detail.
 - (@Voodoo2man) Added Device Manager cards with live presence information for configured monitors.
-- (@Voodoo2man) Improved network and Bluetooth diagnostics in System Health, including guided permission repair and automatic Linux arp-scan installation.
+- (@Voodoo2man) Switched to system ping and improved network and Bluetooth diagnostics in System Health, including guided permission repair and automatic Linux arp-scan installation.
 - (@Voodoo2man) Added meaningful localized data point names, preserved existing custom names and settings, and safely removed adapter-owned objects for deleted devices.
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
