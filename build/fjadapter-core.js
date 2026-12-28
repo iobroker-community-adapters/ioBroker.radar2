@@ -204,7 +204,7 @@ function createAdapter(options, main) {
         if (callbacks.stateChange && (!state || state.from !== `system.adapter.${adapter.namespace}`)) {
             setImmediate(() => {
                 if (!stopping) {
-                    Promise.resolve(callbacks.stateChange(id, state)).catch((err) => MyAdapter.W(`Error in StateChange for ${id}: ${MyAdapter.O(err)}`));
+                    Promise.resolve(callbacks.stateChange(id, state)).catch(err => MyAdapter.W(`Error in StateChange for ${id}: ${MyAdapter.O(err)}`));
                 }
             });
         }
@@ -216,9 +216,9 @@ function createAdapter(options, main) {
             delete stateNames[id];
         }
     });
-    adapter.on('message', (message) => {
+    adapter.on('message', message => {
         if (!stopping && message && message.command !== 'send' && callbacks.onMessage) {
-            void Promise.resolve(callbacks.onMessage(message)).catch((error) => adapter.log.warn(String(error)));
+            void Promise.resolve(callbacks.onMessage(message)).catch(error => adapter.log.warn(String(error)));
         }
         else if (!stopping && message?.message && message.command === 'send') {
             adapter.log.info('send command');
@@ -317,7 +317,7 @@ class MyAdapter {
             options.startkey = (name.startsWith('system.') ? '' : this.ain) + prefix;
             options.endkey = `${options.startkey}\u9999`;
         }
-        return adapter.getObjectListAsync(options).then((res) => res?.rows || [], () => []);
+        return adapter.getObjectListAsync(options).then(res => res?.rows || [], () => []);
     }
     static async initAdapter() {
         try {
@@ -453,10 +453,10 @@ class MyAdapter {
     static split(x, s) {
         return String(x)
             .split(s)
-            .map((x) => x.trim());
+            .map(x => x.trim());
     }
     static trim(x) {
-        return Array.isArray(x) ? x.map((v) => String(v).trim()) : String(x).trim();
+        return Array.isArray(x) ? x.map(v => String(v).trim()) : String(x).trim();
     }
     static toNumber(value) {
         return isNaN(Number(value)) ? 0 : Number(value);
@@ -468,10 +468,10 @@ class MyAdapter {
         return JSON.parse(JSON.stringify(value));
     }
     static async nextTick(value) {
-        return new Promise((resolve) => process.nextTick(() => resolve(value)));
+        return new Promise(resolve => process.nextTick(() => resolve(value)));
     }
     static async resolve(value) {
-        return new Promise((resolve) => process.nextTick(() => resolve(value)));
+        return new Promise(resolve => process.nextTick(() => resolve(value)));
     }
     static async reject(value) {
         await this.nextTick();
@@ -480,7 +480,7 @@ class MyAdapter {
     static async wait(time, arg) {
         return time < 0
             ? this.nextTick(arg)
-            : new Promise((resolve) => setTimeout(() => resolve(arg), this.toInteger(time)));
+            : new Promise(resolve => setTimeout(() => resolve(arg), this.toInteger(time)));
     }
     static async Ptime(promise, arg) {
         const start = Date.now();
@@ -598,7 +598,7 @@ class MyAdapter {
             // No new requests, scans or writes can begin once unloading starts.
             stopping = true;
             lifecycle.abort();
-            this.timer.forEach((timer) => clearInterval(timer));
+            this.timer.forEach(timer => clearInterval(timer));
             this.timer = [];
             cleanup = (async () => {
                 try {
@@ -607,7 +607,7 @@ class MyAdapter {
                 finally {
                     await callbacks?.onStop?.(dostop);
                 }
-            })().catch((error) => {
+            })().catch(error => {
                 this.W(`Adapter cleanup failed: ${this.O(error)}`);
             });
         }
@@ -688,7 +688,7 @@ class MyAdapter {
                 endkey: `${prefix.slice(0, -1)}/`,
                 include_docs: false,
             });
-            if (children.rows.some((row) => row.id.startsWith(prefix))) {
+            if (children.rows.some(row => row.id.startsWith(prefix))) {
                 throw new Error('Replacement state has child objects');
             }
             blockedTargets.delete(localId);
@@ -848,7 +848,7 @@ class MyAdapter {
     }
     static async isLinuxApp(name) {
         return ((0, node_os_1.platform)() === 'linux' &&
-            this.exec(`!which ${name}`).then((x) => x.length >= name.length, () => false));
+            this.exec(`!which ${name}`).then(x => x.length >= name.length, () => false));
     }
 }
 function adapterMethod(name) {

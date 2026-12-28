@@ -34,7 +34,7 @@ const translated = (label: Localized) => label[I18n.getLanguage()] || label.en;
 export default function PermissionDiagnostics(props: ConfigGenericProps) {
     const lang = I18n.getLanguage();
     const t = permissionDialogWords[lang] || permissionDialogWords.en;
-    const instance = props.oContext.adapterName + '.' + props.oContext.instance;
+    const instance = `${props.oContext.adapterName}.${props.oContext.instance}`;
     const [busy, setBusy] = useState(false);
     const [confirm, setConfirm] = useState<Definition | null>(null);
     const [notice, setNotice] = useState<Notice | null>(null);
@@ -42,6 +42,7 @@ export default function PermissionDiagnostics(props: ConfigGenericProps) {
     const generation = useRef(0);
     const running = useRef(false);
     useEffect(() => {
+        // oxlint-disable-next-line react/set-state-in-effect -- Preserve synchronization of existing state with external configuration or instance changes.
         setConfirm(null);
         setNotice(null);
         setBusy(false);
@@ -71,8 +72,9 @@ export default function PermissionDiagnostics(props: ConfigGenericProps) {
             !response ||
             (response.result !== 'missing' && response.result !== 'ok') ||
             response.missing !== (response.result === 'missing')
-        )
+        ) {
             throw Error('Invalid status');
+        }
         return response as Status;
     };
     const show = (next: Notice) => {
@@ -92,7 +94,9 @@ export default function PermissionDiagnostics(props: ConfigGenericProps) {
         };
     };
     const run = async (row: Definition, repair: boolean, confirmed = false) => {
-        if (disabled || running.current) return;
+        if (disabled || running.current) {
+            return;
+        }
         running.current = true;
         const id = ++generation.current;
         setBusy(true);
@@ -101,7 +105,9 @@ export default function PermissionDiagnostics(props: ConfigGenericProps) {
         try {
             if (!confirmed) {
                 const s = await status(row);
-                if (id !== generation.current) return;
+                if (id !== generation.current) {
+                    return;
+                }
                 const info = noticeFor(row, s);
                 if (repair && s.missing && (s.platform || hostPlatform) === 'linux') {
                     setConfirm(row);
@@ -112,14 +118,18 @@ export default function PermissionDiagnostics(props: ConfigGenericProps) {
                 const response = (await request(row.repair.command, 'confirm')) as
                     | { result?: string; error?: string }
                     | undefined;
-                if (id !== generation.current) return;
+                if (id !== generation.current) {
+                    return;
+                }
                 if (response?.result === 'ok' && !response.error) {
                     show({ row, text: translated(row.repair.result.ok), severity: 'success' });
                 } else {
                     // A rejected or failed repair does not itself prove a missing permission.
                     // Read the current status again before offering an explicitly manual command.
                     const s = await status(row);
-                    if (id !== generation.current) return;
+                    if (id !== generation.current) {
+                        return;
+                    }
                     const info = noticeFor(row, s);
                     const text =
                         response?.error === 'denied'
@@ -129,7 +139,9 @@ export default function PermissionDiagnostics(props: ConfigGenericProps) {
                 }
             }
         } catch {
-            if (id === generation.current) show({ row, text: t[9], severity: 'error' });
+            if (id === generation.current) {
+                show({ row, text: t[9], severity: 'error' });
+            }
         } finally {
             if (id === generation.current) {
                 running.current = false;
@@ -180,15 +192,29 @@ export default function PermissionDiagnostics(props: ConfigGenericProps) {
                     >
                         {translated(row.title)}
                     </Typography>
-                    <Button color="primary" variant="outlined" disabled={disabled} onClick={() => void run(row, false)}>
+                    <Button
+                        color="primary"
+                        variant="outlined"
+                        disabled={disabled}
+                        onClick={() => void run(row, false)}
+                    >
                         {translated(row.check.label)}
                     </Button>
-                    <Button variant="outlined" disabled={disabled} onClick={() => void run(row, true)}>
+                    <Button
+                        variant="outlined"
+                        disabled={disabled}
+                        onClick={() => void run(row, true)}
+                    >
                         {translated(row.repair.label)}
                     </Button>
                 </Box>
             ))}
-            <Dialog open={!!confirm} onClose={() => setConfirm(null)} fullWidth maxWidth="sm">
+            <Dialog
+                open={!!confirm}
+                onClose={() => setConfirm(null)}
+                fullWidth
+                maxWidth="sm"
+            >
                 <DialogTitle>{confirm && translated(confirm.repair.label)}</DialogTitle>
                 <DialogContent>
                     <Alert severity="warning">{confirm && translated(confirm.repair.confirm.text)}</Alert>
@@ -224,16 +250,28 @@ export default function PermissionDiagnostics(props: ConfigGenericProps) {
                 }}
             >
                 <DialogTitle sx={{ overflowWrap: 'anywhere' }}>{notice && translated(notice.row.title)}</DialogTitle>
-                <DialogContent dividers sx={{ px: { xs: 1.5, sm: 3 } }}>
+                <DialogContent
+                    dividers
+                    sx={{ px: { xs: 1.5, sm: 3 } }}
+                >
                     {notice && <Alert severity={notice.severity}>{notice.text}</Alert>}
                     {guide && (
-                        <Typography sx={{ mt: 2, whiteSpace: 'pre-line' }} variant="body2">
+                        <Typography
+                            sx={{ mt: 2, whiteSpace: 'pre-line' }}
+                            variant="body2"
+                        >
                             {guide}
                         </Typography>
                     )}
                     {command && (
-                        <Stack spacing={1.5} sx={{ mt: 2, minWidth: 0 }}>
-                            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                        <Stack
+                            spacing={1.5}
+                            sx={{ mt: 2, minWidth: 0 }}
+                        >
+                            <Typography
+                                variant="subtitle1"
+                                sx={{ fontWeight: 600 }}
+                            >
                                 {t[3]}
                             </Typography>
                             <Typography variant="body2">{t[4]}</Typography>
@@ -253,7 +291,10 @@ export default function PermissionDiagnostics(props: ConfigGenericProps) {
                                     },
                                 }}
                             />
-                            <Button variant="contained" onClick={() => setCopied(Utils.copyToClipboard(command))}>
+                            <Button
+                                variant="contained"
+                                onClick={() => setCopied(Utils.copyToClipboard(command))}
+                            >
                                 {t[5]}
                             </Button>
                             {copied !== undefined && (
@@ -263,7 +304,10 @@ export default function PermissionDiagnostics(props: ConfigGenericProps) {
                     )}
                 </DialogContent>
                 <DialogActions>
-                    <Button variant="outlined" onClick={() => setNotice(null)}>
+                    <Button
+                        variant="outlined"
+                        onClick={() => setNotice(null)}
+                    >
                         {t[2]}
                     </Button>
                 </DialogActions>

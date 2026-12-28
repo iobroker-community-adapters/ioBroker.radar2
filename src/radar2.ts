@@ -223,10 +223,8 @@ async function unavailablePingFamilies(): Promise<number[]> {
                 }
             }
         }
-        pingHealthCheck = Promise.all(
-            [...families].map(async (family) => ((await checkSystemPing(family)) ? 0 : family)),
-        )
-            .then((results) => results.filter(Boolean))
+        pingHealthCheck = Promise.all([...families].map(async family => ((await checkSystemPing(family)) ? 0 : family)))
+            .then(results => results.filter(Boolean))
             .finally(() => {
                 pingHealthCheck = undefined;
             });
@@ -236,7 +234,7 @@ async function unavailablePingFamilies(): Promise<number[]> {
 
 function observe(task: Promise<void>): void {
     // ARP and Bluetooth events are asynchronous even though their emitter has finished.
-    const pending = task.catch((error) => {
+    const pending = task.catch(error => {
         if (!A.signal.aborted) {
             A.Wf('Device observation failed: %O', error);
         }
@@ -249,7 +247,7 @@ A.init(
     module,
     {
         name: 'radar2',
-        onUnload: async (how) => {
+        onUnload: async how => {
             hierarchyReady = false;
             // Stop accepting observations before closing the resources. Cleanup both
             // independently, even if one of them raises an exception.
@@ -267,7 +265,7 @@ A.init(
             }
             return A.If('Unload adapter now with %s', how);
         },
-        onMessage: async (message) => {
+        onMessage: async message => {
             if (message.command.startsWith('dm:') || !message.callback || A.signal.aborted) {
                 return;
             }
@@ -313,7 +311,7 @@ A.init(
                 }
                 const missing = await unavailablePingFamilies();
                 if (missing.length) {
-                    const versions = missing.map((family) => `IPv${family}`).join(', ');
+                    const versions = missing.map(family => `IPv${family}`).join(', ');
                     findings.push({
                         check: 'systemPingUnavailable',
                         severity: 'warning',
@@ -431,14 +429,14 @@ async function xmlParseString<T>(body: string): Promise<T | null> {
             explicitArray: false,
             trim: true,
             tagNameProcessors: [
-                (item) => {
+                item => {
                     const parts = item.split(':');
                     return parts.length === 2 ? parts[1] : parts[0];
                 },
             ],
             //                attrNameProcessors: [tagnames],  // can but not must be same as tagNameProcessor
             valueProcessors: [
-                (str) => (!isNaN(Number(str)) ? (Number(str) % 1 === 0 ? parseInt(str) : parseFloat(str)) : str),
+                str => (!isNaN(Number(str)) ? (Number(str) % 1 === 0 ? parseInt(str) : parseFloat(str)) : str),
             ],
         });
         return await new Promise<T>((resolve, reject) =>
@@ -591,7 +589,7 @@ async function getUWZ() {
             throw new Error(`UWZ data err: ${A.O(data)}`);
         }
         const w = wr.map(
-            (i) =>
+            i =>
                 (lang === 'de'
                     ? longuwz
                         ? i.payload.translationsLongText.DE
@@ -707,7 +705,7 @@ async function foundIpMac(what: IpObservation) {
             }
         } else {
             await network.dnsReverse(ip).then(
-                (names) => (what.hosts = names),
+                names => (what.hosts = names),
                 () => null,
             );
             if (!A.signal.aborted) {
@@ -816,7 +814,7 @@ async function discoverViaGateway(gateway: string): Promise<string> {
         await client.subscribe(
             'radar2-discovery',
             {},
-            (packet) => {
+            packet => {
                 if (!A.signal.aborted) {
                     discovery.bluetooth({ address: packet.address, btName: packet.localName, by: 'gateway' });
                 }
@@ -904,7 +902,7 @@ async function refreshDiscovery(kind: 'network' | 'bluetooth'): Promise<ioBroker
                 if (emptyGateway) {
                     jobs.push(
                         discoverViaGateway(emptyGateway)
-                            .then((value) => {
+                            .then(value => {
                                 status.push(value);
                             })
                             .catch(() => {
@@ -970,8 +968,8 @@ async function runScanAll() {
     prom.push(
         btl
             ? bluetooth
-                  .startScan(A.ownKeys(scansBTs).filter((mac) => !!scansBTs[mac].enabled))
-                  .catch((e) => A.W(`bl scan error: ${A.O(e)}`))
+                  .startScan(A.ownKeys(scansBTs).filter(mac => !!scansBTs[mac].enabled))
+                  .catch(e => A.W(`bl scan error: ${A.O(e)}`))
             : A.wait(1),
     );
     prom.push(
@@ -1008,7 +1006,7 @@ async function runScanAll() {
             A.wait(1).then(async () => {
                 A.signal.throwIfAborted();
                 if (doArp) {
-                    await network.arpScan(arpcmd).catch((error) => {
+                    await network.arpScan(arpcmd).catch(error => {
                         if (!A.signal.aborted) {
                             A.Wf('ARP discovery failed; continuing with IP ping: %s', arpScanFailureReason(error));
                             A.Df('ARP discovery error details: %O', error);
@@ -1188,7 +1186,7 @@ A.timer = [];
    });
 
  */
-process.on('uncaughtException', (err) => {
+process.on('uncaughtException', err => {
     A.W(`Uncaught Exception: ${err.message}`);
 });
 
@@ -1326,7 +1324,7 @@ async function main(adapter: ioBroker.Adapter) {
               if (!result || !Array.isArray(result.rows)) {
                   throw new Error('Cannot read BLE Gateway instances');
               }
-              return result.rows.map((row) => ({ ...row.value, _id: row.id }));
+              return result.rows.map(row => ({ ...row.value, _id: row.id }));
           });
     A.signal.throwIfAborted();
     automaticBluetoothUnavailable = !gatewayPlan.bleEnabled;
@@ -1511,7 +1509,7 @@ async function main(adapter: ioBroker.Adapter) {
                     item.id,
                 ) ||
                 /^_UWZ\d*$/.test(item.id) ||
-                devices.some((existing) => existing.id === item.id)
+                devices.some(existing => existing.id === item.id)
             ) {
                 A.Wf(
                     "Device '%s' conflicts with another or reserved object ID '%s'; skipping it without changing its ID",
@@ -1520,7 +1518,7 @@ async function main(adapter: ioBroker.Adapter) {
                 );
                 continue;
             }
-            item.ip = (item.ip || []).map((i) => i.trim());
+            item.ip = (item.ip || []).map(i => i.trim());
             if (item.ip.length === 1 && !item.ip[0]) {
                 item.ip.splice(0, 1);
             }
@@ -1528,14 +1526,14 @@ async function main(adapter: ioBroker.Adapter) {
                 A.W(`Incomplete service configuration for ${item.name}; skipping it`);
                 continue;
             }
-            if (configured.serviceKind === 'URL' && item.ip.some((url) => !/^https?:\/\//i.test(url))) {
+            if (configured.serviceKind === 'URL' && item.ip.some(url => !/^https?:\/\//i.test(url))) {
                 A.W(`Invalid HTTP(S) URL in service ${item.name}; skipping it`);
                 continue;
             }
             item.type = '';
             item.macs = item.macs ? item.macs : [];
             let mmacs = Array.isArray(item.macs) ? item.macs : item.macs.split(',');
-            mmacs = mmacs.map((i) => i.trim().toLowerCase());
+            mmacs = mmacs.map(i => i.trim().toLowerCase());
             if (mmacs.length === 1 && !mmacs[0]) {
                 mmacs.splice(0, 1);
             }
@@ -1558,7 +1556,7 @@ async function main(adapter: ioBroker.Adapter) {
                 }
             }
             delete item.macs;
-            item.bluetooth = item.bluetooth.map((x) => x.trim().toLowerCase());
+            item.bluetooth = item.bluetooth.map(x => x.trim().toLowerCase());
             if (item.bluetooth.length === 1 && !item.bluetooth[0]) {
                 item.bluetooth.splice(0, 1);
             }
@@ -1627,7 +1625,7 @@ async function main(adapter: ioBroker.Adapter) {
                         }
                     }
                 }
-                item.rip.forEach((ip) =>
+                item.rip.forEach(ip =>
                     ipList[ip] && ipList[ip] !== item
                         ? A.W(
                               `ip address ${ip} in ${item.name} was used already for another device ${ipList[ip].name}, this is forbidden!`,
@@ -1696,7 +1694,7 @@ async function main(adapter: ioBroker.Adapter) {
         const missingPing = await unavailablePingFamilies();
         if (missingPing.length) {
             A.W(
-                `System ping unavailable for ${missingPing.map((family) => `IPv${family}`).join(', ')}. Check the executable and permissions; see System Health and README.`,
+                `System ping unavailable for ${missingPing.map(family => `IPv${family}`).join(', ')}. Check the executable and permissions; see System Health and README.`,
             );
         }
         A.signal.throwIfAborted();
@@ -1727,7 +1725,7 @@ async function main(adapter: ioBroker.Adapter) {
                 const res = await A.get<Array<{ AREA_ID: string | number }>>(
                     `http://feed.alertspro.meteogroup.com/AlertsPro/AlertsProPollService.php?method=lookupCoord&lat=${A.C.latitude}&lon=${A.C.longitude}`,
                     2,
-                ).catch((e) =>
+                ).catch(e =>
                     A.W(
                         `Culd not get UWZ Area ID: ${A.O(e)} for Laenge: ${A.C.longitude} Breite: ${A.C.latitude}`,
                         null,
@@ -1750,7 +1748,7 @@ async function main(adapter: ioBroker.Adapter) {
             A.I(
                 A.F(
                     'Will scan ECB for ',
-                    currencies.flatMap((item) => item.ip || []),
+                    currencies.flatMap(item => item.ip || []),
                     ' every ',
                     interval / 60000,
                     ' minutes',
@@ -1763,7 +1761,7 @@ async function main(adapter: ioBroker.Adapter) {
         // A legacy out-of-range global timer had one startup check but no recurring poll.
         if (parseInt(String(currencyDefault)) * 60000 > 2_147_483_647) {
             const startupOnly = devices.filter(
-                (item) =>
+                item =>
                     item.type === 'ECB' &&
                     item.enabled &&
                     explicitServiceInterval('ECB', item.pollIntervalMinutes) === undefined,
@@ -1777,7 +1775,7 @@ async function main(adapter: ioBroker.Adapter) {
             A.I(
                 A.F(
                     'will scan printers ',
-                    printers.map((printer) => printer.name),
+                    printers.map(printer => printer.name),
                     ' every ',
                     interval,
                     ' minutes',
@@ -1789,7 +1787,7 @@ async function main(adapter: ioBroker.Adapter) {
         }
 
         A.I(
-            `radar2 found ${Object.keys(scanList).length} devices in config (${Object.keys(scanList).join(', ')}) and ${Object.entries(scanList).filter((i) => !!i[1].enabled).length} enabled.`,
+            `radar2 found ${Object.keys(scanList).length} devices in config (${Object.keys(scanList).join(', ')}) and ${Object.entries(scanList).filter(i => !!i[1].enabled).length} enabled.`,
         );
         A.I(
             `radar2 set use of noble(${!!bluetooth.hasNoble}), ble-gateway(${bluetooth.gateway || 'no'}), doArp(${doArp}), btid(${btid}) and doUwz(${doUwz},${delayuwz},${numuwz},${lang},${longuwz}).`,

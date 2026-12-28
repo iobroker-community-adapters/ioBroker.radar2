@@ -19,7 +19,7 @@ type DeviceRow = Record<string, unknown>;
 const fields = ['ip', 'macs', 'bluetooth'] as const;
 const values = (value: unknown): string[] =>
     (Array.isArray(value) ? value : (typeof value === 'string' ? value : '').split(','))
-        .map((v) => (typeof v === 'string' ? v.trim().toLowerCase() : ''))
+        .map(v => (typeof v === 'string' ? v.trim().toLowerCase() : ''))
         .filter(Boolean);
 const clean = (value: unknown): string =>
     (typeof value === 'string' ? value : '')
@@ -30,7 +30,7 @@ const clean = (value: unknown): string =>
 
 const runtimeName = (value: unknown): string => (typeof value === 'string' ? value.trim().replace(/[\s.]/g, '_') : '');
 const normalizedId = (value: unknown): string => runtimeName(value).replace(/-$/, '').toLowerCase();
-const prototypeNames = new Set(Object.getOwnPropertyNames(Object.prototype).map((name) => name.toLowerCase()));
+const prototypeNames = new Set(Object.getOwnPropertyNames(Object.prototype).map(name => name.toLowerCase()));
 const reserved = (name: string): boolean =>
     ['info', '_externalnetwork', '_uips', '_ubts', '_allhere', '_ishere', '_nothere', '_nhere'].includes(
         normalizedId(name),
@@ -69,7 +69,7 @@ const serviceNames = (settings: Record<string, unknown>): string[] => {
 export function validDiscoveryDraft(value: unknown): value is DeviceRow[] {
     return (
         Array.isArray(value) &&
-        value.every((row) => !!row && typeof row === 'object' && !Array.isArray(row) && typeof row.name === 'string')
+        value.every(row => !!row && typeof row === 'object' && !Array.isArray(row) && typeof row.name === 'string')
     );
 }
 
@@ -81,15 +81,15 @@ export function validDiscoveryDraft(value: unknown): value is DeviceRow[] {
  */
 export function isAlreadyConfigured(row: DiscoveryResult, existing: DeviceRow[]): boolean {
     return existing.some(
-        (device) =>
+        device =>
             !!device &&
             typeof device === 'object' &&
-            fields.some((key) => {
+            fields.some(key => {
                 // The runtime treats a leading ! as BLE-only, not as part of the address.
                 const comparable = (value: unknown) =>
-                    values(value).map((v) => (key === 'bluetooth' && v.startsWith('!') ? v.slice(1).trim() : v));
+                    values(value).map(v => (key === 'bluetooth' && v.startsWith('!') ? v.slice(1).trim() : v));
                 const discovered = comparable(row[key]);
-                return comparable(device[key]).some((v) => v && discovered.includes(v));
+                return comparable(device[key]).some(v => v && discovered.includes(v));
             }),
     );
 }
@@ -120,9 +120,7 @@ export function appendDiscoverySelection(
         try {
             row = JSON.parse(
                 new TextDecoder().decode(
-                    Uint8Array.from(atob(candidate.token.replace(/-/g, '+').replace(/_/g, '/')), (c) =>
-                        c.charCodeAt(0),
-                    ),
+                    Uint8Array.from(atob(candidate.token.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)),
                 ),
             );
         } catch {
@@ -134,9 +132,9 @@ export function appendDiscoverySelection(
             typeof row.expires !== 'number' ||
             row.expires < now ||
             typeof row.name !== 'string' ||
-            fields.some((key) => typeof row[key] !== 'string') ||
+            fields.some(key => typeof row[key] !== 'string') ||
             (!row.ip && !row.macs && !row.bluetooth) ||
-            fields.some((key) => row[key] !== candidate[key]) ||
+            fields.some(key => row[key] !== candidate[key]) ||
             isAlreadyConfigured(candidate, rows)
         ) {
             continue;
@@ -149,8 +147,8 @@ export function appendDiscoverySelection(
         let name = base;
         let suffix = 2;
         while (
-            [...rows.map((device) => device.name), ...otherNames].some(
-                (value) => normalizedId(value) === normalizedId(name),
+            [...rows.map(device => device.name), ...otherNames].some(
+                value => normalizedId(value) === normalizedId(name),
             )
         ) {
             const tail = `_${suffix++}`;

@@ -305,7 +305,9 @@ const displayCount = (raw: unknown): string => {
 const asOriginalType = (raw: unknown, value: number): number | string =>
     typeof raw === 'number' ? value : String(value);
 const parseCount = (text: string): number | undefined => {
-    if (!/^-?\d+$/.test(text.trim())) return undefined;
+    if (!/^-?\d+$/.test(text.trim())) {
+        return undefined;
+    }
     const n = Number(text);
     return Number.isSafeInteger(n) ? n : undefined;
 };
@@ -337,11 +339,14 @@ export function globalServiceChanges(draft: Draft, data: Record<string, unknown>
     if (
         data[key] !== draft.original.interval ||
         (draft.kind === 'weather' && (data.numuwz !== draft.original.count || data.longuwz !== draft.original.detail))
-    )
+    ) {
         return null;
+    }
     if (draft.active !== draft.initial.active || (draft.active && draft.interval !== draft.initial.interval)) {
         const value = draft.active ? explicitServiceInterval('URL', draft.interval) : 0;
-        if (value === undefined) return null;
+        if (value === undefined) {
+            return null;
+        }
         const next = asOriginalType(draft.original.interval, value);
         if (next !== draft.original.interval) {
             changes[key] = next;
@@ -355,7 +360,9 @@ export function globalServiceChanges(draft: Draft, data: Record<string, unknown>
     if (draft.kind === 'weather') {
         if (draft.count !== draft.initial.count) {
             const value = parseCount(draft.count);
-            if (value === undefined) return null;
+            if (value === undefined) {
+                return null;
+            }
             changes.numuwz = asOriginalType(draft.original.count, value);
         }
         if (draft.detail !== draft.initial.detail) {
@@ -383,7 +390,7 @@ export default function ServiceGlobalRows({
         setError(false);
         setDraft(openGlobalServiceDraft(kind, config.data));
     };
-    const update = (patch: Partial<Draft>) => setDraft((current) => (current ? { ...current, ...patch } : null));
+    const update = (patch: Partial<Draft>) => setDraft(current => (current ? { ...current, ...patch } : null));
     const title = (kind: Kind) => (kind === 'external' ? t.external : t.weather);
     const name = (kind: Kind) => (kind === 'external' ? t.externalName : t.weatherName);
     const intervalInvalid =
@@ -397,7 +404,9 @@ export default function ServiceGlobalRows({
         draft.count !== draft.initial.count &&
         parseCount(draft.count) === undefined;
     const apply = () => {
-        if (!draft || disabled || intervalInvalid || countInvalid) return;
+        if (!draft || disabled || intervalInvalid || countInvalid) {
+            return;
+        }
         const changes = globalServiceChanges(draft, config.data);
         if (!changes) {
             setError(true);
@@ -410,7 +419,9 @@ export default function ServiceGlobalRows({
         setDraft(null);
     };
     const value = (kind: Kind) => {
-        if (kind === 'external') return '—';
+        if (kind === 'external') {
+            return '—';
+        }
         const count = displayCount(config.data.numuwz);
         const countLabel = count === '0' ? t.allValue : Number(count) < 0 ? `${count} (${t.allValue}, HTML)` : count;
         return `${t.maximum}: ${countLabel} · ${isLongWeatherWarning(config.data.longuwz) ? t.detailed : t.short}`;
@@ -436,7 +447,10 @@ export default function ServiceGlobalRows({
                         }}
                     >
                         <Typography variant="body2">{title(kind)}</Typography>
-                        <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                        <Typography
+                            variant="body2"
+                            sx={{ overflowWrap: 'anywhere' }}
+                        >
                             {name(kind)}
                         </Typography>
                         <Typography
@@ -457,7 +471,10 @@ export default function ServiceGlobalRows({
                             {narrow ? `${t.interval}: ` : ''}
                             {active ? `${interval} min` : '—'}
                         </Typography>
-                        <Typography variant="body2" sx={{ display: narrow ? 'none' : undefined }}>
+                        <Typography
+                            variant="body2"
+                            sx={{ display: narrow ? 'none' : undefined }}
+                        >
                             {narrow ? `${t.away}: ` : ''}—
                         </Typography>
                         <Box
@@ -518,7 +535,7 @@ export default function ServiceGlobalRows({
                                     disabled={disabled}
                                     label={t.monitoring}
                                     value={draft.active ? 'active' : 'off'}
-                                    onChange={(event) => update({ active: event.target.value === 'active' })}
+                                    onChange={event => update({ active: event.target.value === 'active' })}
                                 >
                                     <MenuItem value="active">{t.active}</MenuItem>
                                     <MenuItem value="off">{t.off}</MenuItem>
@@ -532,7 +549,7 @@ export default function ServiceGlobalRows({
                                         error={intervalInvalid}
                                         helperText={`1–${MAX_SERVICE_INTERVAL_MINUTES}`}
                                         slotProps={{ htmlInput: { inputMode: 'numeric' } }}
-                                        onChange={(event) => update({ interval: event.target.value })}
+                                        onChange={event => update({ interval: event.target.value })}
                                     />
                                 )}
                                 {draft.kind === 'weather' && (
@@ -545,7 +562,7 @@ export default function ServiceGlobalRows({
                                             error={countInvalid}
                                             helperText={t.all}
                                             slotProps={{ htmlInput: { inputMode: 'text' } }}
-                                            onChange={(event) => update({ count: event.target.value })}
+                                            onChange={event => update({ count: event.target.value })}
                                         />
                                         <TextField
                                             select
@@ -553,7 +570,7 @@ export default function ServiceGlobalRows({
                                             disabled={disabled}
                                             label={t.detail}
                                             value={draft.detail ? 'true' : 'false'}
-                                            onChange={(event) => update({ detail: event.target.value === 'true' })}
+                                            onChange={event => update({ detail: event.target.value === 'true' })}
                                         >
                                             <MenuItem value="false">{t.short}</MenuItem>
                                             <MenuItem value="true">{t.detailed}</MenuItem>

@@ -61,9 +61,7 @@ export async function cleanupRemovedDevices(adapter: Store, config: unknown, sig
         signal.throwIfAborted();
         const instance = await adapter.getForeignObjectAsync(from);
         const live = instance?.type === 'instance' ? configuredDeviceIds(configuredServiceRows(instance.native)) : null;
-        return (
-            !!live && !live.has(id) && live.size === configured.size && [...configured].every((key) => live.has(key))
-        );
+        return !!live && !live.has(id) && live.size === configured.size && [...configured].every(key => live.has(key));
     };
     const hasChildren = async (id: string) => {
         const children = await adapter.getObjectListAsync({
@@ -102,7 +100,7 @@ export async function cleanupRemovedDevices(adapter: Store, config: unknown, sig
                 continue;
             }
             const subtree = Object.keys(objects)
-                .filter((key) => key.startsWith(`${full}.`))
+                .filter(key => key.startsWith(`${full}.`))
                 .sort((a, b) => b.length - a.length);
             for (const key of [...subtree, full]) {
                 const relative = key.slice(prefix.length);

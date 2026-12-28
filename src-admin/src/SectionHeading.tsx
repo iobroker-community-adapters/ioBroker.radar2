@@ -31,7 +31,7 @@ export default function SectionHeading({ title }: { title: string }) {
                 px: 1.25,
                 py: 0.65,
                 bgcolor: 'primary.dark',
-                color: (theme) => (getContrastRatio(theme.palette.primary.dark, '#fff') >= 4.5 ? '#fff' : '#000'),
+                color: theme => (getContrastRatio(theme.palette.primary.dark, '#fff') >= 4.5 ? '#fff' : '#000'),
                 borderRadius: 0.75,
                 '@media (max-width:600px)': { fontSize: '0.8125rem', py: 0.5 },
             }}

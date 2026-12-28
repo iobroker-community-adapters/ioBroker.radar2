@@ -99,9 +99,11 @@ interface FieldProps {
     disabled?: boolean;
     onChange: (key: NativeKey, value: string | number) => void;
 }
+// oxlint-disable-next-line typescript/no-base-to-string -- Keep existing conversion of legacy or external configuration values.
 const text = (raw: unknown): string => (raw === null || raw === undefined ? '' : String(raw));
 function DefaultField({ raw, nativeKey, label, help, errorText, disabled, onChange }: FieldProps) {
     const [draft, setDraft] = useState(() => text(raw));
+    // oxlint-disable-next-line react/set-state-in-effect -- Preserve synchronization of existing state with external configuration or instance changes.
     useEffect(() => setDraft(text(raw)), [raw]);
     const min = nativeKey === 'scandelay' ? 15 : 1;
     // Avoid overflowing Node timers or the date arithmetic used to calculate absence.
@@ -125,13 +127,19 @@ function DefaultField({ raw, nativeKey, label, help, errorText, disabled, onChan
                     endAdornment: <InputAdornment position="end">s</InputAdornment>,
                 },
             }}
-            onChange={(event) => {
-                if (disabled) return;
+            onChange={event => {
+                if (disabled) {
+                    return;
+                }
                 const next = event.target.value;
                 setDraft(next);
                 const n = Number(next);
-                if (!/^\d+$/.test(next.trim()) || !Number.isSafeInteger(n) || n < min || n > max) return;
-                if (n === Number(raw) && (typeof raw === 'number' || typeof raw === 'string')) return;
+                if (!/^\d+$/.test(next.trim()) || !Number.isSafeInteger(n) || n < min || n > max) {
+                    return;
+                }
+                if (n === Number(raw) && (typeof raw === 'number' || typeof raw === 'string')) {
+                    return;
+                }
                 onChange(nativeKey, typeof raw === 'number' ? n : next);
             }}
         />
@@ -142,7 +150,9 @@ function DefaultField({ raw, nativeKey, label, help, errorText, disabled, onChan
 export default function DeviceDefaults({ config }: { config: ConfigGenericProps }) {
     const t = words[I18n.getLanguage()] || words.en;
     const update = (key: NativeKey, value: string | number) => {
-        if (config.disabled) return;
+        if (config.disabled) {
+            return;
+        }
         const next = { ...config.data, [key]: value };
         config.onChange(next, undefined, () => config.oContext.forceUpdate([key], next));
     };
@@ -151,7 +161,10 @@ export default function DeviceDefaults({ config }: { config: ConfigGenericProps 
             sx={{ px: 1.5, py: 1.25, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider' }}
             data-radar-device-defaults="true"
         >
-            <Typography variant="body2" sx={{ fontWeight: 500, mb: 0.75 }}>
+            <Typography
+                variant="body2"
+                sx={{ fontWeight: 500, mb: 0.75 }}
+            >
                 {t[0]}
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'flex-start' }}>

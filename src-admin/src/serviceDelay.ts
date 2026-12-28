@@ -26,7 +26,9 @@ export function selectWebsiteDelay(
     mode: WebsiteDelayMode,
     global: unknown,
 ): WebsiteDelayDraft {
-    if (mode === draft.mode) return draft;
+    if (mode === draft.mode) {
+        return draft;
+    }
     const remembered = positive(draft.remembered) ? draft.remembered : positive(global) ? numeric(global) : 3;
     return {
         mode,
@@ -37,7 +39,9 @@ export function selectWebsiteDelay(
     };
 }
 export function editWebsiteMinutes(draft: WebsiteDelayDraft, text: string): WebsiteDelayDraft {
-    if (draft.mode !== 'manual') return draft;
+    if (draft.mode !== 'manual') {
+        return draft;
+    }
     const normalized = text.trim().replace(',', '.');
     const n = /^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(normalized) ? Number(normalized) : NaN;
     const invalid = !Number.isFinite(n) || n <= 0;

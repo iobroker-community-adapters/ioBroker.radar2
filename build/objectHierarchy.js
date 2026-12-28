@@ -140,7 +140,7 @@ async function ensureCurrencyRateUnit(store, id, signal, recognizedLegacyParent 
         include_docs: false,
     });
     signal?.throwIfAborted();
-    if (children.rows.some((row) => row.id.startsWith(prefix))) {
+    if (children.rows.some(row => row.id.startsWith(prefix))) {
         return false;
     }
     const object = await store.getObjectAsync(id);
@@ -318,7 +318,7 @@ class ObjectHierarchy {
             include_docs: false,
         });
         this.checkActive();
-        if (children.rows.some((row) => row.id.startsWith(prefix))) {
+        if (children.rows.some(row => row.id.startsWith(prefix))) {
             throw new Error(`Cannot use ${target}: state has child objects`);
         }
         if (currentTarget) {
@@ -467,7 +467,7 @@ class ObjectHierarchy {
                 this.adapter.log.warn(`Not copying custom settings from ${id} to the less restricted object ${target}; they remain in the protected migration record.`);
             }
         }
-        if (Object.keys(priorCustom).some((key) => key in targetCustom)) {
+        if (Object.keys(priorCustom).some(key => key in targetCustom)) {
             this.adapter.log.warn(`Both ${id} and ${target} have custom settings. Existing child settings remain unchanged; old settings are preserved in the channel migration record.`);
         }
         // Re-read after custom object updates as well. Never use an ACL or value from a prior await.
@@ -534,7 +534,7 @@ class ObjectHierarchy {
                     : (id === 'HP' || id.startsWith('HP-')) && has('ink')
                         ? 'printer'
                         : (id === 'ECB' || id.startsWith('ECB-')) &&
-                            Object.keys(objects).some((key) => key.startsWith(`${full}.`) && /^[A-Z]{3}$/.test(key.slice(full.length + 1)))
+                            Object.keys(objects).some(key => key.startsWith(`${full}.`) && /^[A-Z]{3}$/.test(key.slice(full.length + 1)))
                             ? 'ECB'
                             : undefined;
                 if (kind) {

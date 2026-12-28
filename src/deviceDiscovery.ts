@@ -36,7 +36,7 @@ const cleanName = (value?: string): string => {
     const name =
         value
             ?.split('')
-            .filter((char) => char.charCodeAt(0) >= 32 && char.charCodeAt(0) !== 127)
+            .filter(char => char.charCodeAt(0) >= 32 && char.charCodeAt(0) !== 127)
             .join('')
             .trim()
             .slice(0, 120) || '';
@@ -135,7 +135,7 @@ export class DeviceDiscovery {
             // Mark attempts before issuing queries, including hung requests. Repeated busy/cached
             // responses may not hammer the DNS server when PTR records are absent.
             let stop!: () => void;
-            const stopped = new Promise<void>((resolve) => {
+            const stopped = new Promise<void>(resolve => {
                 stop = resolve;
             });
             const cancel = (): void => {
@@ -282,7 +282,7 @@ export class DeviceDiscovery {
         token: string;
         selected: boolean;
     }[] {
-        return this.options(now).flatMap((option) => {
+        return this.options(now).flatMap(option => {
             const row = JSON.parse(Buffer.from(option.value, 'base64url').toString('utf8'));
             return row.kind === kind
                 ? [
@@ -369,7 +369,7 @@ export class DeviceDiscovery {
             groups.set(key, group);
         }
         return [...groups.values()]
-            .map((group) => {
+            .map(group => {
                 const ip = [...group.ips].sort().join(',');
                 const address = group.mac || ip;
                 const name = group.name || `${group.kind}_${address.replace(/[^\da-z]/gi, '_')}`;
@@ -614,6 +614,6 @@ export function discoveryStatusText(status: string, language: string): string {
     };
     return status
         .split(' · ')
-        .map((part) => translations[language]?.[part] || part)
+        .map(part => translations[language]?.[part] || part)
         .join(' · ');
 }

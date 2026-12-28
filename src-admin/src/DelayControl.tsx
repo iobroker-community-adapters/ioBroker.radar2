@@ -132,8 +132,7 @@ export default function DelayControl({ draft, globalMinutes, onChange, disabled,
     const t = delayLabels();
     const title = batch ? t[7] : t[0];
     const minutes = Number(globalMinutes);
-    const defaultLabel =
-        t[1] + ' (' + String(Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes * 60) : 60) + ' s)';
+    const defaultLabel = `${t[1]} (${String(Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes * 60) : 60)} s)`;
     const a11y = `${title}${row === undefined ? '' : ` ${row + 1}`}`;
     return (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 0.75, minWidth: 0 }}>
@@ -162,7 +161,7 @@ export default function DelayControl({ draft, globalMinutes, onChange, disabled,
                             : {}),
                     },
                 }}
-                onChange={(event) => onChange(selectDelayMode(draft, event.target.value as DelayMode, globalMinutes))}
+                onChange={event => onChange(selectDelayMode(draft, event.target.value as DelayMode, globalMinutes))}
             >
                 <MenuItem value="default">{defaultLabel}</MenuItem>
                 <MenuItem value="manual">{t[2]}</MenuItem>
@@ -185,7 +184,7 @@ export default function DelayControl({ draft, globalMinutes, onChange, disabled,
                             ? { input: { endAdornment: <InputAdornment position="end">s</InputAdornment> } }
                             : {}),
                     }}
-                    onChange={(event) => onChange(editDelaySeconds(draft, event.target.value))}
+                    onChange={event => onChange(editDelaySeconds(draft, event.target.value))}
                 />
             )}
         </Box>

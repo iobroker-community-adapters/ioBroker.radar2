@@ -31,7 +31,7 @@ function ipNumber(ip: string): number {
 }
 
 function ipString(value: number): string {
-    return [24, 16, 8, 0].map((shift) => (value >>> shift) & 255).join('.');
+    return [24, 16, 8, 0].map(shift => (value >>> shift) & 255).join('.');
 }
 
 function privateIp(ip: string): boolean {
@@ -43,7 +43,7 @@ function validMac(value: string): string | undefined {
     const mac = value
         .replace(/-/g, ':')
         .split(':')
-        .map((part) => part.toLowerCase().padStart(2, '0'))
+        .map(part => part.toLowerCase().padStart(2, '0'))
         .join(':');
     if (!/^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(mac) || mac === '00:00:00:00:00:00') {
         return undefined;
@@ -56,8 +56,8 @@ export function localDiscoveryTargets(interfaces: Interfaces): Targets {
     const addresses = new Set<string>();
     const ourAddresses = new Set(
         Object.values(interfaces)
-            .flatMap((entries) => entries ?? [])
-            .map((entry) => entry.address),
+            .flatMap(entries => entries ?? [])
+            .map(entry => entry.address),
     );
     let limited = false;
     for (const entries of Object.values(interfaces)) {
@@ -127,7 +127,7 @@ export function parseLocalNeighbors(output: string): Map<string, string> {
 }
 
 function run(program: string, args: string[], signal: AbortSignal, timeout: number): Promise<string | undefined> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
         if (signal.aborted) {
             resolve(undefined);
             return;

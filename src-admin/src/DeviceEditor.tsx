@@ -172,9 +172,10 @@ const icon = (name: keyof typeof paths) => (
     </SvgIcon>
 );
 const text = (value: unknown): string =>
+    // oxlint-disable-next-line typescript/no-base-to-string -- Keep existing conversion of legacy or external configuration values.
     Array.isArray(value) ? value.join(',') : value === undefined || value === null ? '' : String(value);
 const validRows = (value: unknown): value is DeviceRow[] =>
-    Array.isArray(value) && value.every((row) => !!row && typeof row === 'object' && !Array.isArray(row));
+    Array.isArray(value) && value.every(row => !!row && typeof row === 'object' && !Array.isArray(row));
 
 const deviceRowsError = (rows: unknown, t: string[]): string | undefined =>
     validRows(rows) && rows.some(isEmptyDeviceRow) ? t[10] : undefined;
@@ -196,8 +197,10 @@ function reportDeviceRowsError(
     } else {
         const tabs = reportedTabs.get(dialog);
         reportedTabs.delete(dialog);
-        tabs?.forEach((report) => report('devices'));
-        if (!tabs?.has(onError)) onError('devices');
+        tabs?.forEach(report => report('devices'));
+        if (!tabs?.has(onError)) {
+            onError('devices');
+        }
     }
 }
 
@@ -231,7 +234,9 @@ export default function DeviceEditor(props: ConfigGenericProps) {
     const delayT = delayLabels();
     useEffect(() => {
         const node = container.current;
-        if (!node) return;
+        if (!node) {
+            return;
+        }
         const measure = () => setNarrow(node.getBoundingClientRect().width < 900);
         measure();
         if (typeof ResizeObserver === 'undefined') {
@@ -244,7 +249,9 @@ export default function DeviceEditor(props: ConfigGenericProps) {
     }, []);
     const rows = props.data.devices;
     const error = useDeviceRowsError(props, t);
-    if (!validRows(rows)) return <Alert severity="warning">{t[9]}</Alert>;
+    if (!validRows(rows)) {
+        return <Alert severity="warning">{t[9]}</Alert>;
+    }
     const disabled = !!props.disabled;
     const signature = (row: DeviceRow) => JSON.stringify([row.name, row.ip, row.macs, row.bluetooth, row.enabled]);
     const getDraft = (row: DeviceRow, index: number): DelayDraft => {
@@ -257,14 +264,18 @@ export default function DeviceEditor(props: ConfigGenericProps) {
         delayDrafts.current.set(index, { signature: signature(row), draft });
     };
     const change = (devices: DeviceRow[]) => {
-        if (disabled) return;
+        if (disabled) {
+            return;
+        }
         const next = { ...props.data, devices };
         // Report synchronously with the draft change rather than waiting for rendering.
         reportDeviceRowsError(props.oContext.forceUpdate, props.onError, deviceRowsError(devices, t));
         props.onChange(next, undefined, () => props.oContext.forceUpdate(['devices'], next));
     };
     const edit = (index: number, field: Field, value: string) => {
-        if (text(rows[index]?.[field]) === value) return;
+        if (text(rows[index]?.[field]) === value) {
+            return;
+        }
         const current = rows[index];
         const updated = { ...current, [field]: value };
         remember(updated, index, getDraft(current, index));
@@ -272,7 +283,9 @@ export default function DeviceEditor(props: ConfigGenericProps) {
     };
     const move = (index: number, direction: -1 | 1) => {
         const target = index + direction;
-        if (target < 0 || target >= rows.length) return;
+        if (target < 0 || target >= rows.length) {
+            return;
+        }
         const result = [...rows];
         const fromDraft = getDraft(rows[index], index);
         const toDraft = getDraft(rows[target], target);
@@ -326,7 +339,7 @@ export default function DeviceEditor(props: ConfigGenericProps) {
             error={isEmptyDeviceRow(row)}
             label={narrow ? t[fieldIndex] : undefined}
             value={text(row[field])}
-            onChange={(event) => edit(index, field, event.target.value)}
+            onChange={event => edit(index, field, event.target.value)}
             slotProps={{
                 htmlInput: { 'aria-label': `${t[fieldIndex]} ${index + 1}` },
                 input: {
@@ -355,16 +368,18 @@ export default function DeviceEditor(props: ConfigGenericProps) {
             disabled={disabled}
             label={narrow}
             row={index}
-            onChange={(draft) => {
-                if (disabled) return;
+            onChange={draft => {
+                if (disabled) {
+                    return;
+                }
                 if (Object.is(row.enabled, draft.enabled)) {
                     remember(row, index, draft);
-                    refreshDrafts((value) => value + 1);
+                    refreshDrafts(value => value + 1);
                     return;
                 }
                 const updated = { ...row, enabled: draft.enabled };
                 remember(updated, index, draft);
-                refreshDrafts((value) => value + 1);
+                refreshDrafts(value => value + 1);
                 change(rows.map((current, i) => (i === index ? updated : current)));
             }}
         />
@@ -387,11 +402,17 @@ export default function DeviceEditor(props: ConfigGenericProps) {
         >
             <SectionHeading title={sectionLabel(1)} />
             {error && (
-                <Alert severity="error" sx={{ mb: 1 }}>
+                <Alert
+                    severity="error"
+                    sx={{ mb: 1 }}
+                >
                     {error}
                 </Alert>
             )}
-            <Paper variant="outlined" sx={{ width: '100%', minWidth: 0 }}>
+            <Paper
+                variant="outlined"
+                sx={{ width: '100%', minWidth: 0 }}
+            >
                 <DeviceDefaults config={props} />
                 {!narrow && (
                     <Box
@@ -402,22 +423,32 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                             gap: 1.5,
                             py: 1,
                             px: 1.5,
-                            bgcolor: (theme) =>
+                            bgcolor: theme =>
                                 alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.26 : 0.18),
                             borderBottom: 1,
                             borderColor: 'divider',
                         }}
                     >
                         {fields.map((field, index) => (
-                            <Typography role="columnheader" key={field} variant="body2" sx={{ fontWeight: 500 }}>
+                            <Typography
+                                role="columnheader"
+                                key={field}
+                                variant="body2"
+                                sx={{ fontWeight: 500 }}
+                            >
                                 {t[index]}
                             </Typography>
                         ))}
-                        <Typography role="columnheader" variant="body2" sx={{ fontWeight: 500 }}>
+                        <Typography
+                            role="columnheader"
+                            variant="body2"
+                            sx={{ fontWeight: 500 }}
+                        >
                             {delayT[0]}
                         </Typography>
                     </Box>
                 )}
+                {/* oxlint-disable-next-line react/refs -- Existing callbacks reference refs for event handling, not render-time access. */}
                 {rows.map((row, index) => (
                     <Box
                         key={index}
@@ -431,7 +462,7 @@ export default function DeviceEditor(props: ConfigGenericProps) {
                             py: narrow ? 1 : 0.75,
                             borderBottom: index === rows.length - 1 ? 0 : narrow ? 2 : 1,
                             borderColor: narrow
-                                ? (theme) =>
+                                ? theme =>
                                       alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.62 : 0.45)
                                 : 'divider',
                             bgcolor: narrow && index % 2 === 1 ? 'action.hover' : undefined,

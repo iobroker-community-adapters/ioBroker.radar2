@@ -468,18 +468,20 @@ const icon = (key: keyof typeof paths) => (
     </SvgIcon>
 );
 const text = (value: unknown): string =>
+    // oxlint-disable-next-line typescript/no-base-to-string -- Keep existing conversion of legacy or external configuration values.
     Array.isArray(value) ? value.join(', ') : value === null || value === undefined ? '' : String(value);
 function rowList(data: Record<string, unknown>, kind: Kind): Row[] | null {
     const value = data[kind] ?? [];
-    return Array.isArray(value) && value.every((row) => row && typeof row === 'object' && !Array.isArray(row))
+    return Array.isArray(value) && value.every(row => row && typeof row === 'object' && !Array.isArray(row))
         ? value
         : null;
 }
 function runtimeName(name: unknown, kind?: Kind): string {
     let normalized = typeof name === 'string' ? name.trim().replace(/[\s.]/g, '_') : '';
     const prefix = kind === 'currencies' ? 'ECB' : kind === 'printers' ? 'HP' : '';
-    if (prefix && normalized && normalized !== prefix && !normalized.startsWith(prefix + '-'))
-        normalized = prefix + '-' + normalized;
+    if (prefix && normalized && normalized !== prefix && !normalized.startsWith(`${prefix}-`)) {
+        normalized = `${prefix}-${normalized}`;
+    }
     return normalized;
 }
 function normalizedId(name: unknown, kind?: Kind): string {
@@ -514,8 +516,12 @@ export default function ServiceEditor({
             ? explicitInkInterval(raw)
             : explicitServiceInterval(kind === 'currencies' ? 'ECB' : 'URL', raw);
     const defaultInterval = (kind: Kind): number => {
-        if (kind === 'printers') return legacyInkInterval(config.data.printerdelay);
-        if (kind === 'currencies') return parseInt(String(config.data.currencyIntervalMinutes ?? config.data.external));
+        if (kind === 'printers') {
+            return legacyInkInterval(config.data.printerdelay);
+        }
+        if (kind === 'currencies') {
+            return parseInt(String(config.data.currencyIntervalMinutes ?? config.data.external));
+        }
         return (
             explicitServiceInterval('URL', config.data.websiteIntervalMinutes) ??
             Math.max(15, parseInt(String(config.data.scandelay)) || 30) / 60
@@ -523,41 +529,49 @@ export default function ServiceEditor({
     };
     const defaultIntervalLabel = (kind: Kind): string => {
         const n = defaultInterval(kind);
-        if (!Number.isFinite(n) || n <= 0) return modes[2] + ' (' + modes[3] + ')';
+        if (!Number.isFinite(n) || n <= 0) {
+            return `${modes[2]} (${modes[3]})`;
+        }
         const sharedWebsite =
             kind === 'websites' && explicitServiceInterval('URL', config.data.websiteIntervalMinutes) === undefined;
         const text = sharedWebsite
-            ? String(Math.round(n * 60)) + ' s · ' + (sharedScanLabels[I18n.getLanguage()] || sharedScanLabels.en)
-            : String(n) + ' min';
-        return modes[2] + ' (' + text + ')';
+            ? `${String(Math.round(n * 60))} s · ${sharedScanLabels[I18n.getLanguage()] || sharedScanLabels.en}`
+            : `${String(n)} min`;
+        return `${modes[2]} (${text})`;
     };
     const modeText = (kind: Kind, row: Row): string => {
-        if (serviceIsDisabled(row.enabled)) return modes[3];
-        if (kind === 'currencies' && !((explicitInterval(kind, row[intervalKey(kind)]) ?? defaultInterval(kind)) > 0))
+        if (serviceIsDisabled(row.enabled)) {
             return modes[3];
+        }
+        if (kind === 'currencies' && !((explicitInterval(kind, row[intervalKey(kind)]) ?? defaultInterval(kind)) > 0)) {
+            return modes[3];
+        }
         return modes[6];
     };
     const intervalDisplay = (kind: Kind, row: Row): string => {
         const override = explicitInterval(kind, row[intervalKey(kind)]);
         const n = override ?? defaultInterval(kind);
-        if (serviceIsDisabled(row.enabled) || !(n > 0) || !Number.isFinite(n)) return '—';
-        const text = kind === 'websites' && n < 1 ? String(n * 60) + ' s' : String(n) + ' min';
-        return override === undefined ? text + ' (' + modes[2] + ')' : text;
+        if (serviceIsDisabled(row.enabled) || !(n > 0) || !Number.isFinite(n)) {
+            return '—';
+        }
+        const text = kind === 'websites' && n < 1 ? `${String(n * 60)} s` : `${String(n)} min`;
+        return override === undefined ? `${text} (${modes[2]})` : text;
     };
     const awayDisplay = (kind: Kind, row: Row): string => {
-        if (kind !== 'websites' || serviceIsDisabled(row.enabled)) return '—';
+        if (kind !== 'websites' || serviceIsDisabled(row.enabled)) {
+            return '—';
+        }
         const delay = initialWebsiteDelay(row.enabled);
         return delay.mode === 'default'
-            ? String(configuredStandardAwaySeconds(config.data.delayaway, config.data.delayawaySeconds)) +
-                  ' s (' +
-                  modes[2] +
-                  ')'
-            : delay.text + ' min';
+            ? `${String(configuredStandardAwaySeconds(config.data.delayaway, config.data.delayawaySeconds))} s (${
+                  modes[2]
+              })`
+            : `${delay.text} min`;
     };
     const [draft, setDraft] = useState<Draft | null>(null);
     const [error, setError] = useState(false);
     const disabled = !!config.disabled;
-    const lists = Object.fromEntries(groups.map((kind) => [kind, rowList(config.data, kind)])) as Record<
+    const lists = Object.fromEntries(groups.map(kind => [kind, rowList(config.data, kind)])) as Record<
         Kind,
         Row[] | null
     >;
@@ -567,7 +581,9 @@ export default function ServiceEditor({
             index === null
                 ? { name: '', [valueKey[kind]]: kind === 'currencies' ? [] : '', enabled: -1 }
                 : lists[kind]?.[index];
-        if (!row) return;
+        if (!row) {
+            return;
+        }
         setError(false);
         setDraft({
             kind,
@@ -585,10 +601,12 @@ export default function ServiceEditor({
         });
     };
     const update = (field: string, value: unknown) =>
-        setDraft((current) => (current ? { ...current, row: { ...current.row, [field]: value } } : null));
+        setDraft(current => (current ? { ...current, row: { ...current.row, [field]: value } } : null));
     const updateWebsite = (change: (current: WebsiteDelayDraft) => WebsiteDelayDraft) => {
-        setDraft((current) => {
-            if (!current?.websiteDelay) return current;
+        setDraft(current => {
+            if (!current?.websiteDelay) {
+                return current;
+            }
             const websiteDelay = change(current.websiteDelay);
             return {
                 ...current,
@@ -600,22 +618,29 @@ export default function ServiceEditor({
         });
     };
     const setIntervalMode = (mode: 'default' | 'manual') => {
-        setDraft((current) => {
-            if (!current || current.intervalMode === mode) return current;
+        setDraft(current => {
+            if (!current || current.intervalMode === mode) {
+                return current;
+            }
             const key = intervalKey(current.kind);
             const row = { ...current.row };
             const interval =
                 explicitInterval(current.kind, current.intervalText) ??
                 explicitInterval(current.kind, defaultInterval(current.kind)) ??
                 minInterval(current.kind);
-            if (mode === 'default') delete row[key];
-            else row[key] = interval;
+            if (mode === 'default') {
+                delete row[key];
+            } else {
+                row[key] = interval;
+            }
             return { ...current, row, intervalMode: mode, intervalText: String(interval), intervalInvalid: false };
         });
     };
     const editInterval = (text: string) => {
-        setDraft((current) => {
-            if (!current) return current;
+        setDraft(current => {
+            if (!current) {
+                return current;
+            }
             const key = intervalKey(current.kind);
             const parsed = explicitInterval(current.kind, text);
             return {
@@ -637,7 +662,9 @@ export default function ServiceEditor({
         config.onChange(next, undefined, () => config.oContext.forceUpdate([kind], next));
     };
     const apply = () => {
-        if (!draft || disabled || invalidDraft(draft)) return;
+        if (!draft || disabled || invalidDraft(draft)) {
+            return;
+        }
         const { kind, index, original } = draft;
         // Reactivation requires an explicit Apply and the normal Admin Save.
         // Other edits or merely opening/canceling this dialog never change the flag.
@@ -655,22 +682,21 @@ export default function ServiceEditor({
         const name = runtimeName(row.name, kind);
         const rawValue = row[valueKey[kind]];
         const values = Array.isArray(rawValue) ? rawValue : typeof rawValue === 'string' ? rawValue.split(',') : [];
-        const input = values.some((value) => typeof value === 'string' && value.trim());
+        const input = values.some(value => typeof value === 'string' && value.trim());
         const valid =
             typeof row.name === 'string' &&
             name.length >= 2 &&
             input &&
-            (kind !== 'websites' ||
-                values.every((url) => typeof url === 'string' && /^https?:\/\//i.test(url.trim()))) &&
+            (kind !== 'websites' || values.every(url => typeof url === 'string' && /^https?:\/\//i.test(url.trim()))) &&
             (kind === 'currencies' || row.enabled === undefined || Number.isFinite(Number(row.enabled)));
         const otherIds = [
             ...((Array.isArray(config.data.devices) ? config.data.devices : []) as Row[])
                 .filter(Boolean)
-                .map((row) => normalizedId(row.name)),
-            ...groups.flatMap((type) =>
+                .map(row => normalizedId(row.name)),
+            ...groups.flatMap(type =>
                 (rowList(config.data, type) || [])
                     .filter((_, i) => type !== kind || i !== index)
-                    .map((row) => normalizedId(row.name, type)),
+                    .map(row => normalizedId(row.name, type)),
             ),
         ];
         const reserved = [
@@ -698,7 +724,7 @@ export default function ServiceEditor({
         saveRows(kind, index === null ? [...list, row] : list.map((item, i) => (i === index ? row : item)));
         setDraft(null);
     };
-    const rows = groups.flatMap((kind) => (lists[kind] || []).map((row, index) => ({ kind, row, index })));
+    const rows = groups.flatMap(kind => (lists[kind] || []).map((row, index) => ({ kind, row, index })));
     const columns =
         'minmax(78px,.8fr) minmax(70px,1fr) minmax(0,1.35fr) minmax(72px,.8fr) minmax(96px,1fr) minmax(88px,1fr) 76px';
     return (
@@ -715,7 +741,7 @@ export default function ServiceEditor({
                 >
                     {addLabel}
                 </Button>
-                {groups.map((kind) => (
+                {groups.map(kind => (
                     <Button
                         key={kind}
                         variant="outlined"
@@ -730,12 +756,18 @@ export default function ServiceEditor({
                     </Button>
                 ))}
             </Box>
-            {groups.some((kind) => lists[kind] === null) && (
-                <Alert severity="warning" sx={{ mt: 1.5 }}>
+            {groups.some(kind => lists[kind] === null) && (
+                <Alert
+                    severity="warning"
+                    sx={{ mt: 1.5 }}
+                >
                     {t[18]}
                 </Alert>
             )}
-            <Box data-radar-service-editor="true" sx={{ mt: 2.5, width: '100%', minWidth: 0 }}>
+            <Box
+                data-radar-service-editor="true"
+                sx={{ mt: 2.5, width: '100%', minWidth: 0 }}
+            >
                 <SectionHeading title={t[0]} />
                 <Paper variant="outlined">
                     {!narrow && (
@@ -745,14 +777,18 @@ export default function ServiceEditor({
                                 gridTemplateColumns: columns,
                                 gap: 1.5,
                                 p: 1.5,
-                                bgcolor: (theme) =>
+                                bgcolor: theme =>
                                     alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.26 : 0.18),
                                 borderBottom: 1,
                                 borderColor: 'divider',
                             }}
                         >
-                            {[t[5], t[4], t[6], modes[1], pollT[0], pollT[1]].map((label) => (
-                                <Typography key={label} variant="body2" sx={{ fontWeight: 500 }}>
+                            {[t[5], t[4], t[6], modes[1], pollT[0], pollT[1]].map(label => (
+                                <Typography
+                                    key={label}
+                                    variant="body2"
+                                    sx={{ fontWeight: 500 }}
+                                >
                                     {label}
                                 </Typography>
                             ))}
@@ -772,10 +808,16 @@ export default function ServiceEditor({
                                 borderColor: 'divider',
                             }}
                         >
-                            <Typography variant="body2" sx={{ fontWeight: narrow ? 500 : 400 }}>
+                            <Typography
+                                variant="body2"
+                                sx={{ fontWeight: narrow ? 500 : 400 }}
+                            >
                                 {kindLabel(kind)}
                             </Typography>
-                            <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                            <Typography
+                                variant="body2"
+                                sx={{ overflowWrap: 'anywhere' }}
+                            >
                                 {text(row.name)}
                             </Typography>
                             <Typography
@@ -784,16 +826,25 @@ export default function ServiceEditor({
                             >
                                 {text(row[valueKey[kind]])}
                             </Typography>
-                            <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-                                {narrow ? modes[1] + ': ' : ''}
+                            <Typography
+                                variant="body2"
+                                sx={{ overflowWrap: 'anywhere' }}
+                            >
+                                {narrow ? `${modes[1]}: ` : ''}
                                 {modeText(kind, row)}
                             </Typography>
-                            <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-                                {narrow ? pollT[0] + ': ' : ''}
+                            <Typography
+                                variant="body2"
+                                sx={{ overflowWrap: 'anywhere' }}
+                            >
+                                {narrow ? `${pollT[0]}: ` : ''}
                                 {intervalDisplay(kind, row)}
                             </Typography>
-                            <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-                                {narrow ? pollT[1] + ': ' : ''}
+                            <Typography
+                                variant="body2"
+                                sx={{ overflowWrap: 'anywhere' }}
+                            >
+                                {narrow ? `${pollT[1]}: ` : ''}
                                 {awayDisplay(kind, row)}
                             </Typography>
                             <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -819,11 +870,12 @@ export default function ServiceEditor({
                                             aria-label={`${t[15]} ${kindLabel(kind)} ${text(row.name)}`}
                                             onClick={() => {
                                                 const list = rowList(config.data, kind);
-                                                if (list && JSON.stringify(list[index]) === JSON.stringify(row))
+                                                if (list && JSON.stringify(list[index]) === JSON.stringify(row)) {
                                                     saveRows(
                                                         kind,
                                                         list.filter((_, i) => i !== index),
                                                     );
+                                                }
                                             }}
                                         >
                                             {icon('delete')}
@@ -833,7 +885,11 @@ export default function ServiceEditor({
                             </Box>
                         </Box>
                     ))}
-                    <ServiceGlobalRows config={config} narrow={narrow} columns={columns} />
+                    <ServiceGlobalRows
+                        config={config}
+                        narrow={narrow}
+                        columns={columns}
+                    />
                 </Paper>
             </Box>
             <Dialog
@@ -866,11 +922,14 @@ export default function ServiceEditor({
                                     fullWidth
                                     label={t[4]}
                                     value={text(draft.row.name)}
-                                    onChange={(event) => update('name', event.target.value)}
+                                    onChange={event => update('name', event.target.value)}
                                 />
                                 {draft.kind === 'currencies' ? (
                                     <Box>
-                                        <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ mb: 0.5 }}
+                                        >
                                             {t[8]}
                                         </Typography>
                                         <CurrencySelect
@@ -879,7 +938,11 @@ export default function ServiceEditor({
                                             attr="codes"
                                             onChange={(_, codes) => update('codes', codes)}
                                         />
-                                        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{ mt: 1 }}
+                                        >
                                             {currencyRateHelp[I18n.getLanguage()] || currencyRateHelp.en}
                                         </Typography>
                                     </Box>
@@ -888,7 +951,7 @@ export default function ServiceEditor({
                                         fullWidth
                                         label={draft.kind === 'websites' ? t[7] : t[9]}
                                         value={text(draft.row[valueKey[draft.kind]])}
-                                        onChange={(event) => update(valueKey[draft.kind], event.target.value)}
+                                        onChange={event => update(valueKey[draft.kind], event.target.value)}
                                     />
                                 )}
                                 {draft.kind === 'currencies' ? (
@@ -905,8 +968,8 @@ export default function ServiceEditor({
                                             label={modes[0]}
                                             value={draft.websiteDelay.mode}
                                             sx={{ flex: '1 1 160px', minWidth: 0 }}
-                                            onChange={(event) =>
-                                                updateWebsite((current) =>
+                                            onChange={event =>
+                                                updateWebsite(current =>
                                                     selectWebsiteDelay(
                                                         current,
                                                         event.target.value as WebsiteDelayMode,
@@ -937,8 +1000,8 @@ export default function ServiceEditor({
                                                 error={draft.websiteDelay.invalid}
                                                 helperText={draft.websiteDelay.invalid ? modes[7] : undefined}
                                                 slotProps={{ htmlInput: { inputMode: 'decimal' } }}
-                                                onChange={(event) =>
-                                                    updateWebsite((current) =>
+                                                onChange={event =>
+                                                    updateWebsite(current =>
                                                         editWebsiteMinutes(current, event.target.value),
                                                     )
                                                 }
@@ -953,10 +1016,11 @@ export default function ServiceEditor({
                                             label={modes[1]}
                                             value={serviceIsDisabled(draft.row.enabled) ? 'off' : 'on'}
                                             sx={{ flex: '1 1 160px', minWidth: 0 }}
-                                            onChange={(event) => {
+                                            onChange={event => {
                                                 const off = event.target.value === 'off';
-                                                if (off !== serviceIsDisabled(draft.row.enabled))
+                                                if (off !== serviceIsDisabled(draft.row.enabled)) {
                                                     update('enabled', off ? 0 : -1);
+                                                }
                                             }}
                                         >
                                             <MenuItem value="on">{modes[6]}</MenuItem>
@@ -979,7 +1043,7 @@ export default function ServiceEditor({
                                                     overflowWrap: 'anywhere',
                                                 },
                                             }}
-                                            onChange={(event) =>
+                                            onChange={event =>
                                                 setIntervalMode(event.target.value as 'default' | 'manual')
                                             }
                                         >
@@ -997,20 +1061,20 @@ export default function ServiceEditor({
                                                 value={draft.intervalText ?? ''}
                                                 sx={{ flex: '1 1 170px', minWidth: 0 }}
                                                 error={draft.intervalInvalid}
-                                                helperText={
-                                                    String(minInterval(draft.kind)) +
-                                                    '–' +
-                                                    String(MAX_SERVICE_INTERVAL_MINUTES) +
-                                                    ' min'
-                                                }
+                                                helperText={`${String(minInterval(draft.kind))}–${String(
+                                                    MAX_SERVICE_INTERVAL_MINUTES,
+                                                )} min`}
                                                 slotProps={{ htmlInput: { inputMode: 'numeric' } }}
-                                                onChange={(event) => editInterval(event.target.value)}
+                                                onChange={event => editInterval(event.target.value)}
                                             />
                                         )}
                                     </Box>
                                 )}
                                 {draft.kind === 'printers' && (
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography
+                                        variant="body2"
+                                        color="text.secondary"
+                                    >
                                         {t[17]}
                                     </Typography>
                                 )}
@@ -1018,7 +1082,11 @@ export default function ServiceEditor({
                         </DialogContent>
                         <DialogActions>
                             <Button onClick={() => setDraft(null)}>{t[12]}</Button>
-                            <Button variant="contained" disabled={disabled || invalidDraft(draft)} onClick={apply}>
+                            <Button
+                                variant="contained"
+                                disabled={disabled || invalidDraft(draft)}
+                                onClick={apply}
+                            >
                                 {t[13]}
                             </Button>
                         </DialogActions>

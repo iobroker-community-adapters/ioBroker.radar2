@@ -297,9 +297,11 @@ const expiredText: Record<string, string> = {
     'zh-cn': '所选结果已不可用。请重新搜索。',
 };
 function isResult(value: unknown): value is DiscoveryResult {
-    if (!value || typeof value !== 'object') return false;
+    if (!value || typeof value !== 'object') {
+        return false;
+    }
     const row = value as Record<string, unknown>;
-    return ['name', 'ip', 'macs', 'bluetooth', 'source', 'token'].every((key) => typeof row[key] === 'string');
+    return ['name', 'ip', 'macs', 'bluetooth', 'source', 'token'].every(key => typeof row[key] === 'string');
 }
 
 export default function Discovery(props: ConfigGenericProps) {
@@ -328,15 +330,15 @@ export default function Discovery(props: ConfigGenericProps) {
     const existing = validDraft ? props.data.devices : [];
     const filtered = useMemo(
         () =>
-            rows.filter((row) =>
-                [row.name, row.ip, row.macs, row.bluetooth, row.source].some((value) =>
+            rows.filter(row =>
+                [row.name, row.ip, row.macs, row.bluetooth, row.source].some(value =>
                     value.toLocaleLowerCase().includes(filter.toLocaleLowerCase()),
                 ),
             ),
         [rows, filter],
     );
-    const eligible = filtered.filter((row) => !isAlreadyConfigured(row, existing));
-    const choices = rows.filter((row) => selected.has(row.token) && !isAlreadyConfigured(row, existing));
+    const eligible = filtered.filter(row => !isAlreadyConfigured(row, existing));
+    const choices = rows.filter(row => selected.has(row.token) && !isAlreadyConfigured(row, existing));
     const scan = async (target: DiscoveryKind) => {
         const sequence = ++generation.current;
         cancelRequest.current?.abort();
@@ -361,7 +363,9 @@ export default function Discovery(props: ConfigGenericProps) {
                     controller.signal.addEventListener('abort', () => reject(new Error('Cancelled')), { once: true });
                 }),
             ])) as { native?: Record<string, unknown>; error?: string };
-            if (!mounted.current || sequence !== generation.current) return;
+            if (!mounted.current || sequence !== generation.current) {
+                return;
+            }
             const prefix = target === 'network' ? 'Network' : 'Bluetooth';
             const results = response?.native?.[`_discovered${prefix}`];
             if (!Array.isArray(results) || response.error) {
@@ -369,12 +373,17 @@ export default function Discovery(props: ConfigGenericProps) {
                 return;
             }
             setRows(results.filter(isResult));
+            // oxlint-disable-next-line typescript/no-base-to-string -- Keep existing conversion of legacy or external configuration values.
             setStatus(String(response.native?.[`_discovery${prefix}Status`] || ''));
         } catch {
-            if (mounted.current && sequence === generation.current) setError(t[14]);
+            if (mounted.current && sequence === generation.current) {
+                setError(t[14]);
+            }
         } finally {
             clearTimeout(timer);
-            if (mounted.current && sequence === generation.current) setLoading(false);
+            if (mounted.current && sequence === generation.current) {
+                setLoading(false);
+            }
         }
     };
     const open = (target: DiscoveryKind) => {
@@ -393,7 +402,9 @@ export default function Discovery(props: ConfigGenericProps) {
         setStatus('');
     };
     const add = () => {
-        if (!kind || loading || !validDraft || props.disabled || delay.invalid) return;
+        if (!kind || loading || !validDraft || props.disabled || delay.invalid) {
+            return;
+        }
         const appended = appendDiscoverySelection(existing, choices, kind, Date.now(), props.data);
         const devices = applyDelayToNewRows(existing, appended, delay);
         if (devices !== existing) {
@@ -408,19 +419,25 @@ export default function Discovery(props: ConfigGenericProps) {
         close();
     };
     const toggle = (token: string) =>
-        setSelected((previous) => {
+        setSelected(previous => {
             const next = new Set(previous);
-            if (next.has(token)) next.delete(token);
-            else next.add(token);
+            if (next.has(token)) {
+                next.delete(token);
+            } else {
+                next.add(token);
+            }
             return next;
         });
-    const allVisible = eligible.length > 0 && eligible.every((row) => selected.has(row.token));
+    const allVisible = eligible.length > 0 && eligible.every(row => selected.has(row.token));
     const toggleVisible = () =>
-        setSelected((previous) => {
+        setSelected(previous => {
             const next = new Set(previous);
             for (const row of eligible) {
-                if (allVisible) next.delete(row.token);
-                else next.add(row.token);
+                if (allVisible) {
+                    next.delete(row.token);
+                } else {
+                    next.add(row.token);
+                }
             }
             return next;
         });
@@ -504,9 +521,18 @@ export default function Discovery(props: ConfigGenericProps) {
                 >
                     {kind === 'network' ? t[0] : t[1]}
                 </DialogTitle>
-                <DialogContent dividers sx={compact ? { px: 1.5, py: 1.25, minWidth: 0 } : undefined}>
-                    <Stack spacing={compact ? 1.5 : 2} sx={{ minWidth: 0 }}>
-                        <Typography variant="body2" color="text.secondary">
+                <DialogContent
+                    dividers
+                    sx={compact ? { px: 1.5, py: 1.25, minWidth: 0 } : undefined}
+                >
+                    <Stack
+                        spacing={compact ? 1.5 : 2}
+                        sx={{ minWidth: 0 }}
+                    >
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                        >
                             {t[15]}
                         </Typography>
                         <Box
@@ -528,14 +554,18 @@ export default function Discovery(props: ConfigGenericProps) {
                                 batch
                             />
                         </Box>
-                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{ alignItems: 'center', minWidth: 0 }}
+                        >
                             <TextField
                                 fullWidth
                                 size="small"
                                 label={t[3]}
                                 sx={{ minWidth: 0 }}
                                 value={filter}
-                                onChange={(e) => setFilter(e.target.value)}
+                                onChange={e => setFilter(e.target.value)}
                                 disabled={loading}
                             />
                             <Button
@@ -548,14 +578,22 @@ export default function Discovery(props: ConfigGenericProps) {
                             </Button>
                         </Stack>
                         {loading ? (
-                            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }} role="status">
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                sx={{ alignItems: 'center' }}
+                                role="status"
+                            >
                                 <CircularProgress size={20} />
                                 <Typography>{t[12]}</Typography>
                             </Stack>
                         ) : error ? (
                             <Alert severity="error">{error}</Alert>
                         ) : (
-                            <Typography role="status" variant="body2">
+                            <Typography
+                                role="status"
+                                variant="body2"
+                            >
                                 {status || `${rows.length} ${t[18]}`}
                             </Typography>
                         )}
@@ -569,7 +607,7 @@ export default function Discovery(props: ConfigGenericProps) {
                                     <Checkbox
                                         slotProps={{ input: { 'aria-label': t[16] } }}
                                         checked={allVisible}
-                                        indeterminate={!allVisible && eligible.some((row) => selected.has(row.token))}
+                                        indeterminate={!allVisible && eligible.some(row => selected.has(row.token))}
                                         disabled={!eligible.length}
                                         onChange={toggleVisible}
                                     />
@@ -619,7 +657,10 @@ export default function Discovery(props: ConfigGenericProps) {
                                                     onChange={() => toggle(row.token)}
                                                 />
                                                 <Box sx={{ minWidth: 0, overflowWrap: 'anywhere', pr: 1 }}>
-                                                    <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
+                                                    <Typography
+                                                        variant="body2"
+                                                        sx={{ fontWeight: 600, mb: 0.5 }}
+                                                    >
                                                         {row.name}
                                                     </Typography>
                                                     {fields
@@ -652,7 +693,10 @@ export default function Discovery(props: ConfigGenericProps) {
                                                             </Box>
                                                         ))}
                                                     {configured && (
-                                                        <Typography variant="caption" color="text.secondary">
+                                                        <Typography
+                                                            variant="caption"
+                                                            color="text.secondary"
+                                                        >
                                                             ✓ {t[9]}
                                                         </Typography>
                                                     )}
@@ -677,7 +721,7 @@ export default function Discovery(props: ConfigGenericProps) {
                                                     slotProps={{ input: { 'aria-label': t[16] } }}
                                                     checked={allVisible}
                                                     indeterminate={
-                                                        !allVisible && eligible.some((row) => selected.has(row.token))
+                                                        !allVisible && eligible.some(row => selected.has(row.token))
                                                     }
                                                     disabled={!eligible.length}
                                                     onChange={toggleVisible}
@@ -697,7 +741,7 @@ export default function Discovery(props: ConfigGenericProps) {
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
-                                        {filtered.map((row) => {
+                                        {filtered.map(row => {
                                             const configured = isAlreadyConfigured(row, existing);
                                             return (
                                                 <TableRow
@@ -746,7 +790,10 @@ export default function Discovery(props: ConfigGenericProps) {
                         ...(compact && { px: 1.5, gap: 1 }),
                     }}
                 >
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                    >
                         {t[17]}: {choices.length}
                     </Typography>
                     <Box
@@ -765,7 +812,10 @@ export default function Discovery(props: ConfigGenericProps) {
                             }),
                         }}
                     >
-                        <Button variant="outlined" onClick={close}>
+                        <Button
+                            variant="outlined"
+                            onClick={close}
+                        >
                             {t[11]}
                         </Button>
                         <Button

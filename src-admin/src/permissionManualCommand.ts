@@ -11,7 +11,9 @@ export type PermissionUtility = keyof typeof permissionCapabilities;
  * path or overwrites pre-existing capabilities. The GUI never executes this command.
  */
 export function permissionManualCommand(utility: PermissionUtility): string {
-    if (!Object.hasOwn(permissionCapabilities, utility)) throw new Error('Unsupported utility');
+    if (!Object.hasOwn(permissionCapabilities, utility)) {
+        throw new Error('Unsupported utility');
+    }
     const capability = permissionCapabilities[utility];
     const lines = [
         'if [ "$(id -u)" = 0 ]; then',
@@ -39,7 +41,7 @@ export function permissionManualCommand(utility: PermissionUtility): string {
         '  done',
         '  printf "%s\\n" "$p"',
         '}',
-        'p=$(trusted ' + utility + ') || fail',
+        `p=$(trusted ${utility}) || fail`,
         'get=$(trusted getcap) || fail',
         'set=$(trusted setcap) || fail',
         ...(utility === 'arp-scan'
@@ -50,9 +52,9 @@ export function permissionManualCommand(utility: PermissionUtility): string {
             : []),
         'existing=$("$get" "$p") || fail',
         '[ -z "$existing" ] || fail',
-        '"$set" ' + capability + ' "$p" || fail',
+        `"$set" ${capability} "$p" || fail`,
         'result=$("$get" "$p") || fail',
-        '[ "$result" = "$p ' + capability + '" ] || fail',
+        `[ "$result" = "$p ${capability}" ] || fail`,
         'echo "Permission applied. Wait for the next scan."',
         'RADAR2',
     ];

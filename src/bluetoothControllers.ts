@@ -22,7 +22,7 @@ export async function listBluetoothControllers(
             }),
         ]);
         const ids = [
-            ...new Set(entries.filter((entry) => /^hci(?:0|[1-9]\d{0,8})$/.test(entry)).map((entry) => entry.slice(3))),
+            ...new Set(entries.filter(entry => /^hci(?:0|[1-9]\d{0,8})$/.test(entry)).map(entry => entry.slice(3))),
         ];
         ids.sort((a, b) => Number(a) - Number(b));
         return { status: 'ok', ids };
