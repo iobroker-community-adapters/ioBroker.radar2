@@ -11,6 +11,7 @@
 import A = require('./fjadapter-core');
 import { setTimeout as delay } from 'node:timers/promises';
 import { Network, Bluetooth, checkSystemPing } from './myNetworks';
+import { scanLocalNetwork } from './localNetworkDiscovery';
 import { ObjectHierarchy, FIXED_PARENTS, deviceParents } from './objectHierarchy';
 import { cleanupRemovedDevices } from './deviceCleanup';
 import { listBluetoothControllers } from './bluetoothControllers';
@@ -872,21 +873,32 @@ async function refreshDiscovery(kind: 'network' | 'bluetooth'): Promise<ioBroker
         try {
             const jobs: Promise<void>[] = [];
             if (kind === 'network') {
+                let fallback = !discoveryArpArgs;
                 if (discoveryArpArgs) {
-                    jobs.push(
-                        network
-                            .arpScan(discoveryArpArgs)
-                            .then(() => {
-                                status.push(
-                                    network.arpScanPermissionMissing ? 'ARP permission missing' : 'ARP scan completed',
-                                );
-                            })
-                            .catch(() => {
-                                status.push('ARP failed');
-                            }),
-                    );
-                } else {
-                    status.push(discoveryArpUnavailable);
+                    try {
+                        await network.arpScan(discoveryArpArgs);
+                        fallback = network.arpScanPermissionMissing;
+                        status.push(fallback ? 'ARP permission missing' : 'ARP scan completed');
+                    } catch {
+                        fallback = true;
+                        status.push('ARP failed');
+                    }
+                }
+                if (fallback && !A.signal.aborted) {
+                    if (process.platform === 'linux' && !discoveryArpArgs) {
+                        status.push(discoveryArpUnavailable);
+                    }
+                    try {
+                        const result = await scanLocalNetwork(A.signal);
+                        for (const observation of result.observations) {
+                            discovery.network(observation);
+                        }
+                        status.push(result.status);
+                    } catch {
+                        if (!A.signal.aborted) {
+                            status.push('Local network search failed');
+                        }
+                    }
                 }
             } else {
                 if (emptyGateway) {
@@ -1414,7 +1426,7 @@ async function main(adapter: ioBroker.Adapter) {
     if (configuredDiscoveryArp && (doArp || (discoveryArpInstalled && (await A.exec('arp-scan --version'))))) {
         discoveryArpArgs = configuredDiscoveryArp;
     } else if (process.platform === 'linux' && !discoveryArpInstalled) {
-        discoveryArpUnavailable = 'ARP package missing (reinstall Radar2)';
+        discoveryArpUnavailable = 'ARP package missing';
     }
 
     A.D(`radar2 set to scan every ${A.C.scandelay} seconds and printers every ${printerDelay} minutes.`);
