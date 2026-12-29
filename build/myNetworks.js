@@ -625,11 +625,14 @@ class Bluetooth extends node_events_1.EventEmitter {
             if (!this._doHci) {
                 try {
                     let noble;
+                    // Direct BLE uses an optional native package; other scan methods do not require it.
+                    // @repochecker: optional dependency '@stoprocent/noble'
                     try {
                         noble = require('@stoprocent/noble');
                     }
                     catch {
                         // Retain compatibility with installations that still use the previous noble package.
+                        // @repochecker: optional dependency '@abandonware/noble'
                         noble = require('@abandonware/noble');
                     }
                     if (typeof noble === 'function') {
