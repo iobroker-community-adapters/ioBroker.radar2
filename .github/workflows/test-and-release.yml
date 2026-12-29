@@ -29,8 +29,8 @@ jobs:
       - uses: ioBroker/testing-action-check@v2
         with:
           node-version: '24.x'
-          # Oxlint checks the separate Admin TypeScript project from the root.
-          install-command: 'npm ci && npm ci --prefix src-admin'
+          # Build the untracked runtime files before package checks and install Admin dependencies for Oxlint.
+          install-command: 'npm ci && npm run build'
           type-checking: true
           lint: true
 

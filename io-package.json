@@ -195,6 +195,7 @@
     "mode": "daemon",
     "type": "network",
     "compact": false,
+    "nogit": true,
     "connectionType": "local",
     "dataSource": "push",
     "messagebox": true,
