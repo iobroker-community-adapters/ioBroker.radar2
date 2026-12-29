@@ -1,0 +1,5 @@
+# Radar2 development
+
+[Back to the README](README.md)
+
+The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run build`, `npm run check`, `npm run lint` and `npm test` locally. To rebuild the discovery-dialog component, run `npm ci --prefix src-admin` and `npm run build:admin`. The small GUI API 2 federated component reuses Admin’s React/MUI/GUI modules and its generated files are included in a fingerprinted `admin/discovery/<build-id>/` directory. The build updates all schema references to the same module URL and remote name to avoid stale caches after installing a different build with the same adapter version. Use `npm run test:integration` for tests in an isolated ioBroker controller. A build creates JavaScript in `build/`, which is used by ioBroker at runtime. Use `npm pack` after a successful build to generate a test installation archive. Real Bluetooth, printer and LAN tests require compatible hardware and a suitable test network. See the [validation and hardware test matrix](docs/test-matrix.md) for the development candidate, including the verified permission repair, restart behavior and remaining test coverage.
