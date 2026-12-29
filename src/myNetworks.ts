@@ -738,10 +738,13 @@ class Bluetooth extends EventEmitter {
                 try {
                     type NobleModule = NobleScanner | ((options: { extended: boolean }) => NobleScanner);
                     let noble: NobleModule;
+                    // Direct BLE uses an optional native package; other scan methods do not require it.
+                    // @repochecker: optional dependency '@stoprocent/noble'
                     try {
                         noble = require('@stoprocent/noble') as NobleModule;
                     } catch {
                         // Retain compatibility with installations that still use the previous noble package.
+                        // @repochecker: optional dependency '@abandonware/noble'
                         noble = require('@abandonware/noble') as NobleModule;
                     }
                     if (typeof noble === 'function') {
