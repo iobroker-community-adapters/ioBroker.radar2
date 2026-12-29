@@ -166,17 +166,17 @@
       "uk": "Radar2"
     },
     "desc": {
-      "en": "This adapter can scan IP and bluetooth addresses for availability/in reach and also get exchange rates from European Central Bank, Weather warning from UWZ  and get ink fill from HP printers",
-      "de": "Dieser Adapter überprüft IP-Adressen und Bluetooth-Adressen auf Verfügbarkeit/Anwesenheit. Er kann auch Wechselkurse der ECB, Unwetterwarnungen der UWZ und Tintenfüllstände für HP anzeigen",
-      "ru": "Этот адаптер может проверять IP-адреса и Bluetooth для доступности в пределах досягаемости, а также получить курсы от Европейского центрального банка, погодные предупреждения от найти и достать чернил заправить от принтеров HP",
-      "pt": "Este adaptador pode verificar IP e bluetooth endereços para disponibilidade/reach e também obter taxas de câmbio do Banco Central Europeu, o Tempo de aviso de UWZ e obter a tinta a preencher de impressoras HP",
-      "nl": "Deze adapter kunt scannen van IP-en bluetooth-adressen voor beschikbaarheid/in bereik en ook de wisselkoersen van de Europese Centrale Bank, Weer een waarschuwing van UWZ en krijgen inkt vullen van de HP-printers",
-      "fr": "Cet adaptateur peut scanner IP et des adresses bluetooth pour la disponibilité/reach, et également obtenir les taux de change de la Banque Centrale Européenne, d'alerte Météo de UWZ et obtenir d'encre de remplissage à partir d'imprimantes HP",
-      "it": "Questo adattatore è possibile eseguire la scansione IP e indirizzi bluetooth per la disponibilità/a raggiungere e anche ottenere tassi di cambio della Banca Centrale Europea, allerta Meteo da UWZ e ottenere riempire di inchiostro HP stampanti",
-      "es": "Este adaptador puede escanear IP y bluetooth direcciones de disponibilidad/en llegar y también obtener los tipos de cambio del Banco Central Europeo, el Tiempo de advertencia de UWZ y obtener de relleno de tinta de impresoras HP",
-      "pl": "Ten adapter może sprawdzić adresy IP i Bluetooth dla atrakcji w zasięgu ręki, a także uzyskać kursy od Europejskiego banku centralnego, ostrzeżenia pogodowe od znaleźć i zdobyć atramentu zatankować od drukarek HP",
-      "zh-cn": "这器可以扫描权和蓝牙地址可用性/在达和也得到的汇率从欧洲中央银行、天气预警，从UWZ，并得到墨水填写自惠普的打印机",
-      "uk": "Цей адаптер може сканувати IP та Bluetooth -адреси для доступності/в досяжності, а також отримати обмінні курси від європейського центрального банку, попередження про погоду від UWZ та отримайте чорнильне заповнення від HP -принтерів"
+      "en": "Detects the presence of network and Bluetooth devices and monitors websites. Also provides the public IP address, severe weather warnings, exchange rates and HP printer ink levels.",
+      "de": "Erkennt die Anwesenheit von Netzwerk- und Bluetooth-Geräten und überwacht Webseiten. Liefert zusätzlich die externe IP-Adresse, Unwetterwarnungen, Wechselkurse und HP-Tintenstände.",
+      "ru": "Определяет присутствие сетевых и Bluetooth-устройств и отслеживает доступность сайтов. Также сообщает внешний IP-адрес, предупреждения о непогоде, курсы валют и уровни чернил принтеров HP.",
+      "pt": "Deteta a presença de dispositivos de rede e Bluetooth e monitoriza sites. Também fornece o endereço IP externo, alertas meteorológicos, taxas de câmbio e níveis de tinta das impressoras HP.",
+      "nl": "Detecteert de aanwezigheid van netwerk- en Bluetooth-apparaten en bewaakt websites. Geeft ook het externe IP-adres, weerwaarschuwingen, wisselkoersen en inktniveaus van HP-printers.",
+      "fr": "Détecte la présence des appareils réseau et Bluetooth et surveille les sites web. Fournit aussi l'adresse IP externe, les alertes météo, les taux de change et les niveaux d'encre des imprimantes HP.",
+      "it": "Rileva la presenza dei dispositivi di rete e Bluetooth e monitora i siti web. Fornisce anche l'indirizzo IP esterno, le allerte meteo, i tassi di cambio e i livelli di inchiostro delle stampanti HP.",
+      "es": "Detecta la presencia de dispositivos de red y Bluetooth y supervisa sitios web. También proporciona la dirección IP externa, alertas meteorológicas, tipos de cambio y niveles de tinta de impresoras HP.",
+      "pl": "Wykrywa obecność urządzeń sieciowych i Bluetooth oraz monitoruje witryny internetowe. Podaje także zewnętrzny adres IP, ostrzeżenia pogodowe, kursy walut i poziomy atramentu drukarek HP.",
+      "zh-cn": "检测网络和蓝牙设备的在线状态，并监控网站。还提供公网 IP 地址、恶劣天气预警、汇率和惠普打印机墨水余量。",
+      "uk": "Виявляє присутність мережевих і Bluetooth-пристроїв та відстежує доступність сайтів. Також надає зовнішню IP-адресу, попередження про негоду, курси валют і рівень чорнила принтерів HP."
     },
     "authors": [
       "iobroker-community-adapters <iobroker-community-adapters@gmx.de>",
