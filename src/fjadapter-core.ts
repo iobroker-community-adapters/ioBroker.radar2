@@ -589,9 +589,9 @@ class MyAdapter {
         throw value instanceof Error ? value : new Error(inspect(value));
     }
     static async wait<T = undefined>(time: number, arg?: T): Promise<T | undefined> {
-        return time < 0
-            ? this.nextTick(arg)
-            : new Promise(resolve => setTimeout(() => resolve(arg), this.toInteger(time)));
+        // A bounded shutdown race must still settle after lifecycle abort. A controller
+        // delay can remain pending during unload, so keep this controller-independent.
+        return time < 0 ? this.nextTick(arg) : delay(this.toInteger(time), arg);
     }
     static async Ptime(promise: unknown, arg?: unknown): Promise<number> {
         const start = Date.now();
@@ -674,10 +674,10 @@ class MyAdapter {
             this.W(`Ignoring invalid polling interval: ${interval} ms`);
             return;
         }
-        let wait = interval;
+        let waitMs = interval;
         while (!signal.aborted) {
             try {
-                await delay(wait, undefined, { signal });
+                await delay(waitMs, undefined, { signal });
             } catch (error) {
                 if (!signal.aborted) {
                     this.W(`Polling timer failed: ${this.O(error)}`);
@@ -697,7 +697,7 @@ class MyAdapter {
             }
             // On overrun wait for the next full interval; no back-to-back catch-up cycles.
             const remaining = interval - (performance.now() - started);
-            wait = remaining > 0 ? remaining : interval;
+            waitMs = remaining > 0 ? remaining : interval;
         }
     }
 
