@@ -129,6 +129,9 @@ If device discovery or monitoring does not work, check the adapter log and Syste
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@Voodoo2man) Corrected the Admin component paths and complete build process.
+
 ### 3.0.0 (2026-12-29)
 - (@Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy. Existing references to former parent states must be updated; see the migration table. Existing leaf IDs remain unchanged.
 - Requires Node.js >= 22.19.0, js-controller >= 7.2.5 and Admin >= 8.3.5.
