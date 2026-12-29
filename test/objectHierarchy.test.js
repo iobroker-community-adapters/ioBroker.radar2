@@ -408,6 +408,147 @@ describe('Radar2 object hierarchy migration', () => {
         assert.equal(states.get('_ExternalNetwork.ip').val, '203.0.113.1');
     });
 
+    it('repairs migrated parents rewritten as legacy states while preserving their existing child states', async () => {
+        const { hierarchy, objects, states, state, deletions } = fixture();
+        const acl = {
+            owner: 'system.user.admin',
+            ownerGroup: 'system.group.administrator',
+            object: 1636,
+            state: 1636,
+        };
+        state('Phone', true, {}, { radar2: { type: 'BT' } });
+        state('Phone._here', false, {}, {}, 'My presence');
+        state('_uIPs', '["192.0.2.1"]');
+        state('_uBTs', '[]');
+        const parents = ['Phone', '_uIPs', '_uBTs'];
+        for (const id of parents) objects.get(id).acl = acl;
+        await hierarchy.repairExisting();
+
+        const children = ['Phone._here', '_uIPs.list', '_uBTs.list'];
+        const before = children.map((id) => structuredClone([objects.get(id), states.get(id)]));
+        for (const id of parents) {
+            const parent = objects.get(id);
+            parent.type = 'state';
+            parent.common = parent.native.radar2HierarchyMigration.previousCommon;
+            assert.equal(parent.acl.state, undefined);
+        }
+        await hierarchy.repairExisting();
+
+        for (const id of parents) {
+            const parent = objects.get(id);
+            assert.equal(parent.type, 'channel');
+            assert.equal(parent.acl.state, undefined);
+            assert.equal(parent.native.radar2HierarchyMigration.complete, true);
+            assert.deepEqual(parent.native.radar2HierarchyMigration.previousAcl, acl);
+        }
+        assert.deepEqual(children.map((id) => [objects.get(id), states.get(id)]), before);
+        assert.equal(objects.get('Phone').native.radar2HierarchyMigration.previousState.val, true);
+        await hierarchy.repairExisting();
+        assert.equal(deletions.length, parents.length * 2, 'idempotent restart');
+    });
+
+    it('keeps the restricted object permissions when a recovered migration recreates its replacement', async () => {
+        const { hierarchy, objects, states, state } = fixture();
+        const [plan] = FIXED_PARENTS;
+        state(plan.id, '203.0.113.1', { 'history.0': { enabled: true }, 'sql.0': { enabled: true } });
+        objects.get(plan.id).acl = {
+            owner: 'system.user.admin',
+            ownerGroup: 'system.group.administrator',
+            object: 0x644,
+            state: 0x600,
+        };
+        await hierarchy.ensureParent(plan);
+        const parent = objects.get(plan.id);
+        parent.type = 'state';
+        parent.common = {
+            ...parent.native.radar2HierarchyMigration.previousCommon,
+            custom: { 'history.0': { enabled: false } },
+        };
+        objects.delete(plan.target);
+        states.delete(plan.target);
+        await hierarchy.ensureParent(plan);
+        assert.equal(objects.get(plan.id).acl.object, 0x600);
+        assert.deepEqual(objects.get(plan.target).acl, { ...parent.acl, state: 0x600 });
+        assert.deepEqual(objects.get(plan.target).common.custom, {
+            'history.0': { enabled: false },
+            'sql.0': { enabled: true },
+        });
+        assert.equal(states.get(plan.target).val, '203.0.113.1');
+    });
+
+    it('does not repopulate cleared values or removed custom settings when repairing a completed migration', async () => {
+        const { adapter, hierarchy, objects, states, state } = fixture();
+        const [plan] = FIXED_PARENTS;
+        const settings = { 'history.0': { enabled: true } };
+        state(plan.id, '203.0.113.1', settings);
+        objects.get(plan.id).acl = {
+            owner: 'system.user.admin',
+            ownerGroup: 'system.group.administrator',
+            object: 1636,
+            state: 1636,
+        };
+        await hierarchy.ensureParent(plan);
+        const parent = objects.get(plan.id);
+        parent.type = 'state';
+        parent.common = { ...parent.native.radar2HierarchyMigration.previousCommon, custom: {} };
+        delete objects.get(plan.target).common.custom;
+        states.delete(plan.target);
+        const target = structuredClone(objects.get(plan.target));
+
+        const deleteState = adapter.delStateAsync;
+        adapter.delStateAsync = async () => {
+            throw new Error('simulated interruption');
+        };
+        await assert.rejects(hierarchy.ensureParent(plan), /simulated interruption/);
+        assert.equal(objects.get(plan.id).native.radar2HierarchyMigration.complete, false);
+        adapter.delStateAsync = deleteState;
+        await hierarchy.ensureParent(plan);
+
+        assert.deepEqual(objects.get(plan.target), target);
+        assert.equal(states.has(plan.target), false);
+        const record = objects.get(plan.id).native.radar2HierarchyMigration;
+        assert.deepEqual(record.previousCommon.custom, settings);
+        assert.equal(record.previousState.val, '203.0.113.1');
+        assert.equal(record.complete, true);
+    });
+
+    it('still rejects missing or invalid state permissions without a matching migration record', async () => {
+        for (const change of [
+            (parent) => delete parent.native.radar2HierarchyMigration,
+            (parent) => (parent.native.radar2HierarchyMigration.target = 'Phone.custom'),
+            (parent) => (parent.acl.owner = 'system.user.other'),
+            (parent) => (parent.acl.ownerGroup = 'system.group.other'),
+            (parent) => (parent.acl.object = 0x600),
+            (parent) => (parent.acl.state = '1636'),
+            (parent) => (parent.native.radar2HierarchyMigration.previousAcl.state = -1),
+        ]) {
+            const { hierarchy, objects, states, state, deletions } = fixture();
+            state('Phone', true);
+            const parent = objects.get('Phone');
+            const previousAcl = {
+                owner: 'system.user.admin',
+                ownerGroup: 'system.group.administrator',
+                object: 1636,
+                state: 1636,
+            };
+            const { state: _statePermission, ...channelAcl } = previousAcl;
+            parent.acl = channelAcl;
+            parent.native.radar2HierarchyMigration = {
+                version: 1,
+                target: 'Phone._here',
+                previousCommon: structuredClone(parent.common),
+                previousState: structuredClone(states.get('Phone')),
+                previousAcl,
+                complete: true,
+            };
+            change(parent);
+            const before = structuredClone([objects, states]);
+            await assert.rejects(hierarchy.ensureParent(deviceParents('Phone', 'BT', 'Phone')[0]), /invalid ACL/);
+            assert.deepEqual([objects, states], before);
+            assert.deepEqual(deletions, []);
+        }
+    });
+
     it('restores a null placeholder only when its ACL is no broader than the legacy state', async () => {
         const { hierarchy, objects, states, state, warnings } = fixture();
         const acl = {
