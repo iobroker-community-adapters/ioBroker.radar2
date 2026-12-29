@@ -90,7 +90,7 @@ const labels: Record<string, [string, string, string, string, string, string]> =
 
 function translated(value: unknown, language: string): string {
     if (typeof value === 'string') {
-        return value;
+        return I18n.t(value);
     }
     const texts = value as Record<string, string> | undefined;
     return texts?.[language] || texts?.en || '';
