@@ -832,7 +832,8 @@ async function runScanAll() {
             if (doArp) {
                 await network.arpScan(arpcmd).catch(error => {
                     if (!A.signal.aborted) {
-                        A.Wf('ARP discovery failed; continuing with IP ping: %O', error);
+                        A.Wf('ARP discovery failed; continuing with IP ping: %s', (0, localNetworkDiscovery_1.arpScanFailureReason)(error));
+                        A.Df('ARP discovery error details: %O', error);
                     }
                 });
             }
