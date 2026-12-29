@@ -7,7 +7,6 @@ export default {
         '.*/',
         '/build/',
         '/admin/',
-        '/admin_n/',
         '/www/',
         '/lib/',
         '/test/',
