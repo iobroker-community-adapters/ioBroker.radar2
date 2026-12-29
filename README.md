@@ -131,7 +131,7 @@ If device discovery or monitoring does not work, check the adapter log and Syste
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-- (@Voodoo2man) Corrected the Admin component paths and complete build process.
+- (@Voodoo2man) Aligned Admin component paths, translations, build and timer handling with ioBroker conventions.
 
 ### 3.0.0 (2026-12-29)
 - (@Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy. Existing references to former parent states must be updated; see the migration table. Existing leaf IDs remain unchanged.

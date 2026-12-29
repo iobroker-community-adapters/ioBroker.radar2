@@ -6,7 +6,7 @@ The Node.js adapter backend is written in TypeScript and uses the Node.js 22 bas
 
 ## Admin configuration
 
-Native Admin JSONConfig fields use explicit responsive grid sizes (`xs`, `sm`, `md`, `lg`, `xl`); omitted wider sizes previously inherited the nearest smaller breakpoint. Tab panels, headers and table columns keep their own layout rules. The inline JSONConfig translations deliberately use Admin's documented per-field translation objects (rather than external i18n dictionaries), which are consumed directly by the address-chip components and retain all eleven supported languages without additional translation lookups. The custom components keep their own translations, independently of the schema. VS Code schema associations are provided for metadata and JSONConfig editing.
+Native Admin JSONConfig fields use explicit responsive grid sizes (`xs`, `sm`, `md`, `lg`, `xl`); omitted wider sizes previously inherited the nearest smaller breakpoint. Tab panels, headers and table columns keep their own layout rules. The JSONConfig translation keys are resolved from Weblate-compatible `admin/i18n/<lang>.json` dictionaries in all eleven supported languages. Radar2-specific key names prevent collisions with Admin's shared translation catalogue. Address-chip labels and help use the same Admin I18n lookup; other custom component strings remain independent of the schema. VS Code schema associations are provided for metadata and JSONConfig editing.
 
 ## Runtime lifecycle
 
