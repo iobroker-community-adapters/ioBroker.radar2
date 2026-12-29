@@ -60,7 +60,7 @@ The actual device names depend on your setup. Existing leaf IDs and their value 
 
 ## Installation
 
-Install Radar2 from the **Adapters** page in ioBroker Admin, then open its instance configuration. Radar2 uses the native Admin JSONConfig interface; the old HTML configuration is no longer included. The adapter runs as the normal ioBroker service user; it does not automatically grant privileges at startup.
+Install Radar2 from the **Adapters** page in ioBroker Admin, then open its instance configuration. Install published npm versions or a built npm archive (TGZ). Direct installation from GitHub source is not supported. Radar2 uses the native Admin JSONConfig interface; the old HTML configuration is no longer included. The adapter runs as the normal ioBroker service user; it does not automatically grant privileges at startup.
 
 Linux installations normally receive the system packages `iputils-ping` and `arp-scan` through ioBroker. If `arp-scan` is unavailable, the on-demand network search uses a built-in fallback. On Windows and macOS, the built-in system ping is used. Linux-specific classic Bluetooth and legacy scanning tools are optional.
 
