@@ -33,6 +33,7 @@ interface MigrationRecord {
     previousCommon: ioBroker.StateCommon;
     previousState: ioBroker.State | null;
     previousAcl?: ioBroker.StateACL;
+    preserveTarget?: true;
     complete: boolean;
 }
 
@@ -823,6 +824,38 @@ function safeToCopyToExistingTarget(
     return (targetRead & 0x40) === 0 || targetAcl.ownerGroup === oldAcl.ownerGroup;
 }
 
+function recoverLegacyMigration(old: ioBroker.StateObject, target: string): MigrationRecord | undefined {
+    const acl = old.acl;
+    const record = old.native?.radar2HierarchyMigration as MigrationRecord | undefined;
+    const savedAcl = record?.previousAcl;
+    if (
+        !acl ||
+        acl.state !== undefined ||
+        record?.version !== 1 ||
+        record.target !== target ||
+        typeof record.complete !== 'boolean' ||
+        record.previousCommon?.type !== old.common.type ||
+        !savedAcl ||
+        typeof acl.owner !== 'string' ||
+        typeof acl.ownerGroup !== 'string' ||
+        savedAcl.owner !== acl.owner ||
+        savedAcl.ownerGroup !== acl.ownerGroup ||
+        !Number.isInteger(savedAcl.object) ||
+        savedAcl.object < 0 ||
+        savedAcl.object > 0xfff ||
+        !Number.isInteger(savedAcl.state) ||
+        savedAcl.state < 0 ||
+        savedAcl.state > 0xfff ||
+        acl.object !== (savedAcl.object & savedAcl.state)
+    ) {
+        return undefined;
+    }
+
+    // An older adapter can write a state at the already migrated channel ID again.
+    // Recover the recorded state permissions, retaining the current object restriction.
+    return { ...record, previousAcl: { ...savedAcl, object: acl.object } };
+}
+
 /**
  * Migrate the object at a former parent-state ID in place. Never recursively delete an object.
  * The old state and metadata are retained in the parent's native migration record before conversion;
@@ -905,10 +938,18 @@ export class ObjectHierarchy {
             if (old.nonEdit || old.common.alias || old.common.dontDelete) {
                 throw new Error(`Refusing to convert protected/alias state ${id}`);
             }
-            if (old.acl && (!Number.isInteger(old.acl.object) || !Number.isInteger(old.acl.state))) {
+            const recovered = recoverLegacyMigration(old, target);
+            const previousAcl = recovered?.previousAcl ?? old.acl;
+            if (previousAcl && (!Number.isInteger(previousAcl.object) || !Number.isInteger(previousAcl.state))) {
                 throw new Error(`Refusing to convert ${id} with an invalid ACL`);
             }
-            const previousState = (await this.adapter.getStateAsync(id)) ?? null;
+            const previousState = (await this.adapter.getStateAsync(id)) ?? recovered?.previousState ?? null;
+            const previousCommon = recovered
+                ? {
+                      ...old.common,
+                      custom: { ...recovered.previousCommon.custom, ...old.common.custom },
+                  }
+                : old.common;
             this.checkActive();
             if (
                 previousState?.val != null &&
@@ -921,15 +962,23 @@ export class ObjectHierarchy {
             migration = {
                 version: 1,
                 target,
-                previousCommon: old.common,
+                previousCommon,
                 previousState,
-                ...(old.acl ? { previousAcl: old.acl } : {}),
+                ...(previousAcl ? { previousAcl } : {}),
+                // A repaired parent must not reapply settings or values already removed from its migrated child.
+                ...(initialTarget && (recovered?.complete || recovered?.preserveTarget)
+                    ? { preserveTarget: true }
+                    : {}),
                 complete: false,
             };
             // Backup contains the previous value. A channel reader must never gain access to data
             // that previously had stricter state permissions than object metadata.
-            const acl = old.acl
-                ? { owner: old.acl.owner, ownerGroup: old.acl.ownerGroup, object: old.acl.object & old.acl.state }
+            const acl = previousAcl
+                ? {
+                      owner: previousAcl.owner,
+                      ownerGroup: previousAcl.ownerGroup,
+                      object: previousAcl.object & previousAcl.state,
+                  }
                 : undefined;
             this.checkActive();
             await this.adapter.setObjectAsync(id, {
@@ -964,8 +1013,8 @@ export class ObjectHierarchy {
             return;
         }
         // On an existing installation, the _here state already holds the same value. Keep that value and its custom options.
-        const previous = migration.previousCommon;
-        const priorCustom = previous.custom ?? {};
+        const priorCustom = (migration.preserveTarget ? undefined : migration.previousCommon.custom) ?? {};
+        const priorValue = migration.preserveTarget ? null : migration.previousState;
         if (!initialTarget) {
             this.checkActive();
             await this.adapter.setObjectNotExistsAsync(target, {
@@ -1026,9 +1075,9 @@ export class ObjectHierarchy {
         // Re-read after custom object updates as well. Never use an ACL or value from a prior await.
         const targetForValue = await checkedTarget();
         const targetValue = targetForValue.value;
-        if ((targetValue == null || targetValue.val == null) && migration.previousState) {
+        if ((targetValue == null || targetValue.val == null) && priorValue) {
             if (safeToCopyToExistingTarget(migration.previousAcl, targetForValue.object.acl, 'state')) {
-                const { val, ack, ts, lc, q } = migration.previousState;
+                const { val, ack, ts, lc, q } = priorValue;
                 this.checkActive();
                 await this.adapter.setStateAsync(target, { val, ack, ts, lc, ...(q === undefined ? {} : { q }) });
                 this.checkActive();

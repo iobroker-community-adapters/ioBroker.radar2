@@ -132,6 +132,7 @@ If device discovery or monitoring does not work, check the adapter log and Syste
 -->
 ### **WORK IN PROGRESS**
 - (@Voodoo2man) Simplified the adapter title and updated its description.
+- (Voodoo2man) Fixed startup migration for legacy parent states with a saved ACL from an earlier migration.
 
 ### 3.0.1 (2026-12-29)
 - (@Voodoo2man) Aligned Admin component paths, translations, build and timer handling with ioBroker conventions.

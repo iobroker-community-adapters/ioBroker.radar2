@@ -266,6 +266,46 @@ tests.integration(path.join(__dirname, '..'), {
                     });
                     await harness.states.setStateAsync(id, { val: value, ack: true });
                 }
+                const recoveredId = 'radar2.0.Test-disabled';
+                const previousCommon = { name: 'Test-disabled', type: 'boolean', role: 'value', read: true, write: false };
+                const previousAcl = {
+                    owner: 'system.user.admin',
+                    ownerGroup: 'system.group.administrator',
+                    object: 0x664,
+                    state: 0x664,
+                };
+                const { state: _statePermission, ...channelAcl } = previousAcl;
+                await harness.objects.setObjectAsync(recoveredId, {
+                    type: 'channel',
+                    common: { name: previousCommon.name },
+                    native: {
+                        radar2HierarchyMigration: {
+                            version: 1,
+                            target: 'Test-disabled._here',
+                            previousCommon,
+                            previousState: null,
+                            previousAcl,
+                            complete: true,
+                        },
+                    },
+                    acl: channelAcl,
+                });
+                await harness.objects.setObjectAsync(`${recoveredId}._here`, {
+                    type: 'state',
+                    common: previousCommon,
+                    native: {},
+                    acl: previousAcl,
+                });
+                // Radar2 2.5.0 extended the same object with its legacy state definition.
+                await harness.objects.extendObject(recoveredId, {
+                    type: 'state',
+                    common: previousCommon,
+                    native: { radar2: { type: 'BT', name: 'Test-disabled' } },
+                });
+                const reverted = await harness.objects.getObjectAsync(recoveredId);
+                assert.equal(reverted.type, 'state');
+                assert.equal(reverted.acl.state, undefined);
+                assert.equal(reverted.native.radar2HierarchyMigration.complete, true);
                 // A proven obsolete channel from a previously configured device must be removed.
                 for (const [id, type, native] of [
                     ['Deleted', 'channel', { radar2: { id: 'Deleted', name: 'Deleted', type: 'IP' } }],
@@ -297,7 +337,7 @@ tests.integration(path.join(__dirname, '..'), {
                         });
                 }
                 await harness.startAdapterAndWait(false, { DEBUG: 'testing:radar2' });
-                const parents = ['Retired', '_ExternalNetwork', 'ECB', 'HP-Test', 'HP-Test.ink'];
+                const parents = ['Retired', '_ExternalNetwork', 'ECB', 'HP-Test', 'HP-Test.ink', 'Test-disabled'];
                 const deadline = Date.now() + 30000;
                 let ready = false;
                 do {
@@ -333,7 +373,8 @@ tests.integration(path.join(__dirname, '..'), {
                     assert.equal(await harness.objects.getObjectAsync(`radar2.0.${id}`), null, id);
                     assert.ok((await harness.states.getStateAsync(`radar2.0.${id}`)) == null, id);
                 }
-                assert.equal((await harness.objects.getObjectAsync('radar2.0.Test-disabled'))?.type, 'channel');
+                assert.deepEqual((await harness.objects.getObjectAsync(recoveredId)).acl, channelAcl);
+                assert.deepEqual((await harness.objects.getObjectAsync(`${recoveredId}._here`)).acl, previousAcl);
                 assert.ok(harness.isAdapterRunning());
                 // Exercise real SDK messaging against the running controller, not an independent fake adapter.
                 await harness.enableSendTo();
