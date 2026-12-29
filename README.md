@@ -226,20 +226,14 @@ The Node.js adapter backend is written in TypeScript. Run `npm ci`, `npm run bui
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-- (@Voodoo2man) Shortened ARP discovery warnings and kept detailed diagnostics at debug level.
-- (@Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy: former parent states are now channels, with their values moved to child states. References in scripts, aliases, VIS, scenes and history configurations must be updated; see the migration table above. Existing leaf IDs remain unchanged.
-- (@Voodoo2man) Migrated the entire adapter backend to TypeScript and updated vulnerable dependencies.
-- (@Voodoo2man) Upgraded the backend to TypeScript 7 and switched to the shared ioBroker Oxlint/Oxfmt development tooling.
-- (@Voodoo2man) Modernized the responsive settings interface, simplified device editing and address entry, and refreshed the adapter icon.
-- (@Voodoo2man) Added network and Bluetooth device discovery with multi-selection and automatic address entry, including a built-in network search when arp-scan is unavailable.
-- (@Voodoo2man) Simplified Bluetooth source selection with automatic detection of local controllers and BLE Gateway instances.
-- (@Voodoo2man) Added configurable per-device away delays in seconds and individual polling intervals for websites, currency exchange rates and HP printer ink monitoring.
-- (@Voodoo2man) Simplified website, currency, printer and weather warning settings, including currency/country selection and weather warning detail.
-- (@Voodoo2man) Added Device Manager cards with live presence information for configured monitors.
-- (@Voodoo2man) Switched to direct system ping without the npm ping wrapper and improved network and Bluetooth diagnostics in System Health, including guided permission repair and automatic Linux arp-scan installation.
-- (@Voodoo2man) Added meaningful localized data point names, preserved existing custom names and settings, and safely removed adapter-owned objects for deleted devices.
-- (copilot) Adapter requires js-controller >= 7.2.5 now
-- (copilot) Adapter requires admin >= 8.3.5 now
+- (@Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy. Existing references to former parent states must be updated; see the migration table. Existing leaf IDs remain unchanged.
+- Requires js-controller >= 7.2.5 and Admin >= 8.3.5.
+- (@Voodoo2man) Modernized the responsive configuration interface with individual device and service settings.
+- (@Voodoo2man) Improved network and Bluetooth device discovery and automatic Bluetooth source selection.
+- (@Voodoo2man) Added Device Manager cards with live presence information.
+- (@Voodoo2man) Improved network detection and System Health diagnostics, including guided permission repair.
+- (@Voodoo2man) Improved data point names and safe cleanup of removed devices.
+- (@Voodoo2man) Migrated the backend to TypeScript 7 and modernized development tooling and dependencies.
 
 ### 2.5.0 (2026-11-23)
 - (GermanBluefox) BT-LE devices can be received through the ble-gateway adapter, which shares one Bluetooth stick with other adapters
