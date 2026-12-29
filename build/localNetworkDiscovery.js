@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.arpScanFailureReason = arpScanFailureReason;
 exports.localDiscoveryTargets = localDiscoveryTargets;
 exports.parseLocalNeighbors = parseLocalNeighbors;
 exports.localPingArguments = localPingArguments;
@@ -9,6 +10,17 @@ const node_child_process_1 = require("node:child_process");
 const node_net_1 = require("node:net");
 const node_os_1 = require("node:os");
 const systemPing_1 = require("./systemPing");
+/**
+ * Keep native command failures readable without dumping the process error or stack at warning level.
+ *
+ * @param error Native command failure.
+ */
+function arpScanFailureReason(error) {
+    const stderr = error instanceof Error ? error.stderr : undefined;
+    const detail = typeof stderr === 'string' ? stderr.trim() : '';
+    const message = detail || (error instanceof Error ? error.message : typeof error === 'string' ? error : 'Unknown error');
+    return message.trim().split(/\r?\n/, 1)[0].slice(0, 200) || 'Unknown error';
+}
 const MAX_TARGETS = 512;
 const CONCURRENCY = 32;
 const MAX_SWEEP_MS = 20_000;

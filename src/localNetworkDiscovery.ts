@@ -3,6 +3,19 @@ import { isIPv4 } from 'node:net';
 import { networkInterfaces, type NetworkInterfaceInfo } from 'node:os';
 import { systemPingCommand, systemPingReply, runSystemPing } from './systemPing';
 
+/**
+ * Keep native command failures readable without dumping the process error or stack at warning level.
+ *
+ * @param error Native command failure.
+ */
+export function arpScanFailureReason(error: unknown): string {
+    const stderr = error instanceof Error ? (error as Error & { stderr?: unknown }).stderr : undefined;
+    const detail = typeof stderr === 'string' ? stderr.trim() : '';
+    const message =
+        detail || (error instanceof Error ? error.message : typeof error === 'string' ? error : 'Unknown error');
+    return message.trim().split(/\r?\n/, 1)[0].slice(0, 200) || 'Unknown error';
+}
+
 const MAX_TARGETS = 512;
 const CONCURRENCY = 32;
 const MAX_SWEEP_MS = 20_000;
