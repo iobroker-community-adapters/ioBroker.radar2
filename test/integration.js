@@ -7,6 +7,26 @@ tests.integration(path.join(__dirname, '..'), {
     // Leave the testing library's default in CI; opt in to a released controller for local compatibility tests.
     controllerVersion: process.env.RADAR2_TEST_CONTROLLER_VERSION || undefined,
     defineAdditionalTests({ suite }) {
+        suite('Optional DHCP discovery connection status', (getHarness) => {
+            it('marks a configured instance connected after successful initialization and clears the indicator on stop', async function () {
+                this.timeout(60000);
+                const harness = getHarness();
+                const instance = await harness.getAdapterConfig('radar2');
+                instance.native = {...instance.native, dhcpEnabled: false, devices: [{name:'Loopback',ip:['127.0.0.1'],enabled:1}], knownIPs: [], knownBTs: [], external: '0', delayuwz: '0', hcionly: true, blegateway: ''};
+                await harness.objects.setObjectAsync(instance._id, instance);
+                await harness.startAdapterAndWait(false, {DEBUG: 'testing:radar2'});
+                const deadline = Date.now() + 15000;
+                while (!harness.hasLog('Adapter initialization finished!') && Date.now() < deadline) {
+                    await new Promise(resolve=>setTimeout(resolve,200));
+                }
+                assert.ok(harness.hasLog('Adapter initialization finished!'));
+                assert.ok(harness.hasLog('Passive DHCP discovery disabled by configuration.'));
+                assert.equal((await harness.states.getStateAsync('radar2.0.info.connection')).val,true);
+                assert.equal(harness.hasLog('for DHCP Scan'),false);
+                await harness.stopAdapter();
+                assert.equal((await harness.states.getStateAsync('radar2.0.info.connection')).val,false);
+            });
+        });
         suite('Empty configuration discovery-only mode', (getHarness) => {
             it('stays alive without starting a periodic scan', async function () {
                 this.timeout(60000);

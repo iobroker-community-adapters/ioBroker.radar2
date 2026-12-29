@@ -603,6 +603,41 @@
           "sm": 6,
           "md": 4
         },
+        "dhcpEnabled": {
+          "type": "checkbox",
+          "label": {
+            "en": "Enable DHCP discovery",
+            "de": "DHCP-Erkennung aktivieren",
+            "ru": "Включить обнаружение DHCP",
+            "pt": "Ativar a descoberta DHCP",
+            "nl": "DHCP-detectie inschakelen",
+            "fr": "Activer la détection DHCP",
+            "it": "Abilita il rilevamento DHCP",
+            "es": "Activar la detección DHCP",
+            "pl": "Włącz wykrywanie DHCP",
+            "uk": "Увімкнути виявлення DHCP",
+            "zh-cn": "启用 DHCP 发现"
+          },
+          "help": {
+            "en": "Disable if UDP port 67 is already in use (for example by a local DHCP server). Only passive DHCP discovery is disabled; ping, ARP and Bluetooth are unchanged.",
+            "de": "Deaktivieren, wenn UDP-Port 67 bereits belegt ist (z. B. durch einen lokalen DHCP-Server). Nur die passive DHCP-Erkennung entfällt; Ping, ARP und Bluetooth bleiben unverändert.",
+            "ru": "Отключите, если UDP-порт 67 уже занят (например, локальным DHCP-сервером). Отключается только пассивное обнаружение DHCP; Ping, ARP и Bluetooth не изменяются.",
+            "pt": "Desative se a porta UDP 67 já estiver em uso (por exemplo, por um servidor DHCP local). Apenas a descoberta passiva DHCP é desativada; ping, ARP e Bluetooth permanecem inalterados.",
+            "nl": "Schakel uit als UDP-poort 67 al in gebruik is (bijvoorbeeld door een lokale DHCP-server). Alleen passieve DHCP-detectie wordt uitgeschakeld; ping, ARP en Bluetooth blijven ongewijzigd.",
+            "fr": "Désactivez si le port UDP 67 est déjà utilisé (par exemple par un serveur DHCP local). Seule la détection DHCP passive est désactivée ; ping, ARP et Bluetooth restent inchangés.",
+            "it": "Disabilita se la porta UDP 67 è già in uso (ad esempio da un server DHCP locale). Viene disabilitato solo il rilevamento DHCP passivo; ping, ARP e Bluetooth restano invariati.",
+            "es": "Desactiva si el puerto UDP 67 ya está en uso (por ejemplo, por un servidor DHCP local). Solo se desactiva la detección DHCP pasiva; ping, ARP y Bluetooth no cambian.",
+            "pl": "Wyłącz, jeśli port UDP 67 jest już zajęty (np. przez lokalny serwer DHCP). Wyłączane jest tylko pasywne wykrywanie DHCP; ping, ARP i Bluetooth pozostają bez zmian.",
+            "uk": "Вимкніть, якщо UDP-порт 67 вже зайнятий (наприклад, локальним DHCP-сервером). Вимикається лише пасивне виявлення DHCP; ping, ARP і Bluetooth не змінюються.",
+            "zh-cn": "如果 UDP 端口 67 已被占用（例如本地 DHCP 服务器），请禁用此选项。仅停用被动 DHCP 发现；ping、ARP 和蓝牙保持不变。"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "expertMode": true
+        },
         "_btHeader": {
           "type": "header",
           "text": {

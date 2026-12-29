@@ -1267,10 +1267,11 @@ class Network extends EventEmitter {
     /**
      * Initialize network listeners while retaining the historical asynchronous API.
      *
-     * @param dhcp
+     * @param dhcp whether scheduled discovery is allowed in this mode
+     * @param dhcpEnabled optional instance setting; only explicit false disables the listener
      */
     // eslint-disable-next-line @typescript-eslint/require-await -- callers expect rejected initialization errors as promises
-    async init(dhcp: boolean): Promise<void> {
+    async init(dhcp: boolean, dhcpEnabled?: boolean): Promise<void> {
         A.signal.throwIfAborted();
         const self = this;
         A.I('Using system ping for IP detection.');
@@ -1326,7 +1327,7 @@ class Network extends EventEmitter {
             }
         }
 
-        if (!dhcp || self._listener) {
+        if (!dhcp || dhcpEnabled === false || self._listener) {
             return;
         }
         self._listener = new Dhcp();

@@ -38,6 +38,7 @@ interface RadarConfig {
     printers?: Array<ConfiguredDevice & { address: string | string[] }>;
     scandelay: string;
     arp_scan_cmd: string;
+    dhcpEnabled?: boolean;
     btadapterid: string;
     printerdelay: string | number;
     websiteIntervalMinutes?: string | number | null;
