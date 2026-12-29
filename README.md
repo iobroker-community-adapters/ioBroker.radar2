@@ -130,7 +130,7 @@ If device discovery or monitoring does not work, check the adapter log and Syste
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 3.0.1 (2026-12-29)
 - (@Voodoo2man) Aligned Admin component paths, translations, build and timer handling with ioBroker conventions.
 
 ### 3.0.0 (2026-12-29)
@@ -158,11 +158,6 @@ If device discovery or monitoring does not work, check the adapter log and Syste
 
 ### 2.3.1 (2025-08-16)
 * (Apollon77) Updates dependencies
-
-### 2.3.0 (2025-05-14)
-* (speebreaker12) Deprecated 'delObject' call have been replaced to meet current standards.
-* (mcm1957) Adapter requires node.js 20, js-controller >= 6.0.11 and admin >= 7.4.10 now
-* (mcm1957) Dependencies have been updated
 
 Older release notes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 

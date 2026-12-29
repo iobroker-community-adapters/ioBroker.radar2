@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "radar2",
-    "version": "3.0.0",
+    "version": "3.0.1",
     "messages": [
       {
         "condition": {
@@ -60,6 +60,19 @@
       }
     ],
     "news": {
+      "3.0.1": {
+        "en": "Aligned Admin component paths, translations, build and timer handling with ioBroker conventions.",
+        "de": "Admin-Komponentenpfade, Übersetzungen, Build und Timer an die ioBroker-Konventionen angepasst.",
+        "ru": "Пути компонентов Admin, переводы, сборка и управление таймерами приведены в соответствие с правилами ioBroker.",
+        "pt": "Adaptados os caminhos dos componentes Admin, as traduções, a compilação e a gestão de temporizadores às convenções do ioBroker.",
+        "nl": "Paden van Admin-componenten, vertalingen, build en timerbeheer aangepast aan de ioBroker-conventies.",
+        "fr": "Chemins des composants Admin, traductions, compilation et gestion des minuteurs alignés sur les conventions d’ioBroker.",
+        "it": "Percorsi dei componenti Admin, traduzioni, compilazione e gestione dei timer allineati alle convenzioni di ioBroker.",
+        "es": "Rutas de los componentes de Admin, traducciones, compilación y gestión de temporizadores adaptadas a las convenciones de ioBroker.",
+        "pl": "Dostosowano ścieżki komponentów Admin, tłumaczenia, kompilację i obsługę timerów do konwencji ioBroker.",
+        "uk": "Шляхи компонентів Admin, переклади, збирання та керування таймерами узгоджено з правилами ioBroker.",
+        "zh-cn": "使 Admin 组件路径、翻译、构建和计时器处理符合 ioBroker 规范。"
+      },
       "3.0.0": {
         "en": "**BREAKING CHANGE:** Corrected the object hierarchy. Existing references to former parent states must be updated; see the migration table. Existing leaf IDs remain unchanged.\nRequires Node.js >= 22.19.0, js-controller >= 7.2.5 and Admin >= 8.3.5.\nReplaced the old HTML configuration with a responsive JSONConfig interface and individual device and service settings.\nImproved network and Bluetooth device discovery and automatic selection between BLE Gateway and direct Bluetooth.\nAdded Device Manager cards with live presence information.\nImproved network detection and System Health diagnostics, with optional DHCP discovery, safer DHCP packet handling and guided permission repair.\nImproved data point names and safe cleanup of removed devices.\nMigrated the backend to TypeScript 7 and modernized development tooling, including Node.js 22 types.",
         "de": "**BREAKING CHANGE:** Die Objekthierarchie wurde korrigiert. Verweise auf bisherige übergeordnete Datenpunkte müssen angepasst werden; siehe Migrationstabelle. Bestehende untergeordnete Datenpunkt-IDs bleiben unverändert.\nBenötigt Node.js >= 22.19.0, js-controller >= 7.2.5 und Admin >= 8.3.5.\nDie alte HTML-Konfiguration wurde durch eine responsive JSONConfig-Oberfläche mit individuellen Geräte- und Diensteinstellungen ersetzt.\nVerbesserte Netzwerk- und Bluetooth-Gerätesuche sowie automatische Auswahl zwischen BLE Gateway und direktem Bluetooth.\nDevice-Manager-Karten mit aktuellen Anwesenheitsinformationen hinzugefügt.\nVerbesserte Netzwerkerkennung und System-Health-Diagnose, optionale DHCP-Erkennung, robustere DHCP-Paketverarbeitung und geführte Berechtigungsreparatur.\nVerbesserte Datenpunktnamen und sichere Bereinigung entfernter Geräte.\nBackend auf TypeScript 7 umgestellt und Entwicklungswerkzeuge einschließlich Node.js-22-Typen modernisiert.",
