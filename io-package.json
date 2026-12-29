@@ -153,17 +153,17 @@
       }
     },
     "titleLang": {
-      "en": "Radar2 – Network & Bluetooth",
-      "de": "Radar2 – Netzwerk & Bluetooth",
-      "ru": "Radar2 – Сеть и Bluetooth",
-      "pt": "Radar2 – Rede e Bluetooth",
-      "nl": "Radar2 – Netwerk en Bluetooth",
-      "fr": "Radar2 – Réseau et Bluetooth",
-      "it": "Radar2 – Rete e Bluetooth",
-      "es": "Radar2 – Red y Bluetooth",
-      "pl": "Radar2 – Sieć i Bluetooth",
-      "zh-cn": "Radar2 – 网络与蓝牙",
-      "uk": "Radar2 – Мережа та Bluetooth"
+      "en": "Radar2",
+      "de": "Radar2",
+      "ru": "Radar2",
+      "pt": "Radar2",
+      "nl": "Radar2",
+      "fr": "Radar2",
+      "it": "Radar2",
+      "es": "Radar2",
+      "pl": "Radar2",
+      "zh-cn": "Radar2",
+      "uk": "Radar2"
     },
     "desc": {
       "en": "This adapter can scan IP and bluetooth addresses for availability/in reach and also get exchange rates from European Central Bank, Weather warning from UWZ  and get ink fill from HP printers",
