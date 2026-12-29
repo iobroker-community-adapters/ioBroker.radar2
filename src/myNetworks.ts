@@ -3,7 +3,6 @@
 // V 1.5 May 2020
 
 import A = require('./fjadapter-core');
-import assert = require('node:assert');
 import dgram = require('node:dgram');
 import dns = require('node:dns');
 import os = require('node:os');
@@ -940,6 +939,12 @@ class Dhcp extends EventEmitter {
         const self = this;
 
         function parseUdp(msg: Buffer) {
+            // BOOTP has a fixed 236-byte header followed by the four-byte DHCP magic cookie.
+            // hlen must fit the 16-byte chaddr field; malformed UDP packets are not DHCP observations.
+            if (msg.length < 240 || msg.readUInt32BE(236) !== 0x63825363 || msg[2] > 16) {
+                return undefined;
+            }
+
             function trimNulls(str: string) {
                 const idx = str.indexOf('\u0000');
                 return idx === -1 ? str : str.substr(0, idx);
@@ -958,38 +963,8 @@ class Dhcp extends EventEmitter {
                 ].join('.');
             }
 
-            function readIp(msg: Buffer, offset: number, obj: DhcpOptions, name: 'requestedIpAddress') {
-                //            console.log(`Read IP = ${msg.length} offset = ${offset}, name = ${name} `)
-                const len = msg.readUInt8(offset++);
-                assert.strictEqual(len, 4);
-                obj[name] = readIpRaw(msg, offset);
-                return offset + len;
-            }
-
-            function readString(msg: Buffer, offset: number, obj: DhcpOptions, name: 'hostName') {
-                //            console.log(`Read String bl = ${msg.length} offset = ${offset}, name = ${name} `)
-                const len = msg.readUInt8(offset++);
-                obj[name] = msg.toString('ascii', offset, offset + len);
-                offset += len;
-                return offset;
-            }
-
             function readAddressRaw(msg: Buffer, offset: number, len: number) {
-                let addr = '';
-                //            console.log(`Address Raw bl = ${msg.length} offset = ${offset}, len = ${len} `)
-                while (len-- > 0) {
-                    let b = 0;
-                    try {
-                        b = msg.readUInt8(offset++);
-                    } catch (e) {
-                        A.Df('buffer length = %s offset = %s, len = %s, err = %O', msg.length, offset, len, e);
-                    }
-                    addr += (b + 0x100).toString(16).substr(-2);
-                    if (len > 0) {
-                        addr += ':';
-                    }
-                }
-                return addr;
+                return Array.from(msg.subarray(offset, offset + len), b => b.toString(16).padStart(2, '0')).join(':');
             }
 
             function createHardwareAddress(t: string, a: string) {
@@ -1046,80 +1021,79 @@ class Dhcp extends EventEmitter {
             };
 
             let offset = 240;
-            let code = 0;
-            while (code !== 255 && offset < msg.length) {
-                code = msg.readUInt8(offset++);
-                let len;
+            while (offset < msg.length) {
+                const code = msg.readUInt8(offset++);
+                if (code === 0) {
+                    continue; // pad has no length byte
+                }
+                if (code === 255) {
+                    return p; // end of options; remaining bytes may be padding
+                }
+                if (offset >= msg.length) {
+                    return undefined;
+                }
+                const len = msg.readUInt8(offset++);
+                if (offset + len > msg.length) {
+                    return undefined;
+                }
                 switch (code) {
-                    case 0:
-                        continue;
-                    case 255:
-                        break; // end
-                    case 12: {
-                        // hostName
-                        offset = readString(msg, offset, p.options, 'hostName');
+                    case 12:
+                        if (len < 1) {
+                            return undefined;
+                        }
+                        p.options.hostName = msg.toString('ascii', offset, offset + len);
                         break;
-                    }
-                    case 50: {
-                        // requestedIpAddress
-                        offset = readIp(msg, offset, p.options, 'requestedIpAddress');
+                    case 50:
+                        if (len !== 4) {
+                            return undefined;
+                        }
+                        p.options.requestedIpAddress = readIpRaw(msg, offset);
                         break;
-                    }
                     case 53: {
-                        // dhcpMessageType
-                        len = msg.readUInt8(offset++);
-                        assert.strictEqual(len, 1);
-                        const mtype = msg.readUInt8(offset++);
-                        assert.ok(mtype >= 1);
-                        assert.ok(mtype <= 8);
+                        if (len !== 1) {
+                            return undefined;
+                        }
+                        const mtype = msg.readUInt8(offset);
+                        if (mtype < 1 || mtype > 8) {
+                            return undefined;
+                        }
                         p.options.dhcpMessageType = DHCPMessageType[mtype];
                         break;
                     }
-                    case 58: {
-                        // renewalTimeValue
-                        len = msg.readUInt8(offset++);
-                        assert.strictEqual(len, 4);
-                        p.options.renewalTimeValue = msg.readUInt32BE(offset);
-                        offset += len;
+                    case 58:
+                    case 59:
+                        if (len !== 4) {
+                            return undefined;
+                        }
+                        if (code === 58) {
+                            p.options.renewalTimeValue = msg.readUInt32BE(offset);
+                        } else {
+                            p.options.rebindingTimeValue = msg.readUInt32BE(offset);
+                        }
                         break;
-                    }
-                    case 59: {
-                        // rebindingTimeValue
-                        len = msg.readUInt8(offset++);
-                        assert.strictEqual(len, 4);
-                        p.options.rebindingTimeValue = msg.readUInt32BE(offset);
-                        offset += len;
-                        break;
-                    }
-                    case 61: {
-                        // clientIdentifier
-                        len = msg.readUInt8(offset++);
+                    case 61:
+                        if (len < 2) {
+                            return undefined;
+                        }
                         p.options.clientIdentifier = createHardwareAddress(
                             ARPHardwareType[msg.readUInt8(offset)],
                             readAddressRaw(msg, offset + 1, len - 1),
                         );
-                        offset += len;
                         break;
-                    }
-                    case 81: {
-                        // fullyQualifiedDomainName
-                        len = msg.readUInt8(offset++);
+                    case 81:
+                        if (len < 3) {
+                            return undefined;
+                        }
                         p.options.fullyQualifiedDomainName = {
                             flags: msg.readUInt8(offset),
                             name: msg.toString('ascii', offset + 3, offset + len),
                         };
-                        offset += len;
                         break;
-                    }
-                    default: {
-                        len = msg.readUInt8(offset++);
-                        //console.log('Unhandled DHCP option ' + code + '/' + len + 'b');
-                        offset += len;
-                        break;
-                    }
                 }
+                offset += len;
             }
-            return p;
+            // DHCP options must end with option 255. Do not emit partial observations.
+            return undefined;
         }
         try {
             this._listener = dgram.createSocket({

@@ -133,7 +133,7 @@ If device discovery or monitoring does not work, check the adapter log and Syste
 - (@Voodoo2man) Replaced the old HTML configuration with a responsive JSONConfig interface and individual device and service settings.
 - (@Voodoo2man) Improved network and Bluetooth device discovery and automatic Bluetooth source selection.
 - (@Voodoo2man) Added Device Manager cards with live presence information.
-- (@Voodoo2man) Improved network detection and System Health diagnostics, including guided permission repair.
+- (@Voodoo2man) Improved network detection, malformed DHCP packet handling and System Health diagnostics, including guided permission repair.
 - (@Voodoo2man) Improved data point names and safe cleanup of removed devices.
 - (@Voodoo2man) Migrated the backend to TypeScript 7 and modernized development tooling, including Node.js 22 types.
 
