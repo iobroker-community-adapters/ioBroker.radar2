@@ -60,7 +60,7 @@ The actual device names depend on your setup. Existing leaf IDs and their value 
 
 ## Installation
 
-Install Radar2 from the **Adapters** page in ioBroker Admin, then open its instance configuration. The adapter runs as the normal ioBroker service user; it does not automatically grant privileges at startup.
+Install Radar2 from the **Adapters** page in ioBroker Admin, then open its instance configuration. Radar2 uses the native Admin JSONConfig interface; the old HTML configuration is no longer included. The adapter runs as the normal ioBroker service user; it does not automatically grant privileges at startup.
 
 Linux installations normally receive the system packages `iputils-ping` and `arp-scan` through ioBroker. If `arp-scan` is unavailable, the on-demand network search uses a built-in fallback. On Windows and macOS, the built-in system ping is used. Linux-specific classic Bluetooth and legacy scanning tools are optional.
 
@@ -130,7 +130,7 @@ If device discovery or monitoring does not work, check the adapter log and Syste
 ### **WORK IN PROGRESS**
 - (@Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy. Existing references to former parent states must be updated; see the migration table. Existing leaf IDs remain unchanged.
 - Requires js-controller >= 7.2.5 and Admin >= 8.3.5.
-- (@Voodoo2man) Modernized the responsive configuration interface with individual device and service settings.
+- (@Voodoo2man) Replaced the old HTML configuration with a responsive JSONConfig interface and individual device and service settings.
 - (@Voodoo2man) Improved network and Bluetooth device discovery and automatic Bluetooth source selection.
 - (@Voodoo2man) Added Device Manager cards with live presence information.
 - (@Voodoo2man) Improved network detection and System Health diagnostics, including guided permission repair.

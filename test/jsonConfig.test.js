@@ -23,6 +23,18 @@ describe('Native Admin JSONConfig', () => {
         }
     });
 
+    it('ships only the active Admin configuration without legacy pages or their helpers', () => {
+        const fs = require('node:fs');
+        const path = require('node:path');
+        const root = path.join(__dirname, '..');
+        for (const filename of ['index.html', 'index_m.html', 'words.js', 'words.json', 'bluetoothPermission.js', 'network_test.js', 'tools.js', 'vendors.json']) {
+            assert.equal(fs.existsSync(path.join(root, 'admin', filename)), false, filename);
+        }
+        assert.equal(fs.existsSync(path.join(root, 'admin_n')), false);
+        assert.ok(fs.existsSync(path.join(root, 'admin', metadata.common.icon)));
+        assert.ok(fs.existsSync(path.join(root, 'lib', 'vendors.json')));
+    });
+
     it('uses one source chooser with hidden unchanged native values', () => {
         for (const key of ['blegateway','btadapterid','bluetoothMethod','autoGatewayInstance']) {
             assert.equal(fields[key].hidden,true);
