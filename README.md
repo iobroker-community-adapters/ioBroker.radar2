@@ -130,6 +130,9 @@ If device discovery or monitoring does not work, check the adapter log and Syste
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@Voodoo2man) Shortened the adapter title shown in Admin.
+
 ### 3.0.1 (2026-12-29)
 - (@Voodoo2man) Aligned Admin component paths, translations, build and timer handling with ioBroker conventions.
 

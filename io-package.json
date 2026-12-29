@@ -153,17 +153,17 @@
       }
     },
     "titleLang": {
-      "en": "Radar2 for IP & Bluetooth devices and infos mfrom UWZ, ECB and HP-Printers",
-      "de": "Radar2 für IP & Bluetooth-Geräte und infos mfrom UWZ, EZB und HP-Drucker",
-      "ru": "Radar2 для IP-устройств Bluetooth и М инфос найти, ЕЦБ и HP-принтеры",
-      "pt": "Radar2 para IP e dispositivos Bluetooth e infos mfrom UWZ, do BCE e do PS-Impressoras",
-      "nl": "Radar2 voor IP & Bluetooth-apparaten en info mfrom UWZ, ECB en HP-Printers",
-      "fr": "Radar2 de la propriété intellectuelle et les périphériques Bluetooth et les infos mfrom UWZ, de la BCE et HP Imprimantes",
-      "it": "Radar2 per IP e dispositivi Bluetooth e informazioni metri UWZ, BCE e HP-Stampanti",
-      "es": "Radar2 para la propiedad intelectual y los dispositivos Bluetooth y infos mfrom UWZ, el BCE y el HP-Impresoras",
-      "pl": "Radar2 IP urządzeń Bluetooth i M инфос znaleźć, EBC i HP-drukarki",
-      "zh-cn": "Radar2用于知识产权和蓝牙设备和相关信息mfrom UWZ，欧洲央行和HP-打印机",
-      "uk": "Радар2 для пристроїв IP та Bluetooth та Infos MFROM UWZ, ECB та HP-принтерів"
+      "en": "Radar2 – Network & Bluetooth",
+      "de": "Radar2 – Netzwerk & Bluetooth",
+      "ru": "Radar2 – Сеть и Bluetooth",
+      "pt": "Radar2 – Rede e Bluetooth",
+      "nl": "Radar2 – Netwerk en Bluetooth",
+      "fr": "Radar2 – Réseau et Bluetooth",
+      "it": "Radar2 – Rete e Bluetooth",
+      "es": "Radar2 – Red y Bluetooth",
+      "pl": "Radar2 – Sieć i Bluetooth",
+      "zh-cn": "Radar2 – 网络与蓝牙",
+      "uk": "Radar2 – Мережа та Bluetooth"
     },
     "desc": {
       "en": "This adapter can scan IP and bluetooth addresses for availability/in reach and also get exchange rates from European Central Bank, Weather warning from UWZ  and get ink fill from HP printers",
