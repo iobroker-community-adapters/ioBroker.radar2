@@ -73,7 +73,7 @@
     "lint": "oxlint && oxfmt --check",
     "translate": "translate-adapter",
     "release": "release-script",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && npm ci --prefix src-admin --include=dev && npm run build:admin",
     "build:admin": "npm --prefix src-admin run build",
     "format": "oxfmt"
   },

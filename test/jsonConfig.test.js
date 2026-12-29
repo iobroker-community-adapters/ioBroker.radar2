@@ -107,7 +107,7 @@ describe('Native Admin JSONConfig', () => {
         assert.equal(table.onChange,undefined);
         const editor=fields._devicesEditor;
         assert.equal(editor.type,'custom');
-        assert.match(editor.name,/^Radar2Discovery_[a-f0-9]{20}\/Components\/DeviceEditor$/);
+        assert.equal(editor.name, 'Radar2Discovery/Components/DeviceEditor');
         assert.equal(editor.guiApi,2);
         assert.equal(editor.doNotSave,true);
         assert.equal(table.noDelete, undefined);
@@ -120,14 +120,13 @@ describe('Native Admin JSONConfig', () => {
         assert.equal(table.style, undefined);
     });
 
-    it('uses one cache-versioned federation remote and no alternate device view', () => {
+    it('uses one stable federation remote and no alternate device view', () => {
         const dialog=fields._discoveryDialog;
         assert.equal(dialog.type,'custom');
         assert.equal(dialog.guiApi,2);
         assert.equal(dialog.doNotSave,true);
-        const match = dialog.url.match(/^discovery\/([a-f0-9]{20})\/customComponents\.js$/);
-        assert.ok(match);
-        const remote = 'Radar2Discovery_' + match[1];
+        assert.equal(dialog.url, 'discovery/customComponents.js');
+        const remote = 'Radar2Discovery';
         for (const [component, schema] of [['Discovery', dialog], ['DeviceEditor', fields._devicesEditor], ['ControllerChoice', fields._controllerChoice], ['KnownIpChips', fields._knownIPsChips], ['KnownBluetoothChips', fields._knownBTsChips], ['PermissionDiagnostics', fields._permissions]]) {
             assert.equal(schema.url, dialog.url);
             assert.equal(schema.name, remote + '/Components/' + component);
@@ -141,7 +140,8 @@ describe('Native Admin JSONConfig', () => {
         const files=manifest.exposes.flatMap(exposure=>[...(exposure.assets.js.sync||[]),...(exposure.assets.js.async||[])]);
         assert.ok(files.length);
         for(const file of files) assert.ok(fs.existsSync(path.join(dir,file)),file);
-        assert.deepEqual(fs.readdirSync(path.dirname(dir)),[match[1]]);
+        assert.ok(!fs.readdirSync(dir).some(name => /^[a-f0-9]{20}$/.test(name)), 'obsolete fingerprinted output');
+        assert.ok(files.some(file => /^assets\/.+-[A-Za-z0-9_-]+\.js$/.test(file)), 'content-hashed asset chunks');
         for (const key of ['_showDiscoveryFallback','_discoveryHelp','_searchNetwork','_searchBluetooth','_discoveredNetwork','_discoveredBluetooth','_addNetwork','_addBluetooth','_discoveryNetworkStatus','_discoveryBluetoothStatus']) {
             assert.equal(fields[key],undefined);
         }

@@ -4,16 +4,11 @@ import { federation } from '@module-federation/vite';
 import { moduleFederationShared } from '@iobroker/gui-components/modulefederation.admin.config';
 import { readFileSync } from 'node:fs';
 
-const buildId = process.env.RADAR2_ADMIN_BUILD_ID;
-if (!buildId || !/^[a-f0-9]{20}$/.test(buildId)) {
-    throw new Error('Use npm run build to create a fingerprinted Admin bundle.');
-}
-
 const config = {
     plugins: [
         federation({
             manifest: true,
-            name: `Radar2Discovery_${buildId}`,
+            name: 'Radar2Discovery',
             filename: 'customComponents.js',
             exposes: { './Components': './src/Components.tsx' },
             remotes: {},
@@ -31,7 +26,7 @@ const config = {
     base: './',
     build: {
         target: 'chrome89',
-        outDir: `../admin/discovery/${buildId}`,
+        outDir: '../admin/discovery',
         emptyOutDir: true,
     },
 };
