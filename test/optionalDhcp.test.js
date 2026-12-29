@@ -73,7 +73,7 @@ describe('Optional passive DHCP discovery', () => {
     it('does not open a socket when disabled, and ARP discovery remains functional', async () => {
         await network.init(true, false);
         assert.equal(sockets.length, 0);
-        network.ip4addrs = () => ['fixture0'];
+        network.arpInterfaces = () => ['fixture0'];
         const found = [];
         network.on('arp-scan', row => found.push(row));
         A.exec = async () => '192.0.2.1\t02:00:00:00:00:01';
@@ -98,7 +98,7 @@ describe('Optional passive DHCP discovery', () => {
         assert.equal(sockets[0].closed, true);
         const found = [];
         network.on('arp-scan', row => found.push(row));
-        network.ip4addrs = () => ['fixture0'];
+        network.arpInterfaces = () => ['fixture0'];
         A.exec = async () => '192.0.2.1\t02:00:00:00:00:01';
         await network.arpScan('-lgq');
         assert.equal(found.length, 1);

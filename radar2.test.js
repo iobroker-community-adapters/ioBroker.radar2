@@ -60,7 +60,7 @@ describe('TypeScript runtime', () => {
 
     it('waits for ARP discovery on every configured interface before returning', async () => {
         const network = new Network();
-        network.ip4addrs = () => ['fixture0', 'fixture1'];
+        network.arpInterfaces = () => ['fixture0', 'fixture1'];
         network.combine = () => {};
         const found = [];
         network.on('arp-scan', (item) => found.push(item));
@@ -79,7 +79,7 @@ describe('TypeScript runtime', () => {
 
     it('reports ARP permission failures without aborting ping fallback and clears after a successful scan', async () => {
         const network = new Network();
-        network.ip4addrs = () => ['fixture0', 'fixture1'];
+        network.arpInterfaces = () => ['fixture0', 'fixture1'];
         const original = A.exec;
         try {
             A.exec = async (command) => {

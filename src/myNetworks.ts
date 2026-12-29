@@ -1536,9 +1536,32 @@ class Network extends EventEmitter {
         return Network.mvcache.cacheSync(mac.trim().toLowerCase());
     }
 
-    ip4addrs(what?: number) {
-        // 0 = interface, 1 = type:IPv4/IPv6, 2=mac-address, 3= address,
-        return this._iflist.filter(addr => addr[1] === 'IPv4').map(i => i[what ? what : 0]);
+    /** Return distinct IPv4 interfaces with a usable unicast Ethernet MAC for automatic ARP scanning. */
+    arpInterfaces(): string[] {
+        return [
+            ...new Set(
+                this._iflist
+                    .filter(([, family, address]) => {
+                        const mac = Network.isMac(address);
+                        return (
+                            family === 'IPv4' &&
+                            !!mac &&
+                            mac !== '00:00:00:00:00:00' &&
+                            !(Number.parseInt(mac.slice(0, 2), 16) & 1)
+                        );
+                    })
+                    .map(([name]) => name),
+            ),
+        ];
+    }
+
+    /**
+     * Explicit interface arguments take precedence over automatic selection.
+     *
+     * @param args Configured arp-scan command arguments.
+     */
+    static hasExplicitArpInterface(args: string): boolean {
+        return /(?:^|\s)(?:--interface(?:=|\s|$)|-I)/.test(args);
     }
 
     static async getExtIP() {
@@ -1635,10 +1658,10 @@ class Network extends EventEmitter {
 
         //        A.Df("Arp-scan with %j", args);
         try {
-            if (args.indexOf('--interface=') !== -1 || args.indexOf('-I') !== -1) {
+            if (Network.hasExplicitArpInterface(args)) {
                 return await scan(args);
             }
-            const ifl = this.ip4addrs();
+            const ifl = this.arpInterfaces();
             const results = await Promise.allSettled(ifl.map(i => scan(`${args} --interface=${i}`)));
             const failure = results.find(result => result.status === 'rejected');
             if (failure?.status === 'rejected') {
