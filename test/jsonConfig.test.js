@@ -23,6 +23,24 @@ describe('Native Admin JSONConfig', () => {
         }
     });
 
+    it('defines every control breakpoint explicitly without changing the established responsive widths', () => {
+        const breakpoints = ['xs', 'sm', 'md', 'lg', 'xl'];
+        const compactCheckboxes = ['suIP', 'hcionly', 'suBT', 'debug'];
+        const mediumControls = ['_knownIPsChips', '_knownBTsChips', '_controllerChoice'];
+        for (const [tabName, tab] of Object.entries(config.items)) {
+            for (const [key, field] of Object.entries(tab.items)) {
+                // Header widths are optional; tab panels and table columns use their own layout.
+                if (field.type === 'header') continue;
+                const expected = compactCheckboxes.includes(key) ? [12, 6, 4, 4, 4]
+                    : mediumControls.includes(key) ? [12, 12, 8, 8, 8]
+                    : key === '_permissionsHelp' ? [12, 12, 12, 8, 6]
+                    : [12, 12, 12, 12, 12];
+                assert.deepEqual(breakpoints.map(size => field[size]), expected, tabName + '.' + key);
+            }
+        }
+        assert.deepEqual(breakpoints.map(size => config.items._diagnose.items._permissionHeader[size]), [12, 12, 12, 8, 6]);
+    });
+
     it('offers passive DHCP discovery in Network & Bluetooth Expert mode, enabled by default', () => {
         assert.equal(metadata.native.dhcpEnabled, true);
         const field = config.items._network.items.dhcpEnabled;

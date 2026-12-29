@@ -34,6 +34,10 @@
             "zh-cn": "现有网站、货币或 HP 设置仍在设备中。将其移至新的服务表，保存后才应用更改。"
           },
           "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": "return !(Array.isArray(data.devices) && data.devices.some(row => { if (!row || typeof row.name !== \"string\") return false; const name = row.name.trim().replace(/[\\s.]/g, \"_\"); const ip = (Array.isArray(row.ip) ? row.ip : String(row.ip || \"\").split(\",\")).map(value => String(value).trim()); return !!(ip.length && (ip.length > 1 || ip[0]) && (name.startsWith(\"HP-\") || name.startsWith(\"ECB-\") || ip[0].startsWith(\"http\"))); }));"
         },
         "_migrateLegacy": {
@@ -59,6 +63,10 @@
           "showProcess": true,
           "variant": "outlined",
           "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "confirm": {
             "type": "warning",
             "text": {
@@ -111,11 +119,19 @@
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "doNotSave": true
         },
         "devices": {
           "type": "table",
           "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "compact": true,
           "useCardFor": [
             "xs",
@@ -209,6 +225,10 @@
         "websites": {
           "type": "table",
           "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "compact": true,
           "useCardFor": [
             "xs",
@@ -282,6 +302,10 @@
         "currencies": {
           "type": "table",
           "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "compact": true,
           "useCardFor": [
             "xs",
@@ -355,6 +379,10 @@
         "printers": {
           "type": "table",
           "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "compact": true,
           "useCardFor": [
             "xs",
@@ -427,42 +455,92 @@
         },
         "scandelay": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "delayaway": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "printerdelay": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "external": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "delayuwz": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "numuwz": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "longuwz": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "websiteIntervalMinutes": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "currencyIntervalMinutes": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "delayawaySeconds": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         }
       }
@@ -490,6 +568,10 @@
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "doNotSave": true
         },
         "_networkHeader": {
@@ -541,10 +623,17 @@
           "xs": 12,
           "sm": 12,
           "md": 12,
+          "lg": 12,
+          "xl": 12,
           "trim": false
         },
         "knownIPs": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "_knownIPsChips": {
@@ -582,7 +671,9 @@
           },
           "xs": 12,
           "sm": 12,
-          "md": 8
+          "md": 8,
+          "lg": 8,
+          "xl": 8
         },
         "suIP": {
           "type": "checkbox",
@@ -601,7 +692,9 @@
           },
           "xs": 12,
           "sm": 6,
-          "md": 4
+          "md": 4,
+          "lg": 4,
+          "xl": 4
         },
         "dhcpEnabled": {
           "type": "checkbox",
@@ -658,6 +751,11 @@
         },
         "bluetoothMethod": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "_controllerChoice": {
@@ -669,14 +767,26 @@
           "doNotSave": true,
           "xs": 12,
           "sm": 12,
-          "md": 8
+          "md": 8,
+          "lg": 8,
+          "xl": 8
         },
         "autoGatewayInstance": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "btadapterid": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "hcionly": {
@@ -697,11 +807,18 @@
           "xs": 12,
           "sm": 6,
           "md": 4,
+          "lg": 4,
+          "xl": 4,
           "expertMode": true,
           "hidden": "data.bluetoothMethod === 'auto'"
         },
         "blegateway": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "suBT": {
@@ -721,10 +838,17 @@
           },
           "xs": 12,
           "sm": 6,
-          "md": 4
+          "md": 4,
+          "lg": 4,
+          "xl": 4
         },
         "knownBTs": {
           "type": "text",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "hidden": true
         },
         "_knownBTsChips": {
@@ -763,6 +887,8 @@
           "xs": 12,
           "sm": 12,
           "md": 8,
+          "lg": 8,
+          "xl": 8,
           "hidden": "!data.suBT"
         }
       }
@@ -790,6 +916,10 @@
           "guiApi": 2,
           "i18n": false,
           "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "doNotSave": true
         },
         "debug": {
@@ -809,7 +939,9 @@
           },
           "xs": 12,
           "sm": 6,
-          "md": 4
+          "md": 4,
+          "lg": 4,
+          "xl": 4
         },
         "_permissionHeader": {
           "type": "header",
@@ -867,7 +999,11 @@
           "guiApi": 2,
           "i18n": false,
           "doNotSave": true,
-          "xs": 12
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         }
       }
     }
