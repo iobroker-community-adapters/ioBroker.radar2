@@ -135,7 +135,7 @@ If device discovery or monitoring does not work, check the adapter log and Syste
 - (@Voodoo2man) Added Device Manager cards with live presence information.
 - (@Voodoo2man) Improved network detection and System Health diagnostics, including guided permission repair.
 - (@Voodoo2man) Improved data point names and safe cleanup of removed devices.
-- (@Voodoo2man) Migrated the backend to TypeScript 7 and modernized development tooling and dependencies.
+- (@Voodoo2man) Migrated the backend to TypeScript 7 and modernized development tooling, including Node.js 22 types.
 
 ### 2.5.0 (2026-11-23)
 - (GermanBluefox) BT-LE devices can be received through the ble-gateway adapter, which shares one Bluetooth stick with other adapters
