@@ -235,7 +235,8 @@ class ScanCmd extends EventEmitter {
     private _options: Required<Omit<ScanOptions, 'match' | 'onStderr' | 'onStdout'>> &
         Pick<ScanOptions, 'match' | 'onStderr' | 'onStdout'>;
     private _cmd: cp.ChildProcess | null = null;
-    private _timeout: NodeJS.Timeout | null = null;
+    private _scanTimeout: ioBroker.Timeout | undefined;
+    private _stopTimeout: NodeJS.Timeout | undefined;
     private _matches: Record<string, string[]> = {};
     private _failure: unknown;
     private _resolveClosed!: () => void;
@@ -359,7 +360,15 @@ class ScanCmd extends EventEmitter {
         });
         child.unref();
         if (this._options.timeout > 0) {
-            this._timeout = setTimeout(() => void this.stop(), this._options.timeout);
+            this._scanTimeout = A.adapter.setTimeout(() => {
+                this._scanTimeout = undefined;
+                void this.stop();
+            }, this._options.timeout);
+            // The controller can refuse new timers while shutdown is starting.
+            // Never leave an already started child without a bounded stop.
+            if (this._scanTimeout == null) {
+                void this.stop();
+            }
         }
         return child;
     }
@@ -380,7 +389,10 @@ class ScanCmd extends EventEmitter {
         // bounded grace period, then escalate only for that child, never the HCI
         // controller or another application's scan. Do not use ChildProcess.killed
         // here: it means a signal was sent, not that the process has exited.
-        this._timeout = setTimeout(() => {
+        // This deadline must also run during adapter unload, when ioBroker
+        // refuses or cancels its own timers.
+        this._stopTimeout = setTimeout(() => {
+            this._stopTimeout = undefined;
             if (this._cmd === child && child.exitCode === null && child.signalCode === null) {
                 A.Wf('Scan command %s did not exit after its stop signal; forcing termination', this._args[0]);
                 child.kill('SIGKILL');
@@ -395,9 +407,13 @@ class ScanCmd extends EventEmitter {
     }
 
     private clearTimer() {
-        if (this._timeout) {
-            clearTimeout(this._timeout);
-            this._timeout = null;
+        if (this._scanTimeout != null) {
+            A.adapter.clearTimeout(this._scanTimeout);
+            this._scanTimeout = undefined;
+        }
+        if (this._stopTimeout) {
+            clearTimeout(this._stopTimeout);
+            this._stopTimeout = undefined;
         }
     }
 
@@ -886,7 +902,7 @@ class Bluetooth extends EventEmitter {
 class Dhcp extends EventEmitter {
     private _addr: string;
     private _listener: dgram.Socket | null | false;
-    private _statusTimer: NodeJS.Timeout | null = null;
+    private _statusTimer: ioBroker.Timeout | undefined;
     constructor(addr?: string) {
         super();
         this._addr = addr || '0.0.0.0';
@@ -904,26 +920,22 @@ class Dhcp extends EventEmitter {
         } catch (e) {
             A.Wf('could not bind to address %s dhcp port 67 because of %O!', e);
         }
-        this._statusTimer = setTimeout(
-            self => {
-                self._statusTimer = null;
-                if (A.signal.aborted) {
-                    return;
-                }
-                self.emit('listenState', !!self._listener);
-                if (!self._listener) {
-                    A.Wf(`Could not bind to any dhcp listener address %s:67!`, addr);
-                }
-            },
-            1000,
-            this,
-        );
+        this._statusTimer = A.adapter.setTimeout(() => {
+            this._statusTimer = undefined;
+            if (A.signal.aborted) {
+                return;
+            }
+            this.emit('listenState', !!this._listener);
+            if (!this._listener) {
+                A.Wf(`Could not bind to any dhcp listener address %s:67!`, addr);
+            }
+        }, 1000);
     }
 
     close() {
-        if (this._statusTimer) {
-            clearTimeout(this._statusTimer);
-            this._statusTimer = null;
+        if (this._statusTimer != null) {
+            A.adapter.clearTimeout(this._statusTimer);
+            this._statusTimer = undefined;
         }
         if (this._listener) {
             this.emit('listenState', false);

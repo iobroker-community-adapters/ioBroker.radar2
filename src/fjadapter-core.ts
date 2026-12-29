@@ -329,7 +329,6 @@ class MyAdapter {
     static readonly Sequence = Sequence;
     static readonly CacheP = CacheP;
     static readonly HrTime = HrTime;
-    static timer: NodeJS.Timeout[] = [];
     static get signal(): AbortSignal {
         return lifecycle.signal;
     }
@@ -707,8 +706,6 @@ class MyAdapter {
             // No new requests, scans or writes can begin once unloading starts.
             stopping = true;
             lifecycle.abort();
-            this.timer.forEach(timer => clearInterval(timer));
-            this.timer = [];
             cleanup = (async () => {
                 try {
                     await callbacks?.onUnload?.(dostop);

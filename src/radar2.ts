@@ -1185,8 +1185,6 @@ async function testLinux(name: string) {
     return res ? res : false;
 }
 
-A.timer = [];
-
 /* process.on('uncaughtException', function(error) {
     errorManagement.handler.handleError(error);
     if(!errorManagement.handler.isTrustedError(error))

@@ -16,6 +16,10 @@ describe('Read-only Linux Bluetooth controller inventory', () => {
         assert.deepEqual(await listBluetoothControllers('linux', async () => { throw Error('EACCES'); }), { status: 'unavailable', ids: [] });
         assert.deepEqual(await listBluetoothControllers('win32', async () => { assert.fail(); }), { status: 'unavailable', ids: [] });
     });
+    it('returns unavailable within the independent deadline if the inventory read never resolves', async function () {
+        this.timeout(4000);
+        assert.deepEqual(await listBluetoothControllers('linux', () => new Promise(() => {})), { status: 'unavailable', ids: [] });
+    });
     it('reads current inventory after hotplug', async () => {
         let entries = ['hci0'];
         const read = async () => entries;

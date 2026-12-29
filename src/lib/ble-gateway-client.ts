@@ -1,4 +1,5 @@
 // Source: ioBroker/ioBroker.ble-gateway, commit 968bc6d0eb76047f4c7fd93ac09727a3c14516e1.
+// Radar2 adaptation: use adapter-managed subscription retry timers.
 // ---------------------------------------------------------------------------
 // ble-gateway client helper — COPY THIS FILE INTO YOUR OWN ADAPTER.
 //
@@ -126,6 +127,8 @@ interface AdapterLike {
         callback?: (result: unknown) => void,
         options?: { timeout?: number },
     ): void;
+    setTimeout(cb: () => void, timeout: number): ioBroker.Timeout | undefined;
+    clearTimeout(timer: ioBroker.Timeout | undefined): void;
     subscribeForeignStatesAsync(pattern: string): Promise<void>;
     unsubscribeForeignStatesAsync(pattern: string): Promise<void>;
     getForeignStateAsync(id: string): Promise<{ val: unknown } | null | undefined>;
@@ -271,7 +274,7 @@ export class BleGatewayClient {
     private readonly gattConnections = new Map<string, BleGattConnection>();
     // subscription ids waiting to be (re)sent to the gateway
     private readonly pending = new Set<string>();
-    private flushTimer: ReturnType<typeof setTimeout> | null = null;
+    private flushTimer: ioBroker.Timeout | undefined;
     private watching: Promise<void> | null = null;
     private aliveKnown = false;
     private gatewayAlive = false;
@@ -374,6 +377,8 @@ export class BleGatewayClient {
     ): Promise<T> {
         return new Promise<T>((resolve, reject) => {
             let settled = false;
+            // A request (including unsubscribe during destroy/onUnload) must settle even
+            // after the controller cancels or refuses its own managed timers.
             const timer = setTimeout(() => {
                 if (!settled) {
                     settled = true;
@@ -536,9 +541,9 @@ export class BleGatewayClient {
     }
 
     private clearFlushTimer(): void {
-        if (this.flushTimer) {
-            clearTimeout(this.flushTimer);
-            this.flushTimer = null;
+        if (this.flushTimer != null) {
+            this.adapter.clearTimeout(this.flushTimer);
+            this.flushTimer = undefined;
         }
     }
 
@@ -547,11 +552,11 @@ export class BleGatewayClient {
         for (const id of ids) {
             this.pending.add(id);
         }
-        if (this.flushTimer || this.destroyed) {
+        if (this.flushTimer != null || this.destroyed) {
             return;
         }
-        this.flushTimer = setTimeout(() => {
-            this.flushTimer = null;
+        this.flushTimer = this.adapter.setTimeout(() => {
+            this.flushTimer = undefined;
             if (!this.gatewayAlive || this.destroyed) {
                 return;
             }
