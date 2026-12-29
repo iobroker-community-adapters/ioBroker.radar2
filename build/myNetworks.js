@@ -18,26 +18,10 @@ const node_events_1 = require("node:events");
 const promises_1 = require("node:timers/promises");
 const ble_gateway_client_1 = require("./lib/ble-gateway-client");
 const bluetoothPermission_1 = require("./bluetoothPermission");
-const ping = require('ping');
-// node-ping 0.4.4 uses an unsupported timeout parameter for macOS ping6 and
-// assumes a separate ping6 utility on Linux. Bound those IPv6 probes ourselves.
-const systemProbe = (ip, options) => {
-    const timeout = options?.timeout ?? 5;
-    const platform = os.platform();
-    if (net.isIPv6(ip) && ['linux', 'darwin', 'freebsd'].includes(platform)) {
-        const program = platform === 'linux' ? 'ping' : '/sbin/ping6';
-        const args = [...(platform === 'linux' ? ['-6'] : []), '-n', '-c', '1', ip];
-        return new Promise(resolve => {
-            cp.execFile(program, args, {
-                timeout: timeout * 1000,
-                signal: A.signal,
-                killSignal: 'SIGKILL',
-                maxBuffer: 64 * 1024,
-            }, error => resolve({ alive: !error }));
-        });
-    }
-    return ping.promise.probe(ip, options);
-};
+const systemPing_1 = require("./systemPing");
+const systemProbe = async (ip, options) => ({
+    alive: await (0, systemPing_1.runSystemPing)(ip, A.signal, (options?.timeout ?? 5) * 1000),
+});
 /** Probe a literal IP via the system utility (the previous net-ping fallback).
  *
  * @param ip literal IPv4/IPv6 address
@@ -1142,9 +1126,6 @@ class Network extends node_events_1.EventEmitter {
     static getMac(ip) {
         const valid = this.isIP4(ip);
         return valid ? lookupArpMac(valid) : Promise.resolve(null);
-    }
-    static get Ping() {
-        return ping;
     }
     static get matchMac() {
         return /^(([\dA-F]{2}:){5}[\dA-F]{2})$/i;

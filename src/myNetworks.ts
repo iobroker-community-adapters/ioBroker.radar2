@@ -15,33 +15,12 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { BleGatewayClient } from './lib/ble-gateway-client';
 import { isL2pingPermissionError, isArpScanPermissionError, isHcitoolPermissionError } from './bluetoothPermission';
 
-const ping = require('ping') as {
-    promise: { probe(ip: string, options?: { timeout: number }): Promise<{ alive: boolean }> };
-};
-// node-ping 0.4.4 uses an unsupported timeout parameter for macOS ping6 and
-// assumes a separate ping6 utility on Linux. Bound those IPv6 probes ourselves.
-const systemProbe: typeof ping.promise.probe = (ip, options) => {
-    const timeout = options?.timeout ?? 5;
-    const platform = os.platform();
-    if (net.isIPv6(ip) && ['linux', 'darwin', 'freebsd'].includes(platform)) {
-        const program = platform === 'linux' ? 'ping' : '/sbin/ping6';
-        const args = [...(platform === 'linux' ? ['-6'] : []), '-n', '-c', '1', ip];
-        return new Promise(resolve => {
-            cp.execFile(
-                program,
-                args,
-                {
-                    timeout: timeout * 1000,
-                    signal: A.signal,
-                    killSignal: 'SIGKILL',
-                    maxBuffer: 64 * 1024,
-                },
-                error => resolve({ alive: !error }),
-            );
-        });
-    }
-    return ping.promise.probe(ip, options);
-};
+import { runSystemPing } from './systemPing';
+
+type SystemProbe = (ip: string, options?: { timeout: number }) => Promise<{ alive: boolean }>;
+const systemProbe: SystemProbe = async (ip, options) => ({
+    alive: await runSystemPing(ip, A.signal, (options?.timeout ?? 5) * 1000),
+});
 
 /** Probe a literal IP via the system utility (the previous net-ping fallback).
  *
@@ -1296,10 +1275,6 @@ class Network extends EventEmitter {
     static getMac(ip: string) {
         const valid = this.isIP4(ip);
         return valid ? lookupArpMac(valid) : Promise.resolve(null);
-    }
-
-    static get Ping() {
-        return ping;
     }
 
     static get matchMac() {

@@ -29,6 +29,7 @@ describe('TypeScript runtime', () => {
         const packageJson = require('./package.json');
         assert.equal(packageJson.optionalDependencies['net-ping'], undefined);
         assert.equal(packageJson.dependencies['raw-socket'], undefined);
+        assert.equal(packageJson.dependencies.ping, undefined);
         const requests = [];
         const probe = async (ip, options) => {
             requests.push([ip, options.timeout]);
