@@ -95,7 +95,7 @@ describe('Radar2 polling safety', () => {
 
     it('does not finish an ARP scan while another interface is still running', async () => {
         const network = new Network();
-        network.ip4addrs = () => ['bad', 'slow'];
+        network.arpInterfaces = () => ['bad', 'slow'];
         network.combine = () => {};
         const release = gate();
         const original = A.exec;

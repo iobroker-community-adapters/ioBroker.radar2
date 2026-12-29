@@ -1416,12 +1416,14 @@ async function main(adapter: ioBroker.Adapter) {
                       `arp-scan cmd line not configured in config! Will use '-lgq --retry=4 --timeout=400'`,
                       '-lgq --retry=4 --timeout=400',
                   );
-        if (A.C.arp_scan_cmd.indexOf('--interface') < 0) {
-            A.I(`arp-scan will use the following interfaces: ${A.O(network.ip4addrs())}`);
+        const explicitInterface = Network.hasExplicitArpInterface(arpcmd);
+        const arpInterfaces = network.arpInterfaces();
+        if (!explicitInterface) {
+            A.I(`arp-scan will use the following interfaces: ${A.O(arpInterfaces)}`);
         }
-        if (arpcmd && (await testLinux('arp-scan'))) {
+        if (arpcmd && (explicitInterface || arpInterfaces.length > 0) && (await testLinux('arp-scan'))) {
             if (await A.exec('arp-scan --version')) {
-                doArp = `"${arpcmd}" on ${network.ip4addrs().join(', ')}`;
+                doArp = explicitInterface ? `"${arpcmd}"` : `"${arpcmd}" on ${arpInterfaces.join(', ')}`;
             } else {
                 A.W('Adapter not running as root or iobroker has no sudo right, cannot use arp-scan!');
             }
@@ -1432,7 +1434,11 @@ async function main(adapter: ioBroker.Adapter) {
     // when the legacy knownIPs list disables periodic ARP. No default scan is added.
     const configuredDiscoveryArp = explicitArpArguments(A.C.arp_scan_cmd);
     const discoveryArpInstalled = !!doArp || (await testLinux('arp-scan'));
-    if (configuredDiscoveryArp && (doArp || (discoveryArpInstalled && (await A.exec('arp-scan --version'))))) {
+    if (
+        configuredDiscoveryArp &&
+        (Network.hasExplicitArpInterface(configuredDiscoveryArp) || network.arpInterfaces().length > 0) &&
+        (doArp || (discoveryArpInstalled && (await A.exec('arp-scan --version'))))
+    ) {
         discoveryArpArgs = configuredDiscoveryArp;
     } else if (process.platform === 'linux' && !discoveryArpInstalled) {
         discoveryArpUnavailable = 'ARP package missing';
