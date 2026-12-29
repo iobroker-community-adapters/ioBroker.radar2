@@ -113,6 +113,7 @@ Open the ioBroker Admin **Devices** page and select Radar2 to view read-only car
 
 If device discovery or monitoring does not work, check the adapter log and System Health. Open **Diagnostics & permissions** in the running instance to check the reported status. Use a repair button only when the corresponding permission is missing; repairs require confirmation by an authenticated administrator, and no existing capabilities are overwritten.
 
+- **Settings still show the previous version after an update:** Reload the entire Admin page to load the updated configuration components.
 - **No network devices found:** Check the active network interface and scan range; without ARP, the built-in fallback may detect fewer devices. Normal IP monitoring continues if ARP fails.
 - **Bluetooth not working:** Check the selected source, controller access and whether another adapter owns the BLE scanner. Prefer BLE Gateway for shared hardware.
 - **Permissions missing:** Linux provides specific guided repair commands. Do not grant broad privileges to Node.js or Docker. See [permission repair instructions](docs/troubleshooting.md#diagnostics-and-permissions).
