@@ -47,9 +47,11 @@ describe('Native Admin JSONConfig', () => {
         assert.equal(field.type, 'checkbox');
         assert.equal(field.expertMode, true);
         assert.equal(field.default, undefined);
-        const languages = Object.keys(config.items._network.label).sort();
-        assert.deepEqual(Object.keys(field.label).sort(), languages);
-        assert.deepEqual(Object.keys(field.help).sort(), languages);
+        for (const language of ['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'ru', 'uk', 'zh-cn']) {
+            const words = require('../admin/i18n/' + language + '.json');
+            assert.ok(words[field.label].trim());
+            assert.ok(words[field.help].trim());
+        }
     });
 
     it('ships only the active Admin configuration without legacy pages or their helpers', () => {
@@ -239,7 +241,47 @@ describe('Native Admin JSONConfig', () => {
             assert.ok(option.label.en.includes(option.value));
         }
     });
-    it('localizes every visible label, help and confirmation in the eleven supported languages', () => {
+    it('loads all native labels, table titles, help, confirmation and error text through Weblate-compatible catalogues', () => {
+        const fs = require('node:fs');
+        const path = require('node:path');
+        const languages = ['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'ru', 'uk', 'zh-cn'];
+        assert.equal(config.i18n, true);
+        assert.deepEqual(fs.readdirSync(path.join(__dirname, '../admin/i18n')).sort(), languages.map(lang => lang + '.json'));
+        const texts = new Set();
+        function collect(node) {
+            if (!node || typeof node !== 'object') return;
+            assert.notEqual(typeof node.en, 'string', 'no inline translations in JSONConfig');
+            for (const [key, value] of Object.entries(node)) {
+                if (['label', 'title', 'text', 'help', 'tooltip', 'placeholder'].includes(key) ||
+                    key === 'invalid' && typeof value === 'string') {
+                    assert.match(value, /^radar2_[A-Za-z]+$/);
+                    texts.add(value);
+                }
+                if (node.type === 'custom') {
+                    assert.equal(node.i18n, false, 'custom components use shared root catalogue; no extra remote fetch');
+                }
+                collect(value);
+            }
+        }
+        collect(config);
+        const keys = [...texts].sort();
+        assert.ok(keys.length > 0);
+        for (const lang of languages) {
+            const words = require('../admin/i18n/' + lang + '.json');
+            assert.deepEqual(Object.keys(words).sort(), keys, lang);
+            assert.ok(Object.values(words).every(text => typeof text === 'string' && text.trim()), lang);
+        }
+        const de = require('../admin/i18n/de.json');
+        assert.equal(de[config.items._devices.label], 'Geräte');
+        assert.equal(de[fields._knownIPsChips.label], 'Bekannte IP-Adressen');
+        assert.ok(de[fields._knownIPsChips.help].includes('Enter'));
+        assert.equal(de[fields.dhcpEnabled.label], 'DHCP-Erkennung aktivieren');
+        assert.equal(de[fields.devices.items[0].title], 'Name');
+        assert.equal(fields._migrateLegacy.confirm.text, fields._legacyServiceHint.text);
+        assert.ok(de[fields._migrateLegacy.error.invalid].includes('Keine Einstellungen geändert'));
+    });
+
+    it('keeps the existing permission-component translations in the eleven supported languages', () => {
         const languages = ['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'ru', 'uk', 'zh-cn'];
         function validateLabels(node) {
             if (node && typeof node === 'object') {
@@ -249,7 +291,6 @@ describe('Native Admin JSONConfig', () => {
                 } else Object.values(node).forEach(validateLabels);
             }
         }
-        validateLabels(config);
         validateLabels(require('../src-admin/src/permissionDefinitions.json'));
     });
 });

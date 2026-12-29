@@ -5,10 +5,12 @@ const dgram = require('node:dgram');
 const { EventEmitter } = require('node:events');
 const A = require('../build/fjadapter-core');
 const { Network } = require('../build/myNetworks');
+const { installAdapterTimers } = require('./fixtures/adapterTimers.cjs');
 
 describe('Optional passive DHCP discovery', () => {
-    let originalCreateSocket, originalExec, network, sockets;
+    let originalCreateSocket, originalExec, network, sockets, timerFixture;
     beforeEach(() => {
+        timerFixture = installAdapterTimers(A);
         originalCreateSocket = dgram.createSocket;
         originalExec = A.exec;
         sockets = [];
@@ -31,6 +33,7 @@ describe('Optional passive DHCP discovery', () => {
         } finally {
             dgram.createSocket = originalCreateSocket;
             A.exec = originalExec;
+            timerFixture.restore();
         }
     });
     it('binds port 67 by default for existing instances without the new setting', async () => {
@@ -39,6 +42,28 @@ describe('Optional passive DHCP discovery', () => {
         assert.deepEqual(sockets[0].binding, {address:'0.0.0.0',port:67,exclusive:false});
         await network.stop();
         assert.equal(sockets[0].closed, true);
+    });
+    it('publishes the DHCP status through the managed timer and cancels it on close', async () => {
+        const statuses = [];
+        network.on('listenState', status => statuses.push(status));
+        await network.init(true);
+        assert.equal(timerFixture.timers.scheduled, 1);
+        assert.equal(timerFixture.timers.size, 1);
+        timerFixture.timers.fireAll();
+        assert.deepEqual(statuses, [true]);
+        await network.stop();
+        assert.deepEqual(statuses, [true, false]);
+        assert.equal(timerFixture.timers.size, 0);
+    });
+    it('cancels the pending DHCP status when the instance stops before its callback', async () => {
+        const statuses = [];
+        network.on('listenState', status => statuses.push(status));
+        await network.init(true);
+        assert.equal(timerFixture.timers.size, 1);
+        await network.stop();
+        assert.equal(timerFixture.timers.size, 0);
+        timerFixture.timers.fireAll();
+        assert.deepEqual(statuses, [false]);
     });
     it('still binds port 67 when explicitly enabled', async () => {
         await network.init(true, true);

@@ -5,6 +5,7 @@ const dgram = require('node:dgram');
 const { EventEmitter } = require('node:events');
 const A = require('../build/fjadapter-core');
 const { Network } = require('../build/myNetworks');
+const { installAdapterTimers } = require('./fixtures/adapterTimers.cjs');
 
 const mac = [2, 0, 0, 0, 0, 1];
 const ip = [192, 0, 2, 20];
@@ -18,8 +19,9 @@ function packet(extra = [255]) {
 }
 
 describe('DHCP discovery packet validation', () => {
-    let socket, network, requests, warnings, createSocket, warn;
+    let socket, network, requests, warnings, createSocket, warn, timerFixture;
     beforeEach(async () => {
+        timerFixture = installAdapterTimers(A);
         createSocket = dgram.createSocket;
         warn = A.W;
         socket = new EventEmitter();
@@ -40,6 +42,7 @@ describe('DHCP discovery packet validation', () => {
         } finally {
             dgram.createSocket = createSocket;
             A.W = warn;
+            timerFixture.restore();
         }
     });
     function receive(message) {

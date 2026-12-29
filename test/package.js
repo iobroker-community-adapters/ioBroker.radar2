@@ -4,6 +4,19 @@ const { tests } = require('@iobroker/testing');
 // Validate the package files
 tests.packageFiles(path.join(__dirname, '..'));
 
+describe('Built runtime package', () => {
+    it('requires prebuilt installation artifacts and includes the runtime entry point', () => {
+        const assert = require('node:assert/strict');
+        const fs = require('node:fs');
+        const metadata = require('../io-package.json');
+        const pkg = require('../package.json');
+        assert.equal(metadata.common.nogit, true);
+        assert.equal(pkg.main, 'build/radar2.js');
+        assert.ok(fs.statSync(path.join(__dirname, '..', pkg.main)).isFile());
+        assert.ok(pkg.files.includes('build/**/*.js'));
+    });
+});
+
 describe('Linux system dependencies', () => {
     it('declares ping and ARP discovery utilities for installation by ioBroker on Linux only', () => {
         const assert = require('node:assert/strict');

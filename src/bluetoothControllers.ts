@@ -18,6 +18,8 @@ export async function listBluetoothControllers(
         const entries = await Promise.race([
             readEntries('/sys/class/bluetooth'),
             new Promise<never>((_, reject) => {
+                // Bound the in-flight inventory request even when ioBroker unload
+                // cancels its timers; this read has no adapter-owned resources.
                 timer = setTimeout(() => reject(new Error('Controller inventory timeout')), 2000);
             }),
         ]);

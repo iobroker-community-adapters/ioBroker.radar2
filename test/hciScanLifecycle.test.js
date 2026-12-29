@@ -7,6 +7,7 @@ const { PassThrough } = require('node:stream');
 const { setTimeout: delay } = require('node:timers/promises');
 const A = require('../build/fjadapter-core');
 const { Bluetooth, ScanCmd } = require('../build/myNetworks');
+const { installAdapterTimers } = require('./fixtures/adapterTimers.cjs');
 
 function gate() {
     let open;
@@ -49,8 +50,9 @@ describe('Radar2 native BLE scan lifecycle', () => {
     let originalExec;
     let originalIsLinuxApp;
     let children;
-    let spawned;
+    let spawned, timerFixture;
     beforeEach(() => {
+        timerFixture = installAdapterTimers(A);
         originalSpawn = cp.spawn;
         originalExec = A.exec;
         originalIsLinuxApp = A.isLinuxApp;
@@ -73,6 +75,7 @@ describe('Radar2 native BLE scan lifecycle', () => {
         cp.spawn = originalSpawn;
         A.exec = originalExec;
         A.isLinuxApp = originalIsLinuxApp;
+        timerFixture.restore();
     });
 
     it('sends SIGINT on unload and waits for close, including final stdout and stderr', async () => {
@@ -117,6 +120,7 @@ describe('Radar2 native BLE scan lifecycle', () => {
     it('also stops a timed scan gracefully and does not send SIGINT twice on unload', async () => {
         const result = ScanCmd.runCmd(['scan-timeout-fixture'], { timeout: 30 });
         const child = await spawned.promise;
+        assert.equal(timerFixture.timers.size, 1);
         const { promise, open } = gate();
         child.once('signalSent', open);
         await promise;
@@ -136,6 +140,9 @@ describe('Radar2 native BLE scan lifecycle', () => {
         child.on('signalSent', (signal) => {
             if (signal === 'SIGKILL') open();
         });
+        // ioBroker has already cleared its managed timers during unload.
+        timerFixture.timers.stop();
+        assert.equal(timerFixture.timers.size, 0);
         const stopping = ScanCmd.stopAll().then(() => (stopped = true));
         assert.deepEqual(child.signals, ['SIGINT']);
         await promise;
@@ -144,6 +151,16 @@ describe('Radar2 native BLE scan lifecycle', () => {
         child.finish(null, 'SIGKILL');
         await Promise.all([result, stopping]);
         assert.equal(stopped, true);
+    });
+
+    it('stops a started scan when the controller refuses its managed deadline', async () => {
+        timerFixture.timers.stop();
+        const result = ScanCmd.runCmd(['scan-timer-refused-fixture'], { timeout: 5000 });
+        const child = await spawned.promise;
+        assert.deepEqual(child.signals, ['SIGINT']);
+        assert.equal(timerFixture.timers.size, 0);
+        child.finish();
+        await result;
     });
 
     it('cancels a pending executable lookup without starting a late child', async () => {

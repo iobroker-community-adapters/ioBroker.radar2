@@ -12,7 +12,7 @@ export default {
         '/test/',
         '**/*.test.js',
         '**/adapter-config.d.ts',
-        '/src/lib/ble-gateway-client.ts', // upstream source vendored verbatim from ioBroker.ble-gateway
+        '/src/lib/ble-gateway-client.ts', // upstream ioBroker.ble-gateway source with adapter-managed retry timer
     ],
     rules: {
         ...config.rules,
