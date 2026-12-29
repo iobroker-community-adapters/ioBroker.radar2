@@ -1,4 +1,8 @@
 # Older changes
+## 2.2.0 (2024-04-13)
+* (mcm1957) Adapter requires node.js 18 and js-controller >= 5 now
+* (mcm1957) Dependencies have been updated
+
 ## 2.1.0 (2023-10-29)
 * (mcm1957) Adapter has been moved to iobroker-community-adapters area
 * (mcm1957) Adapter requires nodejs 16 now

@@ -129,11 +129,11 @@ If device discovery or monitoring does not work, check the adapter log and Syste
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 3.0.0 (2026-12-29)
 - (@Voodoo2man) **BREAKING CHANGE:** Corrected the object hierarchy. Existing references to former parent states must be updated; see the migration table. Existing leaf IDs remain unchanged.
-- Requires js-controller >= 7.2.5 and Admin >= 8.3.5.
+- Requires Node.js >= 22.19.0, js-controller >= 7.2.5 and Admin >= 8.3.5.
 - (@Voodoo2man) Replaced the old HTML configuration with a responsive JSONConfig interface and individual device and service settings.
-- (@Voodoo2man) Improved network and Bluetooth device discovery and automatic Bluetooth source selection.
+- (@Voodoo2man) Improved network and Bluetooth device discovery and automatic selection between BLE Gateway and direct Bluetooth.
 - (@Voodoo2man) Added Device Manager cards with live presence information.
 - (@Voodoo2man) Improved network detection and System Health diagnostics, with optional DHCP discovery, safer DHCP packet handling and guided permission repair.
 - (@Voodoo2man) Improved data point names and safe cleanup of removed devices.
@@ -158,10 +158,6 @@ If device discovery or monitoring does not work, check the adapter log and Syste
 ### 2.3.0 (2025-05-14)
 * (speebreaker12) Deprecated 'delObject' call have been replaced to meet current standards.
 * (mcm1957) Adapter requires node.js 20, js-controller >= 6.0.11 and admin >= 7.4.10 now
-* (mcm1957) Dependencies have been updated
-
-### 2.2.0 (2024-04-13)
-* (mcm1957) Adapter requires node.js 18 and js-controller >= 5 now
 * (mcm1957) Dependencies have been updated
 
 Older release notes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
