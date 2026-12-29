@@ -166,17 +166,17 @@
       "uk": "Radar2"
     },
     "desc": {
-      "en": "Detects the presence of network and Bluetooth devices and monitors websites. Also provides the public IP address, severe weather warnings, exchange rates and HP printer ink levels.",
-      "de": "Erkennt die Anwesenheit von Netzwerk- und Bluetooth-Geräten und überwacht Webseiten. Liefert zusätzlich die externe IP-Adresse, Unwetterwarnungen, Wechselkurse und HP-Tintenstände.",
-      "ru": "Определяет присутствие сетевых и Bluetooth-устройств и отслеживает доступность сайтов. Также сообщает внешний IP-адрес, предупреждения о непогоде, курсы валют и уровни чернил принтеров HP.",
-      "pt": "Deteta a presença de dispositivos de rede e Bluetooth e monitoriza sites. Também fornece o endereço IP externo, alertas meteorológicos, taxas de câmbio e níveis de tinta das impressoras HP.",
-      "nl": "Detecteert de aanwezigheid van netwerk- en Bluetooth-apparaten en bewaakt websites. Geeft ook het externe IP-adres, weerwaarschuwingen, wisselkoersen en inktniveaus van HP-printers.",
-      "fr": "Détecte la présence des appareils réseau et Bluetooth et surveille les sites web. Fournit aussi l'adresse IP externe, les alertes météo, les taux de change et les niveaux d'encre des imprimantes HP.",
-      "it": "Rileva la presenza dei dispositivi di rete e Bluetooth e monitora i siti web. Fornisce anche l'indirizzo IP esterno, le allerte meteo, i tassi di cambio e i livelli di inchiostro delle stampanti HP.",
-      "es": "Detecta la presencia de dispositivos de red y Bluetooth y supervisa sitios web. También proporciona la dirección IP externa, alertas meteorológicas, tipos de cambio y niveles de tinta de impresoras HP.",
-      "pl": "Wykrywa obecność urządzeń sieciowych i Bluetooth oraz monitoruje witryny internetowe. Podaje także zewnętrzny adres IP, ostrzeżenia pogodowe, kursy walut i poziomy atramentu drukarek HP.",
-      "zh-cn": "检测网络和蓝牙设备的在线状态，并监控网站。还提供公网 IP 地址、恶劣天气预警、汇率和惠普打印机墨水余量。",
-      "uk": "Виявляє присутність мережевих і Bluetooth-пристроїв та відстежує доступність сайтів. Також надає зовнішню IP-адресу, попередження про негоду, курси валют і рівень чорнила принтерів HP."
+      "en": "Network and Bluetooth presence detection and website monitoring.",
+      "de": "Anwesenheitserkennung per Netzwerk und Bluetooth sowie Webseitenüberwachung.",
+      "ru": "Определение присутствия по сети и Bluetooth и мониторинг сайтов.",
+      "pt": "Deteção de presença por rede e Bluetooth e monitorização de sites.",
+      "nl": "Aanwezigheidsdetectie via netwerk en Bluetooth en websitebewaking.",
+      "fr": "Détection de présence via le réseau et Bluetooth et surveillance de sites web.",
+      "it": "Rilevamento della presenza via rete e Bluetooth e monitoraggio dei siti web.",
+      "es": "Detección de presencia por red y Bluetooth y supervisión de sitios web.",
+      "pl": "Wykrywanie obecności przez sieć i Bluetooth oraz monitorowanie stron WWW.",
+      "zh-cn": "通过网络和蓝牙检测设备在线状态，并监控网站。",
+      "uk": "Виявлення присутності через мережу та Bluetooth і моніторинг сайтів."
     },
     "authors": [
       "iobroker-community-adapters <iobroker-community-adapters@gmx.de>",
