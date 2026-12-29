@@ -40,7 +40,7 @@ Radar2 monitors whether devices and services are reachable from your ioBroker ho
 
 ## Breaking change: upgrading to Radar2 3.0
 
-When upgrading from a 2.x or earlier version to the 3.0 migration release (including its prereleases), Admin displays a specific warning with a link to this guide and asks for confirmation.
+When upgrading from a 2.x or earlier version to the 3.0 migration release, Admin displays a specific warning with a link to this guide and asks for confirmation.
 
 **Before upgrading, create an ioBroker backup and review scripts, aliases, visualization widgets, scenes, history settings and other integrations that reference the old parent states.** A state must be a leaf in the ioBroker object tree. Radar2 formerly stored both a value and children at the same object ID. Radar2 3.0 converts those parent objects into channels at the **same object IDs**, retaining the existing child IDs. The values previously stored directly at the parent IDs are now available at the following states. Direct reads and subscriptions to the former parent states **must be adapted**.
 
