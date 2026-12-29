@@ -84,6 +84,8 @@ Searches work even when no devices are configured or periodic ARP scanning is di
 
 Some offline, out-of-range or non-advertising devices may not be found. Bluetooth devices using changing private addresses may not be suitable for permanent presence monitoring. See the [configuration guide](docs/configuration.md#device-discovery) for scan limitations and address handling.
 
+Passive DHCP discovery is enabled by default and detects network devices between scheduled scans. If UDP port 67 is occupied (for example by a local DHCP server in a Docker setup), turn off **Enable DHCP discovery** in Expert mode on the **Network & Bluetooth** tab and save. Only passive DHCP observations stop; ping, ARP and Bluetooth monitoring and on-demand discovery are unchanged. See the [DHCP configuration guide](docs/configuration.md#passive-dhcp-discovery).
+
 ### Bluetooth usage
 
 We recommend the [BLE Gateway adapter](https://github.com/ioBroker/ioBroker.ble-gateway) if several adapters need the same Bluetooth controller. Radar2's **Automatic** mode prefers a local enabled BLE Gateway when selected; existing source settings are retained until you change them. Restart Radar2 when changing gateway availability.
@@ -133,9 +135,9 @@ If device discovery or monitoring does not work, check the adapter log and Syste
 - (@Voodoo2man) Replaced the old HTML configuration with a responsive JSONConfig interface and individual device and service settings.
 - (@Voodoo2man) Improved network and Bluetooth device discovery and automatic Bluetooth source selection.
 - (@Voodoo2man) Added Device Manager cards with live presence information.
-- (@Voodoo2man) Improved network detection and System Health diagnostics, including guided permission repair.
+- (@Voodoo2man) Improved network detection and System Health diagnostics, with optional DHCP discovery, safer DHCP packet handling and guided permission repair.
 - (@Voodoo2man) Improved data point names and safe cleanup of removed devices.
-- (@Voodoo2man) Migrated the backend to TypeScript 7 and modernized development tooling and dependencies.
+- (@Voodoo2man) Migrated the backend to TypeScript 7 and modernized development tooling, including Node.js 22 types.
 
 ### 2.5.0 (2026-11-23)
 - (GermanBluefox) BT-LE devices can be received through the ble-gateway adapter, which shares one Bluetooth stick with other adapters

@@ -12,6 +12,10 @@ The adapter's discovery cache is process-local and expires after five minutes. N
 
 Network discovery uses the host's configured DNS servers to enrich already observed local IP addresses with available reverse-DNS (PTR) hostnames. Meaningful names reported by the devices themselves are retained. The hostname can differ from a custom display label in the router's interface; Radar2 does not log in to the router or read its private device registry. Missing or unavailable reverse DNS falls back to the observed name or address, and does not change presence monitoring or existing configured device names.
 
+## Passive DHCP discovery
+
+In **Network & Bluetooth**, enable Expert mode to find **Enable DHCP discovery**. By default this option is enabled, including for existing instances upgraded without the new setting. Radar2 listens passively on UDP port 67 for DHCP requests to observe network arrivals between scans; it is not a DHCP server. If the port is occupied by a local DHCP server (for example on a Synology host using Docker), disable the option and save the configuration. The restarted instance does not open a DHCP socket or bind port 67. Scheduled IP ping, ARP, Bluetooth monitoring and on-demand device discovery remain available as before. In discovery-only mode (no configured monitored devices), the adapter does not start the DHCP listener regardless of this setting. With DHCP disabled, `info.connection` becomes true when the adapter has initialized successfully, rather than waiting for DHCP listener status.
+
 ## Bluetooth sources
 
 Radar2 supports Bluetooth Low Energy (BLE) and classic Bluetooth presence detection:

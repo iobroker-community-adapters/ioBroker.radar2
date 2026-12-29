@@ -44,6 +44,7 @@ let lastDiscoveryAdd = 0;
 let emptyGateway = '';
 let automaticBluetoothUnavailable = false;
 let discoveryOnly = false;
+let connectionWithoutDhcp;
 let explicitDiscovery = false;
 let discoveryArpArgs = '';
 let discoveryArpUnavailable = 'ARP unavailable/disabled';
@@ -124,6 +125,13 @@ A.init(module, {
         const results = await Promise.allSettled([
             Promise.resolve().then(() => network.stop()),
             Promise.resolve().then(() => bluetooth.stop()),
+            Promise.resolve().then(async () => {
+                // Wait for a possible startup write before clearing the connection indicator.
+                // makeState refuses writes after lifecycle abort; this is the final shutdown update.
+                if (connectionWithoutDhcp && (await connectionWithoutDhcp)?.val === true) {
+                    await A.setState('info.connection', false, true);
+                }
+            }),
             Promise.resolve().then(() => stopTemporaryGateway ? Promise.race([stopTemporaryGateway(), A.wait(1000)]) : undefined),
         ]);
         for (const result of results) {
@@ -1150,7 +1158,11 @@ async function main(adapter) {
     }
     //    bluetooth.on('stateChange', (what) => A.D(`Noble state changed: ${what}`));
     A.signal.throwIfAborted();
-    await network.init(!isTesting && !discoveryOnly);
+    const dhcpDisabled = A.C.dhcpEnabled === false;
+    if (dhcpDisabled) {
+        A.I('Passive DHCP discovery disabled by configuration.');
+    }
+    await network.init(!isTesting && !discoveryOnly, A.C.dhcpEnabled);
     A.signal.throwIfAborted();
     function updatedelaway(delayAway) {
         delayAway = delayAway < 1 ? 1 : delayAway;
@@ -1229,8 +1241,18 @@ async function main(adapter) {
     if (gatewayPlan.automatic && gatewayPlan.bleEnabled && !configuredGateway && bluetooth.hasNoble) {
         scanBt = true;
     }
+    // With DHCP deliberately disabled the listener cannot publish its connection status.
+    // Only mark the instance operational after initialization has completed.
+    const markReadyWithoutDhcp = async () => {
+        if (dhcpDisabled) {
+            A.signal.throwIfAborted();
+            connectionWithoutDhcp = A.makeState('info.connection', true, true);
+            await connectionWithoutDhcp;
+        }
+    };
     if (discoveryOnly) {
         hierarchyReady = true;
+        await markReadyWithoutDhcp();
         A.I('Discovery-only mode ready; no scheduled scans.');
         return;
     }
@@ -1548,6 +1570,8 @@ async function main(adapter) {
         }
         void A.poll(scanPresence, scanDelay);
         // scan first time and generate states if they do not exist yet
+        await markReadyWithoutDhcp();
+        A.signal.throwIfAborted();
         A.I('Adapter initialization finished!');
     }
     catch (err) {

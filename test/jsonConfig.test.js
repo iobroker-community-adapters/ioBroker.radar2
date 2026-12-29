@@ -23,6 +23,17 @@ describe('Native Admin JSONConfig', () => {
         }
     });
 
+    it('offers passive DHCP discovery in Network & Bluetooth Expert mode, enabled by default', () => {
+        assert.equal(metadata.native.dhcpEnabled, true);
+        const field = config.items._network.items.dhcpEnabled;
+        assert.equal(field.type, 'checkbox');
+        assert.equal(field.expertMode, true);
+        assert.equal(field.default, undefined);
+        const languages = Object.keys(config.items._network.label).sort();
+        assert.deepEqual(Object.keys(field.label).sort(), languages);
+        assert.deepEqual(Object.keys(field.help).sort(), languages);
+    });
+
     it('ships only the active Admin configuration without legacy pages or their helpers', () => {
         const fs = require('node:fs');
         const path = require('node:path');
