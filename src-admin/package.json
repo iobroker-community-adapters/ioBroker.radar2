@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && node build.mjs"
+    "build": "tsc --noEmit && vite build"
   },
   "devDependencies": {
     "@iobroker/gui-components": "^10.8.0",
