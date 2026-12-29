@@ -1,4 +1,7 @@
 # Older changes
+## 2.3.1 (2025-08-16)
+* (Apollon77) Updates dependencies
+
 ## 2.3.0 (2025-05-14)
 * (speebreaker12) Deprecated 'delObject' call have been replaced to meet current standards.
 * (mcm1957) Adapter requires node.js 20, js-controller >= 6.0.11 and admin >= 7.4.10 now

@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "radar2",
-    "version": "3.0.1",
+    "version": "3.0.2",
     "messages": [
       {
         "condition": {
@@ -60,6 +60,19 @@
       }
     ],
     "news": {
+      "3.0.2": {
+        "en": "Simplified the adapter title and updated its description.\nSkipped interfaces without usable MAC addresses during automatic ARP scanning.\nFixed startup migration for legacy parent states with a saved ACL from an earlier migration.",
+        "de": "Adaptertitel und Beschreibung gekürzt.\nSchnittstellen ohne nutzbare MAC-Adresse beim automatischen ARP-Scan übersprungen.\nMigration alter übergeordneter Datenpunkte nach einem Downgrade mithilfe der gespeicherten ACL korrigiert.",
+        "ru": "Упрощено название адаптера и обновлено описание.\nПри автоматическом сканировании ARP пропускаются интерфейсы без пригодного MAC-адреса.\nИсправлена миграция старых родительских состояний после понижения версии с использованием сохранённого ACL.",
+        "pt": "Simplificados o título e a descrição do adaptador.\nIgnoradas interfaces sem endereço MAC utilizável durante a pesquisa ARP automática.\nCorrigida a migração de estados-pai antigos após um downgrade com a ACL guardada.",
+        "nl": "De titel en beschrijving van de adapter zijn vereenvoudigd.\nInterfaces zonder bruikbaar MAC-adres worden bij automatische ARP-scans overgeslagen.\nMigratie van oude bovenliggende states na een downgrade met de opgeslagen ACL hersteld.",
+        "fr": "Titre et description de l’adaptateur simplifiés.\nInterfaces sans adresse MAC utilisable ignorées lors des analyses ARP automatiques.\nMigration des anciens états parents après un retour à une version antérieure corrigée à l’aide de l’ACL enregistrée.",
+        "it": "Semplificati il titolo e la descrizione dell’adattatore.\nIgnorate le interfacce senza indirizzi MAC utilizzabili durante la scansione ARP automatica.\nCorretta la migrazione dei vecchi stati padre dopo un downgrade tramite l’ACL salvata.",
+        "es": "Simplificados el título y la descripción del adaptador.\nOmitidas las interfaces sin dirección MAC utilizable durante el escaneo ARP automático.\nCorregida la migración de estados padre antiguos tras una degradación de versión mediante la ACL guardada.",
+        "pl": "Uproszczono tytuł i opis adaptera.\nInterfejsy bez użytecznego adresu MAC są pomijane podczas automatycznego skanowania ARP.\nNaprawiono migrację starszych stanów nadrzędnych po powrocie do wcześniejszej wersji przy użyciu zapisanej ACL.",
+        "uk": "Спрощено назву й опис адаптера.\nПід час автоматичного сканування ARP пропускаються інтерфейси без придатної MAC-адреси.\nВиправлено міграцію старих батьківських станів після повернення до попередньої версії з використанням збереженого ACL.",
+        "zh-cn": "简化了适配器标题和描述。\n自动 ARP 扫描时跳过没有可用 MAC 地址的接口。\n修复了降级后使用已保存 ACL 迁移旧版父状态的问题。"
+      },
       "3.0.1": {
         "en": "Aligned Admin component paths, translations, build and timer handling with ioBroker conventions.",
         "de": "Admin-Komponentenpfade, Übersetzungen, Build und Timer an die ioBroker-Konventionen angepasst.",
@@ -137,19 +150,6 @@
         "pl": "Adapter wymaga node.js 18 i sterownika js- > = 5 teraz\nZaktualizowano zależności",
         "uk": "Адаптер вимагає node.js 18 і js-controller >= 5 тепер\nЗалежність було оновлено",
         "zh-cn": "适配器需要节点.js 18和js控制器 QQ 现在5号\n依赖关系已更新"
-      },
-      "2.1.0": {
-        "en": "Adapter has been moved to iobroker-community-adapters area\nAdapter requires nodejs 16 now\nDependencies have been updated",
-        "de": "Adapter wurde auf iobroker-community-Adapter Bereich verschoben\nAdapter benötigt jetzt Nodejs 16\nAbhängigkeiten wurden aktualisiert",
-        "ru": "Адаптер переехал в зону iobroker-community-adapters\nАдаптер требует nodejs 16 сейчас\nВ зависимости были обновлены",
-        "pt": "Adapter foi movido para iobroker-community-adapters area\nAdapter requer nodejs 16 agora\nAs dependências foram atualizadas",
-        "nl": "Adapter is verplaatst naar iobroker-community-papters gebied\nAdapter vereist nodej 16 nu\nAfhankelijkheid",
-        "fr": "L'adaptateur a été déplacé vers la zone d'iobroker-community-adapters\nAdaptateur nécessite nodejs 16 maintenant\nLes dépendances ont été mises à jour",
-        "it": "L'adattatore è stato spostato nell'area di hobroker-community-adapters\nAdattatore richiede nodejs 16 ora\nLe dipendenze sono state aggiornate",
-        "es": "Adaptador ha sido trasladado a la zona de ibroker-community-adapters\nAdaptador requiere nodejs 16 ahora\nSe han actualizado las dependencias",
-        "pl": "Adapter został przeniesiony do iobroker-kommunity-porządek\nAdapter wymaga już 16 węzłów\nZależności zostały zaktualizowane",
-        "uk": "Переміщено перехід на область iobroker-community-adapters\nАдаптер вимагає nodejs 16 тепер\nОновлено залежність",
-        "zh-cn": "已经向加勒比采掘器-社区-营运区转移了道歉。\n道歉现在需要16个不听众。\n已更新了属地"
       }
     },
     "titleLang": {

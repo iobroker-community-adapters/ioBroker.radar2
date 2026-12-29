@@ -130,7 +130,7 @@ If device discovery or monitoring does not work, check the adapter log and Syste
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 3.0.2 (2026-12-29)
 - (@Voodoo2man) Simplified the adapter title and updated its description.
 - (@Voodoo2man) Skipped interfaces without usable MAC addresses during automatic ARP scanning.
 - (@Voodoo2man) Fixed startup migration for legacy parent states with a saved ACL from an earlier migration.
@@ -160,9 +160,6 @@ If device discovery or monitoring does not work, check the adapter log and Syste
 * (mcm1957) 'debug:' logs are recorded with level 'debug' now [#391].
 * (mcm1957) Several issues reported by adapter checker have been fixed.
 * (mcm1957) Dependencies have been updated
-
-### 2.3.1 (2025-08-16)
-* (Apollon77) Updates dependencies
 
 Older release notes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
