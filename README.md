@@ -130,6 +130,9 @@ If device discovery or monitoring does not work, check the adapter log and Syste
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@Speedbreaker12) Fixed hcitool controller selection on multi-controller hosts and added a warning when a BLE scan fails to start.
+
 ### 3.0.2 (2026-12-29)
 - (@Voodoo2man) Simplified the adapter title and updated its description.
 - (@Voodoo2man) Skipped interfaces without usable MAC addresses during automatic ARP scanning.

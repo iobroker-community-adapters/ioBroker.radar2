@@ -1,9 +1,49 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const A = require('../build/fjadapter-core');
 const { Bluetooth, ScanCmd, Network } = require('../build/myNetworks');
 
 describe('hcitool BLE scan permission diagnostics', () => {
+    it('warns once per failed scan series and re-arms only after a verified start', async () => {
+        const scanner = new Bluetooth();
+        scanner._doHci = 'hci1';
+        const oldRun = ScanCmd.runCmd;
+        const oldWarn = A.W;
+        const warnings = [];
+        const failure = 'Set scan parameters failed: Input/output error';
+        let stderr = failure;
+        let started = false;
+        try {
+            A.W = message => warnings.push(message);
+            ScanCmd.runCmd = async (command, opts) => {
+                assert.equal(command, 'hcitool -i hci1 lescan --duplicates');
+                if (stderr) opts.onStderr(stderr);
+                if (started) opts.onStdout('LE Scan ...');
+                return [];
+            };
+            await scanner.startScan([]);
+            stderr = '';
+            await scanner.startScan([]);
+            stderr = failure;
+            await scanner.startScan([]);
+            assert.equal(warnings.length, 1);
+            assert.match(warnings[0], /hci1.*Input\/output error/);
+            assert.equal(scanner.hcitoolPermissionMissing, false);
+            assert.equal(scanner.l2pingPermissionMissing, false);
+            stderr = '';
+            started = true;
+            await scanner.startScan([]);
+            stderr = failure;
+            started = false;
+            await scanner.startScan([]);
+            assert.equal(warnings.length, 2);
+        } finally {
+            ScanCmd.runCmd = oldRun;
+            A.W = oldWarn;
+        }
+    });
+
     it('sets only the hcitool finding on permission failure, preserves it on I/O failure and clears it after a verified scan', async () => {
         const scanner = new Bluetooth();
         scanner._doHci = 'hci0';
