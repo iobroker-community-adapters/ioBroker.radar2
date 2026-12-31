@@ -31,7 +31,7 @@ Radar2 monitors whether devices and services are reachable from your ioBroker ho
 
 ## Requirements
 
-- Node.js **22.19.0 or newer**
+- Node.js **22.22.2 or newer**
 - js-controller **7.2.5 or newer**
 - Admin **8.3.5 or newer**
 - Network access and a supported Bluetooth controller only if you use the corresponding monitoring method.
@@ -127,13 +127,12 @@ If device discovery or monitoring does not work, check the adapter log and Syste
 
 ## Changelog
 
-### **WORK IN PROGRESS**
-- (copilot) Adapter requires node.js >= 22.22.2 now
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- (Voodoo2man) Updated the minimum Node.js version to 22.22.2.
 - (@Speedbreaker12) Fixed hcitool controller selection on multi-controller hosts and added a warning when a BLE scan fails to start.
 
 ### 3.0.2 (2026-12-29)
