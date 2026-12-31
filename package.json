@@ -1,6 +1,6 @@
 {
   "name": "iobroker.radar2",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "description": "Network and Bluetooth presence detection and website monitoring.",
   "author": "iobroker-community-adapters <mcm57@gmx.at>",
   "contributors": [

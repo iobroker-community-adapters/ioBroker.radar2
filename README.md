@@ -131,8 +131,8 @@ If device discovery or monitoring does not work, check the adapter log and Syste
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
-- (Voodoo2man) Updated the minimum Node.js version to 22.22.2.
+### 3.0.3 (2026-12-31)
+- (@Voodoo2man) Updated the minimum Node.js version to 22.22.2.
 - (@Speedbreaker12) Fixed hcitool controller selection on multi-controller hosts and added a warning when a BLE scan fails to start.
 
 ### 3.0.2 (2026-12-29)
@@ -158,13 +158,6 @@ If device discovery or monitoring does not work, check the adapter log and Syste
 - (copilot) Adapter requires node.js >= 22.19.0 now
 - (copilot) Adapter requires node.js >= 22 now
 - (copilot) Adapter requires admin >= 7.7.22 now
-
-### 2.4.0 (2025-08-24)
-* (Apollon77) Only execute arpscan if there are IPs configured
-* (mcm1957) Adapter requires admin >= 7.6.17 now
-* (mcm1957) 'debug:' logs are recorded with level 'debug' now [#391].
-* (mcm1957) Several issues reported by adapter checker have been fixed.
-* (mcm1957) Dependencies have been updated
 
 Older release notes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 

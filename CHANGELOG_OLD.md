@@ -1,4 +1,11 @@
 # Older changes
+## 2.4.0 (2025-08-24)
+* (Apollon77) Only execute arpscan if there are IPs configured
+* (mcm1957) Adapter requires admin >= 7.6.17 now
+* (mcm1957) 'debug:' logs are recorded with level 'debug' now [#391].
+* (mcm1957) Several issues reported by adapter checker have been fixed.
+* (mcm1957) Dependencies have been updated
+
 ## 2.3.1 (2025-08-16)
 * (Apollon77) Updates dependencies
 

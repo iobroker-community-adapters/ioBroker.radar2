@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "radar2",
-    "version": "3.0.2",
+    "version": "3.0.3",
     "messages": [
       {
         "condition": {
@@ -60,6 +60,19 @@
       }
     ],
     "news": {
+      "3.0.3": {
+        "en": "Updated the minimum Node.js version to 22.22.2.\nFixed hcitool controller selection on multi-controller hosts and added a warning when a BLE scan fails to start.",
+        "de": "Node.js-Mindestversion auf 22.22.2 angehoben.\nDie hcitool-Controller-Auswahl bei mehreren Bluetooth-Controllern korrigiert und eine Warnung hinzugefügt, wenn ein BLE-Scan nicht startet.",
+        "ru": "Минимальная версия Node.js обновлена до 22.22.2.\nИсправлен выбор контроллера hcitool на хостах с несколькими контроллерами и добавлено предупреждение, когда сканирование BLE не запускается.",
+        "pt": "Atualizada a versão mínima do Node.js para 22.22.2.\nCorrigida a seleção do controlador hcitool em sistemas com vários controladores e adicionado um aviso quando uma pesquisa BLE não consegue iniciar.",
+        "nl": "De minimale versie van Node.js is bijgewerkt naar 22.22.2.\nDe selectie van de hcitool-controller op systemen met meerdere controllers is gecorrigeerd en er wordt een waarschuwing gegeven als een BLE-scan niet start.",
+        "fr": "Mise à jour de la version minimale de Node.js à 22.22.2.\nCorrection de la sélection de contrôleurs hcitool sur les hôtes multicontrôleurs et ajout d'un avertissement en cas d'échec du scan BLE.",
+        "it": "Aggiornata la versione minima di Node.js alla 22.22.2.\nCorretta la selezione del controller hcitool sui sistemi con più controller e aggiunto un avviso quando una scansione BLE non si avvia.",
+        "es": "Actualizada la versión mínima de Node.js a 22.22.2.\nCorregida la selección del controlador hcitool en sistemas con varios controladores y añadido un aviso cuando no se inicia una exploración BLE.",
+        "pl": "Zaktualizowano minimalną wersję Node.js do 22.22.2.\nNaprawiono wybór kontrolera hcitool na hostach wielu kontrolerów i dodano ostrzeżenie, gdy skanowanie BLE nie zostało uruchomione.",
+        "uk": "Оновлено мінімальну версію Node.js до 22.22.2.\nВиправлено вибір контролера hcitool на хостах з кількома контролерами та додано попередження, коли сканування BLE не запущено.",
+        "zh-cn": "将 Node.js 的最低版本更新为 22.22.2。\n修复了多控制器主机上的 hcitool 控制器选择，并添加了 BLE 扫描无法启动时的警告。"
+      },
       "3.0.2": {
         "en": "Simplified the adapter title and updated its description.\nSkipped interfaces without usable MAC addresses during automatic ARP scanning.\nFixed startup migration for legacy parent states with a saved ACL from an earlier migration.",
         "de": "Adaptertitel und Beschreibung gekürzt.\nSchnittstellen ohne nutzbare MAC-Adresse beim automatischen ARP-Scan übersprungen.\nMigration alter übergeordneter Datenpunkte nach einem Downgrade mithilfe der gespeicherten ACL korrigiert.",
@@ -137,19 +150,6 @@
         "pl": "Odwrócone wywołanie \"delObject\" zostało zastąpione w celu spełnienia obecnych standardów.\nAdapter wymaga node.js 20, kontroler js- > = 6.0.11 i admin > = 7.4.10 teraz\nZaktualizowano zależności",
         "uk": "Зареєстрований дзвінок \"delObject\" було замінено на поточні стандарти.\nАдаптер вимагає node.js 20, js-controller >=6.0.11 і admin >=7.4.10 зараз\nЗалежність було оновлено",
         "zh-cn": "已替换已过期的“ del Object” 呼叫, 以符合当前标准 .\n适配器需要节点.js 20,js控制器 >= 6.0.11和管理员 >= 7.4.10 现在\n依赖关系已更新"
-      },
-      "2.2.0": {
-        "en": "Adapter requires node.js 18 and js-controller >= 5 now\nDependencies have been updated",
-        "de": "Adapter benötigt node.js 18 und js-controller >= 5 jetzt\nAbhängigkeiten wurden aktualisiert",
-        "ru": "Адаптер требует node.js 18 и js-controller >= 5 сейчас\nЗависимость обновлена",
-        "pt": "Adapter requer node.js 18 e js-controller >= 5 agora\nAs dependências foram atualizadas",
-        "nl": "Adapter vereist node.js 18 en js-controller Nu 5\nAfhankelijkheden zijn bijgewerkt",
-        "fr": "Adaptateur nécessite node.js 18 et js-controller >= 5 maintenant\nLes dépendances ont été actualisées",
-        "it": "Adattatore richiede node.js 18 e js-controller >= 5 ora\nLe dipendenze sono state aggiornate",
-        "es": "Adaptador requiere node.js 18 y js-controller √= 5 ahora\nSe han actualizado las dependencias",
-        "pl": "Adapter wymaga node.js 18 i sterownika js- > = 5 teraz\nZaktualizowano zależności",
-        "uk": "Адаптер вимагає node.js 18 і js-controller >= 5 тепер\nЗалежність було оновлено",
-        "zh-cn": "适配器需要节点.js 18和js控制器 QQ 现在5号\n依赖关系已更新"
       }
     },
     "titleLang": {
