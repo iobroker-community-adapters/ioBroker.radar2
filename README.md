@@ -126,6 +126,9 @@ If device discovery or monitoring does not work, check the adapter log and Syste
 - [Development](DEVELOPMENT.md) and [validation and hardware test matrix](docs/test-matrix.md)
 
 ## Changelog
+
+### **WORK IN PROGRESS**
+- (copilot) Adapter requires node.js >= 22.22.2 now
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
