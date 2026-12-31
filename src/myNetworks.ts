@@ -445,6 +445,7 @@ class Bluetooth extends EventEmitter {
     private _gateway: string;
     private _client: BleGatewayClient | null;
     private _dol2ping?: string;
+    private hcitoolScanWarned = false;
     l2pingPermissionMissing = false;
     hcitoolPermissionMissing = false;
 
@@ -542,6 +543,7 @@ class Bluetooth extends EventEmitter {
             }
             let permissionError = false;
             let scanStarted = false;
+            let scanError = '';
             const res = await ScanCmd.runCmd(`hcitool -i ${that._doHci} lescan --duplicates`, {
                 match: [/^\s*((?:[\dA-F]{2}:){5}[\dA-F]{2})\s+(.*?)\s*$/im, 'lescan', 'address', 'btName'],
                 timeout: that._len,
@@ -558,6 +560,7 @@ class Bluetooth extends EventEmitter {
                         }
                         that.hcitoolPermissionMissing = true;
                     } else if (data.trim()) {
+                        scanError ||= data.trim();
                         A.Df('hcitool scan: %s', data.trim());
                     }
                 },
@@ -590,6 +593,12 @@ class Bluetooth extends EventEmitter {
             // Only a positively started scan clears the observed permission failure.
             if (scanStarted && !A.signal.aborted) {
                 that.hcitoolPermissionMissing = false;
+                that.hcitoolScanWarned = false;
+            } else if (scanError && !that.hcitoolScanWarned && !A.signal.aborted) {
+                that.hcitoolScanWarned = true;
+                A.W(
+                    `BLE scan failed on ${that._doHci}: ${scanError}. Check the selected controller and competing scanners.`,
+                );
             }
         }
         /*
@@ -735,15 +744,10 @@ class Bluetooth extends EventEmitter {
                 'address',
             ]);
             A.signal.throwIfAborted();
-            this._doHci =
-                this._btid < 0 && res.length
-                    ? res[0].name || 'hci0'
-                    : res.length && res.map(x => x.name == `hci${this._btid}`).length == 1
-                      ? `hci${this._btid}`
-                      : 'hci0';
-            if (this._doHci) {
-                A.If('Will run hcitool-mode and not noble on device %s!', res);
-            }
+            // Only automatic selection may use the first controller. Never redirect an explicit
+            // selection to a different radio, even if the requested USB device is temporarily absent.
+            this._doHci = this._btid < 0 ? res[0]?.name || 'hci0' : `hci${this._btid}`;
+            A.If('Will run hcitool-mode and not noble on device %s!', this._doHci);
         } else {
             A.signal.throwIfAborted();
             if (this._btid >= 0) {

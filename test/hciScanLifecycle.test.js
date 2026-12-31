@@ -175,6 +175,34 @@ describe('Radar2 native BLE scan lifecycle', () => {
         assert.equal(children.length, 0);
     });
 
+    for (const [btid, devices, expected] of [
+        [1, ['hci0', 'hci1'], 'hci1'],
+        ['1', ['hci1', 'hci0'], 'hci1'],
+        [0, ['hci1', 'hci0'], 'hci0'],
+        [-1, ['hci1', 'hci0'], 'hci1'],
+        [2, ['hci0', 'hci1'], 'hci2'],
+    ]) {
+        it('routes lescan for ' + btid + ' with ' + devices.join(', ') + ' to ' + expected, async () => {
+            const bluetooth = new Bluetooth();
+            A.isLinuxApp = async (program) => program === 'hcitool';
+            const init = bluetooth.init({ btid, doHci: true });
+            const dev = await spawned.promise;
+            dev.stdout.write('Devices:\n' + devices.map((name, i) => name + ' 02:00:00:00:00:0' + i + '\n').join(''));
+            dev.finish();
+            await init;
+            spawned = gate();
+            const scan = bluetooth.startScan([]);
+            const hci = await spawned.promise;
+            hci.finish();
+            await scan;
+            await bluetooth.stop();
+            assert.deepEqual(children.map(({ program, args }) => [program, args]), [
+                ['hcitool', ['dev']],
+                ['hcitool', ['-i', expected, 'lescan', '--duplicates']],
+            ]);
+        });
+    }
+
     it('never resets or powers off the controller when using hcitool', async () => {
         const bluetooth = new Bluetooth();
         A.isLinuxApp = async (program) => program === 'hcitool';
