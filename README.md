@@ -165,7 +165,7 @@ Older release notes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
 The MIT License (MIT)
 
-Copyright (c) 2024-2026 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
+Copyright (c) 2024-2027 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
 Copyright (c) 2018-2023, frankjoke <frankjoke@hotmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
